@@ -730,12 +730,12 @@ export const TestLogoPanelGeometry: Story = {
     // Below the mobile breakpoint the slab is display:none — nothing to measure.
     if (window.innerWidth <= 850) return;
 
-    const inner = 119; // .headerInner min-height
+    const inner = 119; // .rk-header__inner min-height
 
     // Measured, not hardcoded: the bar's height is a CSS custom property, and
     // a test that restates the number cannot notice the two drifting apart.
     const barHeight = (testId: string) => {
-      const bar = canvas.getByTestId(testId).querySelector('[class*="headerExtension"]');
+      const bar = canvas.getByTestId(testId).querySelector('.rk-header__extension');
       return bar ? bar.getBoundingClientRect().height : 0;
     };
 

@@ -9,7 +9,10 @@ import { Paragraph } from '../Paragraph';
 import { Search } from '../Search';
 import { Switch } from '../Switch';
 import { Dropdown } from '../Dropdown';
-import styles from './styles.module.css';
+// Plain CSS with stable class names (rk-header, rk-header__<part>) instead of a
+// CSS Module, so the same markup can be written by hand outside React. Vite
+// still bundles it into dist/rk-designsystem.css. See docs/contributing/css.md.
+import './header.css';
 import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon, ChevronDownIcon } from '@navikt/aksel-icons';
 
 /**
@@ -270,18 +273,26 @@ export const Header = ({
     // scope themes it correctly. Legacy 'primary' aliases to the scope it
     // always meant.
     <header
-      className={styles.header}
-      data-enhanced={isEnhanced}
+      className="rk-header"
+      // On/off attributes are present or absent, never "false": a selector
+      // like [data-enhanced] would match data-enhanced="false" too.
+      data-enhanced={isEnhanced || undefined}
       style={{ '--rk-header-anchor': anchorName } as React.CSSProperties}
       data-color={dataColor === 'primary' ? 'primary-color-red' : dataColor}
       data-variant={variant}
-      data-header-extension={showHeaderExtension ? 'true' : 'false'}
+      data-header-extension={showHeaderExtension || undefined}
     >
       {showHeaderExtension && (
-        <div className={`${styles.headerExtension}${extensionColor === 'tinted' ? ` ${styles.headerExtensionTinted}` : ''}`} data-color-scheme="light" data-extension-color={extensionColor}>
-          <div className={styles.extensionContentWrapper}>
+        <div
+          className="rk-header__extension"
+          data-color-scheme="light"
+          // The variant used to be set twice, as a headerExtensionTinted class
+          // and data-extension-color. One data-variant attribute now carries it.
+          data-variant={extensionColor}
+        >
+          <div className="rk-header__extension-content-wrapper">
             {showModeToggle && isEnhanced && (
-              <div className={styles.extensionContent}>
+              <div className="rk-header__extension-content">
                 <Switch 
                   data-size="sm" 
                   checked={theme === 'dark'} 
@@ -294,15 +305,15 @@ export const Header = ({
             )}
             
             {showModeToggle && showLanguageSwitch && isEnhanced && (
-              <div className={styles.extensionDivider} />
+              <div className="rk-header__extension-divider" />
             )}
 
             {showLanguageSwitch && isEnhanced && (
-              <div className={styles.languageSwitch}>
-                <span className={styles.languageLabel}>{t('header.language')}</span>
+              <div className="rk-header__language-switch">
+                <span className="rk-header__language-label">{t('header.language')}</span>
                 <Dropdown.TriggerContext>
                   <Dropdown.Trigger 
-                    className={styles.languageLink}
+                    className="rk-header__language-link"
                     aria-label={t('header.selectLanguage')}
                     style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
                   >
@@ -332,31 +343,37 @@ export const Header = ({
         </div>
       )}
 
-      <div className={styles.headerInner}>
+      <div className="rk-header__inner">
         {/* Logo Section */}
-        <div className={styles.logoWrapper}>
+        <div className="rk-header__logo-wrapper">
           <Link
             href="/"
-            className={`${styles.logo} ${styles.primaryLogo}`}
+            className="rk-header__logo rk-header__primary-logo"
             aria-label={t('header.homeAriaLabel')}
             onClick={handleLogoClick}
           >
-            <RedCrossLogo className={styles.redCrossLogo} />
+            <RedCrossLogo className="rk-header__red-cross-logo" />
           </Link>
           
           {secondaryLogo !== false && secondaryLogo != null && secondaryLogo !== '' && (
-            <div className={`${styles.secondaryLogoWrapper} ${!showSecondaryLogo ? styles.secondaryLogoHiddenOnDesktop : ''}`}>
+            <div
+              className="rk-header__secondary-logo-wrapper"
+              // data-only="mobile" / "desktop" replaces the mobileOnly, desktopOnly
+              // and secondaryLogoHiddenOnDesktop classes: shown only below /
+              // above the 850px breakpoint.
+              data-only={showSecondaryLogo ? undefined : 'mobile'}
+            >
               {secondaryLogo === true ? (
                 secondaryLogoSrc ? (
                   <img
                     src={theme === 'dark' && secondaryLogoSrcDark ? secondaryLogoSrcDark : secondaryLogoSrc}
                     alt={secondaryLogoAlt}
-                    className={styles.secondaryLogo}
+                    className="rk-header__secondary-logo"
                   />
                 ) : (
-                  <div className={styles.slotComponent}>
-                    <div className={styles.slotContainer}>
-                      <p className={styles.slotText}>SLOT</p>
+                  <div className="rk-header__slot-component">
+                    <div className="rk-header__slot-container">
+                      <p className="rk-header__slot-text">SLOT</p>
                     </div>
                   </div>
                 )
@@ -367,12 +384,12 @@ export const Header = ({
 
         {/* Nav (desktop only) */}
         {showNavItems && navItems && navItems.length > 0 && (
-          <nav className={styles.navItems} aria-label={t('header.navigation')}>
+          <nav className="rk-header__nav-items" aria-label={t('header.navigation')}>
             {navItems.map((item, index) => (
               <Link
                 key={index}
                 href={item.href}
-                className={styles.navLink}
+                className="rk-header__nav-link"
                 onClick={(event) => handleNavigation(event, item.href)}
               >
                 {item.label}
@@ -382,7 +399,7 @@ export const Header = ({
         )}
 
         {/* Actions Section */}
-        <div className={styles.actions}>
+        <div className="rk-header__actions">
           {/* CTA Button */}
           {showCta && isEnhanced && (
     // data-color="main" was removed here and on the search/menu buttons below:
@@ -390,9 +407,9 @@ export const Header = ({
     // ancestor scope — now they do so explicitly. data-color is
     // compile-checked against the real scopes since 1.4.0.
     <Button variant="primary" data-size="md"
-  className={styles.ctaButton} onClick={onCtaClick}>
+  className="rk-header__cta-button" onClick={onCtaClick}>
       {ctaIcon}
-      <span className={ctaIcon ? styles.buttonText :
+      <span className={ctaIcon ? 'rk-header__button-text' :
   undefined}>{ctaLabel || t('header.supportUs')}</span>
     </Button>
   )}
@@ -405,7 +422,7 @@ export const Header = ({
               and a theme toggle, without showModeToggle, produced no toggle at
               all — at any width. */}
           {showThemeToggle && isEnhanced && !(showModeToggle && showHeaderExtension) && (
-            <div className={`${styles.themeToggle} ${showModeToggle ? styles.desktopOnly : ''}`}>
+            <div className="rk-header__theme-toggle" data-only={showModeToggle ? 'desktop' : undefined}>
                <Switch 
                  checked={theme === 'dark'} 
                  onChange={toggleTheme}
@@ -423,7 +440,7 @@ export const Header = ({
             const isClickable = isEnhanced && Boolean(onUserClick);
             return (
               <div
-                className={styles.userInfo}
+                className="rk-header__user-info"
                 onClick={onUserClick}
                 role={isClickable ? 'button' : undefined}
                 tabIndex={isClickable ? 0 : undefined}
@@ -435,7 +452,7 @@ export const Header = ({
                 } : undefined}
                 style={isClickable ? { cursor: 'pointer' } : undefined}
               >
-                <Paragraph data-size="md" className={styles.userName}>{displayName}</Paragraph>
+                <Paragraph data-size="md" className="rk-header__user-name">{displayName}</Paragraph>
                 <Avatar
                   aria-label={displayName}
                   variant="circle"
@@ -457,7 +474,7 @@ export const Header = ({
           {showLogin && (loginHref || isEnhanced) && (
             <a
               href={loginHref ?? '#'}
-              className={styles.loginLink}
+              className="rk-header__login-link"
               onClick={
                 onLoginClick
                   ? (event) => {
@@ -469,14 +486,14 @@ export const Header = ({
                   : undefined
               }
             >
-              <Paragraph data-size="md" className={styles.loginText}>{t('header.login')}</Paragraph>
-              <div className={styles.underline}></div>
+              <Paragraph data-size="md" className="rk-header__login-text">{t('header.login')}</Paragraph>
+              <div className="rk-header__underline"></div>
             </a>
           )}
 
           {/* Search Button */}
           {showSearch && isEnhanced && (
-            <div className={styles.searchButtonWrapper}>
+            <div className="rk-header__search-button-wrapper">
                <Button
                 ref={searchButtonRef}
                 variant="secondary"
@@ -490,7 +507,7 @@ export const Header = ({
                 ) : (
                   <MagnifyingGlassIcon aria-hidden />
                 )}
-                <span className={styles.buttonText}>{isSearchOpen ? t('header.close') : t('header.search')}</span>
+                <span className="rk-header__button-text">{isSearchOpen ? t('header.close') : t('header.search')}</span>
               </Button>
             </div>
           )}
@@ -502,10 +519,10 @@ export const Header = ({
             popovertarget={menuId}
             onClick={() => setIsSearchOpen(false)}
             aria-label={t('header.menu')}
-            className={`${styles.menuButton} ${showMenuButton ? '' : styles.mobileOnly}`}
+            className="rk-header__menu-button" data-only={showMenuButton ? undefined : 'mobile'}
           >
             <MenuHamburgerIcon aria-hidden />
-            <span className={styles.buttonText}>{t('header.menu')}</span>
+            <span className="rk-header__button-text">{t('header.menu')}</span>
           </Button>
         </div>
       </div>
@@ -518,24 +535,24 @@ export const Header = ({
         aria-label={t('header.menu')}
         tabIndex={-1}
         autoFocus
-        className={styles.menuOverlay}
+        className="rk-header__menu-overlay"
         ref={menuOverlayRef}
       >
-          <Button variant="tertiary" popovertarget={menuId} className={styles.menuClose}>
+          <Button variant="tertiary" popovertarget={menuId} className="rk-header__menu-close">
             <XMarkIcon aria-hidden /> {t('header.closeMenu')}
           </Button>
-          <div className={styles.menuContent}>
-            <div className={styles.menuLeftColumn} />
-            <div className={styles.menuRightColumn}>
+          <div className="rk-header__menu-content">
+            <div className="rk-header__menu-left-column" />
+            <div className="rk-header__menu-right-column">
               {/* Language and Mode Toggle - Above slot component on mobile */}
               {isEnhanced && (showLanguageSwitch || showModeToggle) && (
-                <div className={styles.menuUtilities}>
+                <div className="rk-header__menu-utilities">
                   {showLanguageSwitch && (
-                    <div className={styles.languageSwitch}>
-                      <span className={styles.languageLabel}>{t('header.language')}</span>
+                    <div className="rk-header__language-switch">
+                      <span className="rk-header__language-label">{t('header.language')}</span>
                       <Dropdown.TriggerContext>
                         <Dropdown.Trigger 
-                          className={styles.languageLink}
+                          className="rk-header__language-link"
                           aria-label={t('header.selectLanguage')}
                           style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
                         >
@@ -562,7 +579,7 @@ export const Header = ({
                     </div>
                   )}
                   {showModeToggle && (
-                    <div className={styles.extensionContent}>
+                    <div className="rk-header__extension-content">
                       <Switch 
                         data-size="sm" 
                         checked={theme === 'dark'} 
@@ -575,15 +592,15 @@ export const Header = ({
                   )}
                 </div>
               )}
-              <div className={styles.slotContent}>
+              <div className="rk-header__slot-content">
                 {children}
                 {showNavItems && navItems && navItems.length > 0 && (
-                  <nav className={`${styles.navList} ${styles.mobileOnly}`} aria-label={t('header.menuNavigation')}>
+                  <nav className="rk-header__nav-list" data-only="mobile" aria-label={t('header.menuNavigation')}>
                     {navItems.map((item, index) => (
                       <Link 
                         key={index} 
                         href={item.href} 
-                        className={styles.navLink}
+                        className="rk-header__nav-link"
                         onClick={(event) => handleNavigation(event, item.href)}
                       >
                         {item.label}
@@ -592,8 +609,8 @@ export const Header = ({
                   </nav>
                 )}
               </div>
-              <div className={styles.menuBrand}>
-                  <RedCrossLogo className={styles.redCrossLogo} />
+              <div className="rk-header__menu-brand">
+                  <RedCrossLogo className="rk-header__red-cross-logo" />
               </div>
             </div>
           </div>
@@ -601,8 +618,8 @@ export const Header = ({
 
       {/* Search Overlay */}
       {isSearchOpen && (
-        <div className={styles.searchOverlay}>
-            <div className={styles.searchContent}>
+        <div className="rk-header__search-overlay">
+            <div className="rk-header__search-content">
               <Search>
                 <Search.Input 
                   ref={searchInputRef}
@@ -632,25 +649,25 @@ export const Header = ({
               </div>
             )}
             {searchQuery && (
-              <div className={styles.searchResults}>
+              <div className="rk-header__search-results">
                 {filteredResults.length > 0 ? (
-                  <div className={styles.suggestionsSection}>
-                    <h3 className={styles.suggestionsTitle}>{t('header.suggestions')}</h3>
-                    <ul className={styles.resultList}>
+                  <div className="rk-header__suggestions-section">
+                    <h3 className="rk-header__suggestions-title">{t('header.suggestions')}</h3>
+                    <ul className="rk-header__result-list">
                       {filteredResults.slice(0, 5).map((result) => (
-                        <li key={result.id} className={styles.resultItem}>
+                        <li key={result.id} className="rk-header__result-item">
                           <button 
-                            className={styles.resultLink}
+                            className="rk-header__result-link"
                             onClick={() => handleSearchResultClick(result.path)}
                           >
-                            <span className={styles.suggestionIcon}>
+                            <span className="rk-header__suggestion-icon">
                               <MagnifyingGlassIcon aria-hidden />
                             </span>
-                            <span className={styles.suggestionText}>
+                            <span className="rk-header__suggestion-text">
                               {/* Simple highlighting: Split by query and color match */}
                               {(() => {
                                 const matchIndex = result.title.toLowerCase().indexOf(searchQuery.toLowerCase());
-                                if (matchIndex === -1) return <span className={styles.remainingText}>{result.title}</span>;
+                                if (matchIndex === -1) return <span className="rk-header__remaining-text">{result.title}</span>;
                                 
                                 const before = result.title.slice(0, matchIndex);
                                 const match = result.title.slice(matchIndex, matchIndex + searchQuery.length);
@@ -658,9 +675,9 @@ export const Header = ({
                                 
                                 return (
                                   <>
-                                    <span className={styles.remainingText}>{before}</span>
-                                    <span className={styles.highlightedText}>{match}</span>
-                                    <span className={styles.remainingText}>{after}</span>
+                                    <span className="rk-header__remaining-text">{before}</span>
+                                    <span className="rk-header__highlighted-text">{match}</span>
+                                    <span className="rk-header__remaining-text">{after}</span>
                                   </>
                                 );
                               })()}
@@ -673,7 +690,7 @@ export const Header = ({
                       <Link 
                         href="#" 
                         data-color="neutral"
-                        className={styles.viewAllLink} 
+                        className="rk-header__view-all-link" 
                         onClick={(e) => { 
                           e.preventDefault(); 
                           if (setPage) {
@@ -688,7 +705,7 @@ export const Header = ({
                     )}
                   </div>
                 ) : (
-                  <div className={styles.noResults}>
+                  <div className="rk-header__no-results">
                     <Paragraph>{t('header.noResults')} "{searchQuery}"</Paragraph>
                   </div>
                 )}

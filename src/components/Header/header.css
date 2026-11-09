@@ -1,4 +1,13 @@
-.header {
+/*
+ * Header styles as plain CSS with stable class names, so the same markup can
+ * be written by hand outside React. Naming rules: docs/contributing/css.md.
+ *   rk-header             the <header> root
+ *   rk-header__<part>     its parts
+ *   data-only="mobile|desktop"  shown only below / above the 850px breakpoint
+ * (Was styles.module.css, whose hashed names only React could produce.)
+ */
+
+.rk-header {
   /* Single source of truth for the extension bar's height. The slab below is
      offset by exactly this much when the bar renders; when the two were
      written out independently they drifted, which is how the slab ended up
@@ -17,8 +26,8 @@
 }
 
 /* Ensure dropdown popover always sits above header content */
-.header :global(.ds-popover),
-.header :global(.ds-dropdown) {
+.rk-header .ds-popover,
+.rk-header .ds-dropdown {
   z-index: 20000 !important; /* Lift above header without altering positioning */
 }
 
@@ -31,7 +40,7 @@
    extension's height) left the slab 44px too low and hanging 44px below the
    header whenever showHeaderExtension was false — invisible on a light page,
    glaring on a dark one. */
-.header::before {
+.rk-header::before {
   content: '';
   position: absolute;
   left: 0;
@@ -44,26 +53,26 @@
 }
 
 /* With the extension bar present, start below it. */
-.header[data-header-extension='true']::before {
+.rk-header[data-header-extension]::before {
   top: var(--rk-header-extension-height);
 }
 
 /* Hide white background on mobile */
 @media (max-width: 850px) {
-  .header::before {
+  .rk-header::before {
     display: none; /* Remove white background on mobile */
   }
 
-  .languageSwitch :global([popover])::before {
+  .rk-header__language-switch [popover]::before {
     display: none; /* Remove white background extension in dropdown on mobile */
   }
 
-  .searchOverlay::before {
+  .rk-header__search-overlay::before {
     display: none; /* Remove white background on mobile */
   }
 }
 
-.headerExtension {
+.rk-header__extension {
   /* Default fallback */
   background-color: var(--ds-color-primary-color-red-base-default, #D52B1E);
   width: 100%;
@@ -85,41 +94,36 @@
    every [data-color="<scope>"] block, so one rule themes the extension
    correctly for ANY real scope — red, rust, ocean, neutral, … The old rules
    hardcoded per-value colors and only knew 'primary'/'neutral'. */
-.header[data-color] .headerExtension {
+.rk-header[data-color] .rk-header__extension {
   background-color: var(--ds-color-base-default);
   color: var(--ds-color-base-contrast-default);
 }
 
 /* Tinted variant for header extension */
-.headerExtensionTinted,
-.headerExtension[data-extension-color="tinted"] {
+.rk-header__extension[data-variant='tinted'] {
   background: var(--ds-color-primary-color-red-surface-tinted, #FAE4E2) !important;
   color: var(--ds-color-neutral-text-default, #2b2b2b);
 }
 
 /* Force all text/elements inside tinted extension to dark for WCAG contrast.
-   Uses .header parent to ensure higher specificity than data-color="primary" rules (0,4,0 > 0,3,0). */
-.header .headerExtensionTinted .languageLabel,
-.header .headerExtension[data-extension-color="tinted"] .languageLabel {
+   Uses .rk-header parent to ensure higher specificity than data-color="primary" rules (0,4,0 > 0,3,0). */
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-label {
   color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
 }
 
-.header .headerExtensionTinted .languageLink,
-.header .headerExtension[data-extension-color="tinted"] .languageLink {
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-link {
   color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
 }
 
-.header .headerExtensionTinted .extensionContent :global(.ds-label),
-.header .headerExtension[data-extension-color="tinted"] .extensionContent :global(.ds-label) {
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-content .ds-label {
   color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
 }
 
-.header .headerExtensionTinted .extensionDivider,
-.header .headerExtension[data-extension-color="tinted"] .extensionDivider {
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-divider {
   background-color: var(--ds-color-neutral-border-subtle, #bcbcbc);
 }
 
-.extensionContentWrapper {
+.rk-header__extension-content-wrapper {
   width: 100%;
   max-width: 1364px;
   display: flex;
@@ -129,15 +133,15 @@
 }
 
 /* Label text color and size based on data-color */
-.extensionContent :global(.ds-label) {
+.rk-header__extension-content .ds-label {
   font-size: var(--ds-font-size-3) !important;
 }
 
-.header[data-color] .extensionContent :global(.ds-label) {
+.rk-header[data-color] .rk-header__extension-content .ds-label {
   color: var(--ds-color-base-contrast-default) !important;
 }
 
-.extensionDivider {
+.rk-header__extension-divider {
   width: 1px;
   height: 18px;
   /* Default for primary (red background) */
@@ -145,11 +149,11 @@
 }
 
 /* Divider follows the scope's contrast-subtle (light pink on red, etc.) */
-.header[data-color] .extensionDivider {
+.rk-header[data-color] .rk-header__extension-divider {
   background-color: var(--ds-color-base-contrast-subtle);
 }
 
-.languageSwitch {
+.rk-header__language-switch {
   display: flex;
   align-items: center;
   gap: var(--ds-size-2);
@@ -157,18 +161,18 @@
   z-index: 1;
 }
 
-.languageLabel {
+.rk-header__language-label {
   font-size: var(--ds-font-size-3);
   /* Default for primary (red background) */
   color: #ECECEC;
 }
 
 /* Language label follows the scope's contrast colors */
-.header[data-color] .languageLabel {
+.rk-header[data-color] .rk-header__language-label {
   color: var(--ds-color-base-contrast-subtle);
 }
 
-.languageLink {
+.rk-header__language-link {
   /* Default for primary (red background) */
   color: white !important;
   text-decoration: none;
@@ -179,12 +183,12 @@
 }
 
 /* Language link follows the scope's contrast color */
-.header[data-color] .languageLink {
+.rk-header[data-color] .rk-header__language-link {
   color: var(--ds-color-base-contrast-default) !important;
 }
 
 /* Ensure dropdown is positioned correctly relative to trigger */
-.languageSwitch :global([popover]) {
+.rk-header__language-switch [popover] {
   margin-top: 0 !important;
   background-color: var(--ds-color-neutral-background-default) !important;
   position: fixed !important; /* Use fixed positioning to escape parent stacking context */
@@ -193,13 +197,13 @@
 }
 
 /* Ensure the rendered popover itself stacks above header content */
-.languageSwitch :global(.ds-popover) {
+.rk-header__language-switch .ds-popover {
   background-color: var(--ds-color-neutral-background-default) !important;
   position: fixed !important; /* Use fixed positioning to escape parent stacking context */
   z-index: 20000 !important;
 }
 
-.headerInner {
+.rk-header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -216,7 +220,7 @@
   z-index: 10;
 }
 
-.logoWrapper {
+.rk-header__logo-wrapper {
   display: flex;
   align-items: center;
   height: 119px; /* Fill full height */
@@ -228,7 +232,7 @@
 }
 
 
-.logo {
+.rk-header__logo {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -239,7 +243,7 @@
   flex-shrink: 0;
 }
 
-.secondaryLogoWrapper {
+.rk-header__secondary-logo-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,12 +253,12 @@
 }
 
 @media (width > 850px) {
-  .secondaryLogoHiddenOnDesktop {
+  :where(.rk-header) [data-only='mobile'] {
     display: none;
   }
 }
 
-.slotComponent {
+.rk-header__slot-component {
   background-color: var(--ds-color-neutral-surface-default);
   border: 2px dashed var(--ds-color-neutral-border-default);
   border-radius: var(--ds-border-radius-lg);
@@ -264,7 +268,7 @@
   padding: var(--ds-size-3, 12px) var(--ds-size-6, 24px);
 }
 
-.slotContainer {
+.rk-header__slot-container {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -272,7 +276,7 @@
   gap: var(--ds-size-2, 8px);
 }
 
-.slotText {
+.rk-header__slot-text {
   font-family: inherit;
   font-size: 18px;
   color: var(--ds-color-neutral-text-default);
@@ -281,19 +285,19 @@
 }
 
 
-.secondaryLogo {
+.rk-header__secondary-logo {
   height: 24px;
   width: auto;
   display: block;
 }
 
-.logo img {
+.rk-header__logo img {
   width: 169px; /* Explicit width from Figma */
   height: auto;
   display: block;
 }
 
-.redCrossLogo {
+.rk-header__red-cross-logo {
   width: 169px;
   height: auto;
   display: block;
@@ -304,11 +308,11 @@
   color: #1e1e1e;
 }
 
-.primaryLogo {
+.rk-header__primary-logo {
   display: flex;
 }
 
-.navItems {
+.rk-header__nav-items {
   display: flex;
   gap: 40px; /* Matches Figma design */
   align-items: center;
@@ -317,7 +321,7 @@
   justify-content: center ; /* Align nav links to center */
 }
 
-.navLink {
+.rk-header__nav-link {
   color: var(--ds-color-primary-color-red-text-default);
   font-family: inherit;
   font-size: var(--ds-font-size-3);
@@ -326,11 +330,11 @@
   letter-spacing: 0.09px;
 }
 
-.navLink:hover {
+.rk-header__nav-link:hover {
   text-decoration: underline;
 }
 
-.actions {
+.rk-header__actions {
   display: flex;
   align-items: center;
   gap: var(--ds-size-6);
@@ -338,30 +342,30 @@
   margin-left: auto; /* Ensures actions stay to the right */
 }
 
-.ctaButton {
+.rk-header__cta-button {
   display: flex;
   align-items: center;
 }
 
-.themeToggle {
+.rk-header__theme-toggle {
   display: flex;
   align-items: center;
 }
 
-.userInfo {
+.rk-header__user-info {
   display: flex;
   align-items: center;
   gap: var(--ds-size-3);
 }
 
-.userName {
+.rk-header__user-name {
   display: block;
   font-family: inherit;
   font-size: var(--ds-font-size-3);
   color: var(--ds-color-neutral-text-default);
 }
 
-.loginLink {
+.rk-header__login-link {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -370,34 +374,34 @@
   gap: 2px;
 }
 
-.loginText {
+.rk-header__login-text {
   font-family: inherit;
   font-size: var(--ds-font-size-3);
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
 }
 
-.underline {
+.rk-header__underline {
   width: 100%;
   height: 1px;
   background-color: var(--ds-color-primary-color-red-border-strong);
 }
 
-.searchButtonWrapper {
+.rk-header__search-button-wrapper {
   display: flex;
 }
 
-.buttonText {
+.rk-header__button-text {
   display: inline-block;
   margin-left: var(--ds-size-2);
 }
 
-.menuButton {
+.rk-header__menu-button {
   display: flex;
   align-items: center;
 }
 
-.menuOverlay {
+.rk-header__menu-overlay {
   position: fixed;
   inset: 0 0 auto;
   /* Stay below the Header when space allows. Otherwise move up so the
@@ -416,17 +420,17 @@
   background-color: var(--ds-color-neutral-background-default);
 }
 
-.menuClose {
+.rk-header__menu-close {
   margin: var(--ds-size-4);
 }
 
-.mobileOnly,
-.navList.mobileOnly,
-.menuUtilities {
+:where(.rk-header) [data-only='mobile'],
+.rk-header__nav-list[data-only='mobile'],
+.rk-header__menu-utilities {
   display: none;
 }
 
-.searchOverlay {
+.rk-header__search-overlay {
   position: absolute;
   top: 100%;
   left: 0;
@@ -436,19 +440,19 @@
   box-shadow: var(--ds-shadow-lg);
   padding: var(--ds-size-10) 0;
   z-index: 999;
-  animation: slideDown 0.2s ease-out;
+  animation: rk-header-slide-down 0.2s ease-out;
 }
 
 /* White background section on the left side of search overlay - REMOVED */
-.searchOverlay::before {
+.rk-header__search-overlay::before {
   display: none;
 }
-@keyframes slideDown {
+@keyframes rk-header-slide-down {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.searchContent {
+.rk-header__search-content {
   max-width: 1364px;
   margin: 0 auto;
   padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(217px + var(--ds-size-6) + var(--ds-size-4)); /* Added vertical padding, Left padding = Logo width + Header Padding + extra left padding */
@@ -458,7 +462,7 @@
   box-sizing: border-box;
 }
 
-.menuContent {
+.rk-header__menu-content {
   max-width: 1364px;
   margin: 0 auto;
   display: flex;
@@ -467,13 +471,13 @@
   box-sizing: border-box;
 }
 
-.menuLeftColumn {
+.rk-header__menu-left-column {
   width: calc(217px + var(--ds-size-6)); /* Matches Search alignment */
   flex-shrink: 0;
   display: flex;
 }
 
-.menuRightColumn {
+.rk-header__menu-right-column {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -482,7 +486,7 @@
 }
 
 
-.slotContent {
+.rk-header__slot-content {
   width: 100%;
   padding: var(--ds-size-10) 0;
   text-align: left;
@@ -495,31 +499,31 @@
   align-items: flex-start;
 }
 
-.navList {
+.rk-header__nav-list {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-3);
   align-items: flex-start;
 }
 
-.menuUtilities {
+.rk-header__menu-utilities {
   display: none;
   justify-content: space-between;
   align-items: center;
   width: 100%;
 }
 
-.menuBrand {
+.rk-header__menu-brand {
   display: none;
 }
 
-.suggestionsSection {
+.rk-header__suggestions-section {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-4);
 }
 
-.suggestionsTitle {
+.rk-header__suggestions-title {
   font-family: inherit;
   font-size: var(--ds-font-size-3);
   color: var(--ds-color-neutral-text-subtle);
@@ -528,27 +532,27 @@
   letter-spacing: 0.09px; /* Matches Figma */
 }
 
-.searchResults {
+.rk-header__search-results {
   margin-top: var(--ds-size-4);
   max-height: 400px;
   overflow-y: auto;
 }
 
-.resultList {
+.rk-header__result-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.resultItem {
+.rk-header__result-item {
   border-bottom: none;
 }
 
-.resultItem:last-child {
+.rk-header__result-item:last-child {
   border-bottom: none;
 }
 
-.resultLink {
+.rk-header__result-link {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -562,11 +566,11 @@
   text-decoration: none;
 }
 
-.resultLink .suggestionIcon {
+.rk-header__result-link .rk-header__suggestion-icon {
   order: -1; /* Ensure icon is first (left) */
 }
 
-.suggestionIcon {
+.rk-header__suggestion-icon {
   font-size: 20px;
   color: var(--ds-color-neutral-text-subtle);
   display: flex;
@@ -575,32 +579,32 @@
   flex-shrink: 0; /* Prevent icon shrinking */
 }
 
-.suggestionText {
+.rk-header__suggestion-text {
   font-family: inherit;
   font-size: var(--ds-font-size-3);
   color: var(--ds-color-neutral-text-default);
   line-height: 1.5;
 }
 
-.highlightedText {
+.rk-header__highlighted-text {
   color: var(--ds-color-primary-color-red-text-default); /* User requested: color/primary-color-red/text-default */
   font-weight: var(--ds-font-weight-medium);
 }
 
-.remainingText {
+.rk-header__remaining-text {
   color: var(--ds-color-neutral-border-subtle); /* User requested: color/neutral/border-subtle */
 }
 
-.resultLink:hover .suggestionText {
+.rk-header__result-link:hover .rk-header__suggestion-text {
   text-decoration: underline;
 }
 
-.resultLink:hover, .resultLink:focus {
+.rk-header__result-link:hover, .rk-header__result-link:focus {
   background: none; /* No background on hover, just text underline */
   outline: none;
 }
 
-.viewAllLink {
+.rk-header__view-all-link {
   display: block;
   padding: var(--ds-size-3);
   text-align: left;
@@ -611,14 +615,14 @@
   transition: background-color 0.2s;
 }
 
-.viewAllLink:hover {
+.rk-header__view-all-link:hover {
   background-color: var(--ds-color-neutral-surface-hover);
 }
 
 
 
 
-.noResults {
+.rk-header__no-results {
   padding: var(--ds-size-4);
   text-align: center;
   color: var(--ds-color-neutral-text-subtle);
@@ -627,98 +631,98 @@
 
 /* Responsive adjustments */
 @media (min-width: 768px) {
-  .headerInner {
+  .rk-header__inner {
     padding: 0 var(--ds-size-6); /* Keep padding 0 vertical to match fixed height */
   }
 }
 
 @media (max-width: 850px) {
-  .headerInner:has(.secondaryLogoWrapper) {
+  .rk-header__inner:has(.rk-header__secondary-logo-wrapper) {
     flex-wrap: wrap;
   }
 
-  .header {
+  .rk-header {
     z-index: 10000; /* Ensure header stays above full-screen menu */
     position: relative; /* Create stacking context */
   }
 
-  .headerExtension {
+  .rk-header__extension {
     display: none;
   }
 
-  .headerInner {
+  .rk-header__inner {
     padding: var(--ds-size-5) var(--ds-size-6);
     min-height: auto;
     height: auto;
   }
   
-  .navItems {
+  .rk-header__nav-items {
     display: none; /* Hide nav items on mobile */
   }
   
-  .logoWrapper {
+  .rk-header__logo-wrapper {
     gap: var(--ds-size-2);
     background-color: transparent; /* Remove white background on mobile */
     /* The desktop wrapper is a fixed 119px white panel sized to hold the
        primary logo. On mobile that logo is display:none and the panel is
        transparent, so the fixed height is 119px of empty masthead that
-       .headerInner's `height: auto` above cannot shrink — the child pins the
+       .rk-header__inner's `height: auto` above cannot shrink — the child pins the
        row. Let it size to whatever it actually contains (the secondary logo,
        or nothing). */
     height: auto;
   }
 
-  .logo {
+  .rk-header__logo {
     height: 40px;
   }
 
   /* Mobile: always hide primary logo in header; it will appear inside menu */
-  .primaryLogo {
+  .rk-header__primary-logo {
     display: none;
   }
 
-  .secondaryLogo {
+  .rk-header__secondary-logo {
     height: 28px;
   }
 
-  .secondaryLogoWrapper {
+  .rk-header__secondary-logo-wrapper {
     padding: 0; /* Remove padding on mobile */
   }
 
-  .actions {
+  .rk-header__actions {
     gap: var(--ds-size-4);
   }
   
-  .userName {
+  .rk-header__user-name {
     display: none;
   }
 
   /* Hide "Meny" / "Lukk" text on mobile for menu button */
-  .menuButton .buttonText {
+  .rk-header__menu-button .rk-header__button-text {
     display: none;
   }
   
   /* Hide CTA text on mobile to save space */
-  .ctaButton .buttonText {
+  .rk-header__cta-button .rk-header__button-text {
     display: none;
   }
 
   /* "Søk" button text stays visible as per mobile design */
   
-  .mobileOnly,
-  .navList.mobileOnly {
+  :where(.rk-header) [data-only='mobile'],
+  .rk-header__nav-list[data-only='mobile'] {
     display: flex;
   }
 
-  .desktopOnly {
+  :where(.rk-header) [data-only='desktop'] {
     display: none;
   }
 
-  .menuUtilities {
+  .rk-header__menu-utilities {
     display: flex;
   }
 
-  .searchOverlay {
+  .rk-header__search-overlay {
     width: 100%;
     right: 0;
     left: 0;
@@ -726,17 +730,17 @@
     border: none;
   }
 
-  .searchContent {
+  .rk-header__search-content {
     padding: var(--ds-size-6);
   }
 
-  .menuContent {
+  .rk-header__menu-content {
     flex-direction: column;
     padding: 0;
     min-height: 100%; /* Fill the menu overlay */
   }
 
-  .menuRightColumn {
+  .rk-header__menu-right-column {
     padding: var(--ds-size-4) var(--ds-size-6) var(--ds-size-6) var(--ds-size-6);
     gap: var(--ds-size-4);
     flex: 1;
@@ -745,15 +749,15 @@
     min-height: 0; /* Allow flex shrinking */
   }
 
-  .slotContent {
+  .rk-header__slot-content {
     padding: 0;
   }
 
-  .searchContent > * {
+  .rk-header__search-content > * {
     max-width: 100%;
   }
 
-  .menuBrand {
+  .rk-header__menu-brand {
     display: flex;
     justify-content: flex-start;
     margin-top: auto;
@@ -765,7 +769,7 @@
   }
 
   /* Ensure dropdown matches white background */
-  .menuUtilities .languageSwitch :global([popover]) {
+  .rk-header__menu-utilities .rk-header__language-switch [popover] {
     background-color: var(--ds-color-neutral-background-default) !important;
     margin-top: 0 !important;
     position: fixed !important; /* Use fixed positioning to escape parent stacking context */
@@ -774,7 +778,7 @@
   }
 
   /* Ensure the rendered popover itself stacks above mobile menu content */
-  .menuUtilities .languageSwitch :global(.ds-popover) {
+  .rk-header__menu-utilities .rk-header__language-switch .ds-popover {
     background-color: var(--ds-color-neutral-background-default) !important;
     position: fixed !important; /* Use fixed positioning to escape parent stacking context */
     z-index: 20000 !important;
@@ -782,31 +786,31 @@
 
   /* Override language selector colors in mobile menu for light mode only */
   @media (prefers-color-scheme: light) {
-    .menuUtilities .languageLabel {
+    .rk-header__menu-utilities .rk-header__language-label {
       color: var(--ds-color-neutral-text-default, #2B2B2B);
     }
 
-    .menuUtilities .languageLink {
+    .rk-header__menu-utilities .rk-header__language-link {
       color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
     }
   }
 
   /* Also check for data-color-scheme attribute on root */
-  :global([data-color-scheme="light"]) .menuUtilities .languageLabel {
+  [data-color-scheme="light"] .rk-header__menu-utilities .rk-header__language-label {
     color: var(--ds-color-neutral-text-default, #2B2B2B);
   }
 
-  :global([data-color-scheme="light"]) .menuUtilities .languageLink {
+  [data-color-scheme="light"] .rk-header__menu-utilities .rk-header__language-link {
     color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
   }
 }
 
 @media (max-width: 480px) {
-  .slotText {
+  .rk-header__slot-text {
     font-size: 14px;
   }
 
-  .slotComponent {
+  .rk-header__slot-component {
     padding: var(--ds-size-2, 8px) var(--ds-size-3, 12px);
   }
 }
@@ -814,20 +818,20 @@
 /* ===== Compact variant ===== */
 /* Slimmer, lighter header: no white logo box overlay, reduced height,
    transparent logo area. Visuals stay token-driven. */
-.header[data-variant="compact"]::before {
+.rk-header[data-variant="compact"]::before {
   display: none;
 }
 
-.header[data-variant="compact"] .headerInner {
+.rk-header[data-variant="compact"] .rk-header__inner {
   min-height: var(--ds-size-18, 72px);
 }
 
-.header[data-variant="compact"] .logoWrapper {
+.rk-header[data-variant="compact"] .rk-header__logo-wrapper {
   background-color: transparent;
   margin-left: 0;
   padding-left: 0;
 }
-/* The 72px above was never reachable: .logoWrapper is a fixed 119px and .logo
+/* The 72px above was never reachable: .rk-header__logo-wrapper is a fixed 119px and .rk-header__logo
    fills it, so the child pinned the row and compact rendered at exactly the
    same height as the default. Release the wrapper and scale the wordmark to
    fit, so the variant delivers the reduced height it declares.
@@ -835,16 +839,16 @@
    44px is the largest wordmark that clears 72px with room to breathe; it is a
    derived value, not a brand decision, so revisit it if design specifies a
    compact logo size. */
-.header[data-variant="compact"] .logoWrapper {
+.rk-header[data-variant="compact"] .rk-header__logo-wrapper {
   height: auto;
 }
 
-.header[data-variant="compact"] .logo {
+.rk-header[data-variant="compact"] .rk-header__logo {
   width: auto;
   height: auto;
 }
 
-.header[data-variant="compact"] .redCrossLogo {
+.rk-header[data-variant="compact"] .rk-header__red-cross-logo {
   width: auto;
   height: 44px;
 }
@@ -854,17 +858,17 @@
    and must follow the colour scheme instead. Hardcoded dark, it rendered
    #1e1e1e on the dark header's #181818 — the cross stayed visible and the
    words vanished. */
-.header[data-variant="compact"] .redCrossLogo {
+.rk-header[data-variant="compact"] .rk-header__red-cross-logo {
   color: var(--ds-color-neutral-text-default);
 }
 /* Older browsers expose the links in the document instead of a dead toggle. */
 @supports not selector(:popover-open) {
-  .menuOverlay {
+  .rk-header__menu-overlay {
     position: static;
     max-height: none;
   }
-  .menuButton,
-  .menuClose {
+  .rk-header__menu-button,
+  .rk-header__menu-close {
     display: none;
   }
 }

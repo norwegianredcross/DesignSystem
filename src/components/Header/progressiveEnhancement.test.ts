@@ -39,7 +39,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
   async function render({ width = 375, styled = true, javaScriptEnabled = false, props = {} as HeaderProps, multiple = false, height = 800, offset = 0, logo = false } = {}) {
-    html = `<!doctype html><html lang="en" data-color-scheme="dark"><head>${styled ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Header/styles.module.css?direct">' : ''}</head><body><div style="height:${offset}px"></div><div id="root">${renderToString(multiple ? createElement('div', null, renderHeader(props), renderHeader(props)) : logo ? renderHeaderWithLogo(props) : renderHeader(props))}</div><main><h1 id="volunteer">Volunteer page</h1><a href="#after">After header</a></main></body></html>`;
+    html = `<!doctype html><html lang="en" data-color-scheme="dark"><head>${styled ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Header/header.css?direct">' : ''}</head><body><div style="height:${offset}px"></div><div id="root">${renderToString(multiple ? createElement('div', null, renderHeader(props), renderHeader(props)) : logo ? renderHeaderWithLogo(props) : renderHeader(props))}</div><main><h1 id="volunteer">Volunteer page</h1><a href="#after">After header</a></main></body></html>`;
     context = await browser.newContext({ javaScriptEnabled, viewport: { width, height } });
     page = await context.newPage();
     await page.goto(`${server.resolvedUrls!.local[0]}header-test.html`);
