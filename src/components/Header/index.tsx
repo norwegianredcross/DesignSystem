@@ -8,12 +8,14 @@ import { Avatar } from '../Avatar';
 import { Paragraph } from '../Paragraph';
 import { Search } from '../Search';
 import { Switch } from '../Switch';
-import { Dropdown } from '../Dropdown';
+import { Heading } from '../Heading';
+import { LanguageSwitch } from './LanguageSwitch';
+import { ModeToggle } from './ModeToggle';
 // Plain CSS with stable class names (rk-header, rk-header__<part>) instead of a
 // CSS Module, so the same markup can be written by hand outside React. Vite
 // still bundles it into dist/rk-designsystem.css. See docs/contributing/css.md.
 import './header.css';
-import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon, ChevronDownIcon } from '@navikt/aksel-icons';
+import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon } from '@navikt/aksel-icons';
 
 /**
  * One entry in the header's search suggestions. The header owns no data
@@ -169,7 +171,8 @@ export const Header = ({
   // initial scheme from a cookie; browser preferences are read after hydration.
   const [uncontrolledTheme, setUncontrolledTheme] = useState<'light' | 'dark'>('light');
   const theme = colorScheme ?? uncontrolledTheme;
-  const { language, setLanguage, t } = useLanguageOptional();
+  const languageContext = useLanguageOptional();
+  const { t } = languageContext;
 
   useEffect(() => {
     setIsEnhanced(true);
@@ -292,16 +295,7 @@ export const Header = ({
         >
           <div className="rk-header__extension-content-wrapper">
             {showModeToggle && isEnhanced && (
-              <div className="rk-header__extension-content">
-                <Switch 
-                  data-size="sm" 
-                  checked={theme === 'dark'} 
-                  onChange={toggleTheme}
-                  label={t('header.darkMode')}
-                  color="neutral" // Ensure switch stays neutral/light in appearance if possible, or we need to override CSS
-                  data-color-scheme="light" // Explicitly force light theme on the switch itself
-                />
-              </div>
+              <ModeToggle checked={theme === 'dark'} onChange={toggleTheme} label={t('header.darkMode')} />
             )}
             
             {showModeToggle && showLanguageSwitch && isEnhanced && (
@@ -309,35 +303,7 @@ export const Header = ({
             )}
 
             {showLanguageSwitch && isEnhanced && (
-              <div className="rk-header__language-switch">
-                <span className="rk-header__language-label">{t('header.language')}</span>
-                <Dropdown.TriggerContext>
-                  <Dropdown.Trigger 
-                    className="rk-header__language-link"
-                    aria-label={t('header.selectLanguage')}
-                    style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
-                  >
-                    {language} <ChevronDownIcon aria-hidden />
-                  </Dropdown.Trigger>
-                  <Dropdown 
-                    data-color-scheme={theme}
-                    placement="bottom-end"
-                  >
-                    <Dropdown.List>
-                      <Dropdown.Item>
-                        <Dropdown.Button onClick={() => setLanguage('NO')}>
-                          Norsk (NO)
-                        </Dropdown.Button>
-                      </Dropdown.Item>
-                      <Dropdown.Item>
-                        <Dropdown.Button onClick={() => setLanguage('EN')}>
-                          English (EN)
-                        </Dropdown.Button>
-                      </Dropdown.Item>
-                    </Dropdown.List>
-                  </Dropdown>
-                </Dropdown.TriggerContext>
-              </div>
+              <LanguageSwitch context={languageContext} theme={theme} placement="bottom-end" />
             )}
           </div>
         </div>
@@ -450,7 +416,6 @@ export const Header = ({
                     onUserClick?.();
                   }
                 } : undefined}
-                style={isClickable ? { cursor: 'pointer' } : undefined}
               >
                 <Paragraph data-size="md" className="rk-header__user-name">{displayName}</Paragraph>
                 <Avatar
@@ -459,11 +424,7 @@ export const Header = ({
                   initials={userAvatarSrc ? undefined : displayInitials}
                 >
                   {userAvatarSrc ? (
-                    <img
-                      src={userAvatarSrc}
-                      alt=""
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
+                    <img src={userAvatarSrc} alt="" className="rk-header__avatar-image" />
                   ) : undefined}
                 </Avatar>
               </div>
@@ -548,47 +509,10 @@ export const Header = ({
               {isEnhanced && (showLanguageSwitch || showModeToggle) && (
                 <div className="rk-header__menu-utilities">
                   {showLanguageSwitch && (
-                    <div className="rk-header__language-switch">
-                      <span className="rk-header__language-label">{t('header.language')}</span>
-                      <Dropdown.TriggerContext>
-                        <Dropdown.Trigger 
-                          className="rk-header__language-link"
-                          aria-label={t('header.selectLanguage')}
-                          style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
-                        >
-                          {language} <ChevronDownIcon aria-hidden />
-                        </Dropdown.Trigger>
-                        <Dropdown 
-                          data-color-scheme={theme}
-                          placement="bottom-start"
-                        >
-                          <Dropdown.List>
-                            <Dropdown.Item>
-                              <Dropdown.Button onClick={() => setLanguage('NO')}>
-                                Norsk (NO)
-                              </Dropdown.Button>
-                            </Dropdown.Item>
-                            <Dropdown.Item>
-                              <Dropdown.Button onClick={() => setLanguage('EN')}>
-                                English (EN)
-                              </Dropdown.Button>
-                            </Dropdown.Item>
-                          </Dropdown.List>
-                        </Dropdown>
-                      </Dropdown.TriggerContext>
-                    </div>
+                    <LanguageSwitch context={languageContext} theme={theme} placement="bottom-start" />
                   )}
                   {showModeToggle && (
-                    <div className="rk-header__extension-content">
-                      <Switch 
-                        data-size="sm" 
-                        checked={theme === 'dark'} 
-                        onChange={toggleTheme}
-                        label={t('header.darkMode')}
-                        color="neutral"
-                        data-color-scheme="light"
-                      />
-                    </div>
+                    <ModeToggle checked={theme === 'dark'} onChange={toggleTheme} label={t('header.darkMode')} />
                   )}
                 </div>
               )}
@@ -652,7 +576,7 @@ export const Header = ({
               <div className="rk-header__search-results">
                 {filteredResults.length > 0 ? (
                   <div className="rk-header__suggestions-section">
-                    <h3 className="rk-header__suggestions-title">{t('header.suggestions')}</h3>
+                    <Heading level={3} data-size="2xs" className="rk-header__suggestions-title">{t('header.suggestions')}</Heading>
                     <ul className="rk-header__result-list">
                       {filteredResults.slice(0, 5).map((result) => (
                         <li key={result.id} className="rk-header__result-item">

@@ -175,6 +175,12 @@
 .rk-header__language-link {
   /* Default for primary (red background) */
   color: white !important;
+  /* Reset the trigger's button look: it reads as a text link. */
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -358,6 +364,17 @@
   gap: var(--ds-size-3);
 }
 
+/* Only clickable (with onUserClick, after JS) does the block get role=button. */
+.rk-header__user-info[role='button'] {
+  cursor: pointer;
+}
+
+.rk-header__avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .rk-header__user-name {
   display: block;
   font-family: inherit;
@@ -530,6 +547,9 @@
   font-weight: var(--ds-font-weight-regular);
   margin: 0;
   letter-spacing: 0.09px; /* Matches Figma */
+  /* It's a Heading (ds-heading) for the document outline, but it reads as a
+     small label: keep the surrounding text's line height, not the heading's. */
+  line-height: inherit;
 }
 
 .rk-header__search-results {
