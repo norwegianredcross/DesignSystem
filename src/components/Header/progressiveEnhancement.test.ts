@@ -135,10 +135,12 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     if (javaScriptEnabled) {
       await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader();` });
       await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
-      // Vite injects CSS-module styles while loading source modules. Disable
-      // these too so the hydrated case really represents failed styles.
-      await page.evaluate(() => { for (const sheet of document.styleSheets) sheet.disabled = true; });
     }
+    // Header renders its own <style> fallback in its HTML, so leaving out the
+    // stylesheet link no longer means "no CSS". Disable every sheet, the
+    // fallback and anything Vite injected, so this really is a page without
+    // styles (blocked CSS, a user who turned styles off).
+    await page.evaluate(() => { for (const sheet of document.styleSheets) sheet.disabled = true; });
     await page.getByRole('button', { name: 'Meny', exact: true }).click();
     await browserExpect(page.getByRole('navigation', { name: 'Hovednavigasjon', exact: true })).toBeVisible();
     await browserExpect(page.getByRole('navigation', { name: 'Menynavigasjon', exact: true })).toBeVisible();

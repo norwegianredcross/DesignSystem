@@ -15,6 +15,8 @@ import { ModeToggle } from './ModeToggle';
 // CSS Module, so the same markup can be written by hand outside React. Vite
 // still bundles it into dist/rk-designsystem.css. See docs/contributing/css.md.
 import './header.css';
+// The same file again, as a string, for the <style> Header renders itself.
+import headerCss from './header.css?inline';
 import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon } from '@navikt/aksel-icons';
 
 /**
@@ -118,6 +120,24 @@ function deriveInitials(name: string): string {
 }
 
 const EMPTY_SEARCH_ITEMS: HeaderSearchItem[] = [];
+
+/*
+ * Header ships its own CSS in the HTML it renders, so it is styled in an app
+ * that never imports '@norwegianredcross/designsystem/styles'. Unlike the old
+ * useEffect injection, this is part of the server-rendered HTML: it works
+ * before hydration and without JavaScript, and as a plain string it can't
+ * break Node or Jest the way a JS `import './header.css'` would.
+ *
+ * It sits in its own layer, declared after Digdir's. It beats Digdir's
+ * component rules, as the stylesheet does, but loses to any unlayered CSS:
+ * the same rules from styles.css, and the consumer's own overrides. So it only
+ * matters when nothing else styles the Header. The first line fixes the layer
+ * order even if this <style> lands before Digdir's CSS in the document.
+ */
+const HEADER_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
+@layer rk.fallback {
+${headerCss}
+}`;
 
 export const Header = ({
   variant = 'default',
@@ -271,10 +291,14 @@ export const Header = ({
   };
 
   return (
-    // The attribute sets a real Digdir theme scope, so the extension CSS can
+    <>
+    {/* React 19 hoists this into <head> and renders it once per href, however
+        many Headers the page has. React 18 renders it in place. */}
+    <style href="rk-header" precedence="rk">{HEADER_STYLE}</style>
+    {/* The attribute sets a real Digdir theme scope, so the extension CSS can
     // use scope-relative variables (--ds-color-base-default etc.) and any
-    // scope themes it correctly. Legacy 'primary' aliases to the scope it
-    // always meant.
+        scope themes it correctly. Legacy 'primary' aliases to the scope it
+        always meant. */}
     <header
       className="rk-header"
       // On/off attributes are present or absent, never "false": a selector
@@ -639,5 +663,6 @@ export const Header = ({
         </div>
       )}
     </header>
+    </>
   );
 };

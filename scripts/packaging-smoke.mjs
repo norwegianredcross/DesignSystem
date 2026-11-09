@@ -26,6 +26,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { verifyNextFooter } from './footer-next-smoke.mjs';
 import { expect } from '@playwright/test';
@@ -242,6 +243,19 @@ if (!stylesCss.includes('rk-designsystem.css')) {
 // The dev warning must survive the library build (consumers' bundlers set NODE_ENV).
 if (!fs.readFileSync(path.join(ROOT, 'dist/utils/warnIfStylesMissing.js'), 'utf8').includes('without the design system CSS')) {
   fail('dist/utils/warnIfStylesMissing.js mangler advarselen om manglende CSS.');
+}
+// Header renders its own CSS as a layered <style> (HEADER_STYLE in
+// src/components/Header/index.tsx), so an app that never imports the
+// stylesheet still gets a styled Header, also without JavaScript.
+if (!fs.readFileSync(path.join(ROOT, 'dist/components/Header/index.js'), 'utf8').includes('@layer rk.fallback')) {
+  fail('dist/components/Header/index.js mangler @layer rk.fallback — Header er ustylet uten styles.css.');
+}
+// The package must load in plain Node (Jest, hand-written SSR). A JS
+// `import './x.css'` in dist would crash it with ERR_UNKNOWN_FILE_EXTENSION.
+try {
+  await import(pathToFileURL(path.join(ROOT, 'dist/index.js')).href);
+} catch (error) {
+  fail(`dist/index.js kan ikke lastes i Node uten bundler: ${error.message.split('\n')[0]}`);
 }
 if (stylesCss.includes('fonts.googleapis.com')) {
   fail('dist/styles.css ber om fonten fra Google — fonten skal leveres fra pakken (dist/fonts).');
