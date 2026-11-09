@@ -1,0 +1,57 @@
+# CSS conventions
+
+How components are styled so the same look works from plain HTML, not only
+from React. Why we chose this: [ADR 0001](../adr/0001-plain-html-class-names.md).
+
+## Class names
+
+**Digdir components keep their `ds-*` class.** RK differences are `data-*`
+attributes on the same element. No extra `rk-` class.
+
+```html
+<p class="ds-paragraph" data-weight="bold">…</p>
+```
+
+**RK-only components** (Header, Footer, Carousel, …) use `rk-<block>` for the
+component and `rk-<block>__<part>` for its parts. Kebab-case, one level deep.
+
+```html
+<header class="rk-header">
+  <nav class="rk-header__nav">…</nav>
+</header>
+```
+
+A Digdir component used as a part keeps `ds-*` and also gets the part class:
+`<a class="ds-link rk-header__nav-link">`.
+
+## Options
+
+Variants and options are `data-*` attributes, not modifier classes.
+
+```css
+.rk-header__extension[data-variant='tinted'] { … }
+```
+
+- Reuse Digdir's attribute names (`data-variant`, `data-size`, `data-color`)
+  when the meaning is the same. Never give them a different meaning.
+- Scope selectors to the component class: `.ds-tag[data-shape]`, not
+  `[data-shape]`.
+- On/off options are present or absent. Never write `"false"`, because
+  `[data-italic]` matches `data-italic="false"` too.
+- For state, use native attributes where they exist: `[open]`,
+  `aria-expanded`, `:popover-open`. `data-enhanced` marks that JavaScript has
+  started; the markup must work without it.
+
+## Custom properties
+
+- On Digdir components, set Digdir's public `--dsc-*` properties.
+- RK-only components name theirs `--rk-<block>-<name>`.
+- Values come from `--ds-*` tokens. No hex codes.
+
+## Files
+
+- Plain `.css`, no CSS Modules. Their hashed names change whenever the CSS does.
+- Everything ships in `@norwegianredcross/designsystem/styles`.
+- Don't put RK rules in `@layer` and don't use `!important`. Digdir's rules
+  are layered, so our unlayered rules win without either.
+- Keep the runtime-injected CSS fallback, using the same class names.
