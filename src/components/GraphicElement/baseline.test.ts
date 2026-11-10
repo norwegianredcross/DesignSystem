@@ -6,6 +6,7 @@ import {
   type BrowserContext,
   type Page,
 } from '@playwright/test';
+import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -34,12 +35,12 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       server.middlewares.use('/baseline', (_request, response) => {
         response.setHeader('Content-Type', 'text/html; charset=utf-8');
         response.end(
-          `<!doctype html><html lang="en"><head>${head}</head><body>${markup}</body></html>`
+          `<!doctype html><html lang="en"><head>${head}</head><body><div id="root">${markup}</div></body></html>`
         );
       });
       await server.listen();
       const fixture = await server.ssrLoadModule('/tests/fixtures/graphic-element.ts');
-      markup = fixture.renderGraphicElements();
+      markup = renderToString(fixture.graphicElements());
       browser = await engine.launch();
     }, 30000);
 
@@ -51,9 +52,9 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await server?.close();
     });
 
-    async function open(extraHead = '') {
+    async function open(extraHead = '', javaScriptEnabled = false) {
       head = extraHead;
-      context = await browser.newContext({ javaScriptEnabled: false });
+      context = await browser.newContext({ javaScriptEnabled });
       page = await context.newPage();
       await page.goto(`${server.resolvedUrls!.local[0]}baseline`);
     }
@@ -69,6 +70,24 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       expect(await style('#iso [data-face="front"]', 'fill')).toBe(FACE_FRONT);
       expect(await style('#iso [data-face="top"]', 'fill')).toBe(FACE_TOP);
       expect(await style('#iso [data-face="right"]', 'fill')).toBe(RED);
+    });
+
+    it('hydrates without errors and stays styled', async () => {
+      await open('', true);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+      });
+      await page.addScriptTag({
+        type: 'module',
+        content:
+          "import { hydrateGraphicElements } from '/tests/fixtures/graphic-element.ts'; hydrateGraphicElements(); window.hydrated = true;",
+      });
+      await page.waitForFunction(() => (window as unknown as { hydrated?: boolean }).hydrated);
+      await page.waitForTimeout(200);
+      expect(errors).toEqual([]);
+      expect(await style('#outline .rk-graphic-element__shape', 'stroke')).toBe(RED);
     });
 
     it('lets plain consumer CSS override the fallback', async () => {
