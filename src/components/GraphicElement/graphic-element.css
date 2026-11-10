@@ -25,14 +25,14 @@
 }
 
 /* Isometric variant: three token-driven cube faces */
-.rk-graphic-element__face[data-face='front'] {
+.rk-graphic-element__face:where([data-face='front']) {
   fill: var(--rk-graphic-element-face-front);
 }
 
-.rk-graphic-element__face[data-face='top'] {
+.rk-graphic-element__face:where([data-face='top']) {
   fill: var(--rk-graphic-element-face-top);
 }
 
-.rk-graphic-element__face[data-face='right'] {
+.rk-graphic-element__face:where([data-face='right']) {
   fill: var(--rk-graphic-element-color);
 }

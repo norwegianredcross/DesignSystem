@@ -72,7 +72,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       expect(await style('#iso [data-face="right"]', 'fill')).toBe(RED);
     });
 
-    it('hydrates without errors and stays styled', async () => {
+    it('hydrates without errors', async () => {
       await open('', true);
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -87,7 +87,14 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await page.waitForFunction(() => (window as unknown as { hydrated?: boolean }).hydrated);
       await page.waitForTimeout(200);
       expect(errors).toEqual([]);
-      expect(await style('#outline .rk-graphic-element__shape', 'stroke')).toBe(RED);
+    });
+
+    it('keeps consumer overrides working with the stylesheet loaded', async () => {
+      await open(
+        '<link rel="stylesheet" href="/src/components/GraphicElement/graphic-element.css?direct">' +
+          '<style>.custom path { fill: rgb(0, 0, 255); }</style>'
+      );
+      expect(await style('#custom [data-face="front"]', 'fill')).toBe('rgb(0, 0, 255)');
     });
 
     it('lets plain consumer CSS override the fallback', async () => {

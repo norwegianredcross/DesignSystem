@@ -8,7 +8,8 @@ export function graphicElements() {
     null,
     h(GraphicElement, { id: 'solid', shape: 'corner' }),
     h(GraphicElement, { id: 'outline', shape: 'bar', variant: 'outline' }),
-    h(GraphicElement, { id: 'iso', shape: 'square', variant: 'isometric' })
+    h(GraphicElement, { id: 'iso', shape: 'square', variant: 'isometric' }),
+    h(GraphicElement, { id: 'custom', className: 'custom', shape: 'square', variant: 'isometric' })
   );
 }
 
