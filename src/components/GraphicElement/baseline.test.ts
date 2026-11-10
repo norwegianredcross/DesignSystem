@@ -9,10 +9,7 @@ import {
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// GraphicElement renders its own CSS as a layered <style>, so a consumer that
-// never imports styles.css still gets the brand colours, before and without
-// JavaScript. Without styles.css there are no --ds-* tokens, so the shapes
-// fall back to the hex values in graphic-element.css.
+// Without styles.css there are no --ds-* tokens, so the hex fallbacks apply.
 const RED = 'rgb(218, 66, 54)';
 const FACE_FRONT = 'rgb(238, 171, 166)';
 const FACE_TOP = 'rgb(229, 119, 111)';

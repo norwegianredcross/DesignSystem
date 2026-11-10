@@ -4,12 +4,8 @@ import type { MergeRight } from '../../utilities';
 import './graphic-element.css';
 import graphicElementCss from './graphic-element.css?inline';
 
-// Fallback for consumers that never import '@norwegianredcross/designsystem/styles'.
-// It is rendered on the server, so it also styles pages without JavaScript, and
-// it sits in the last-declared layer: any unlayered CSS, styles.css included,
-// still beats it. React 19 hoists it into <head> once per page (but keeps one
-// per instance inside an <svg> parent); React 18 renders it in place for every
-// instance, as an extra sibling of the <svg>.
+// Fallback for apps that don't import styles.css. The layer makes any
+// unlayered CSS, styles.css included, win over it.
 const GRAPHIC_ELEMENT_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
 @layer rk.fallback {
 ${graphicElementCss}
@@ -509,10 +505,7 @@ export const GraphicElement = forwardRef<SVGSVGElement, GraphicElementProps>(
 
     return (
       <>
-        {/* dangerouslySetInnerHTML, not children: React 18's server renderer
-            HTML-escapes text children (> becomes &gt;, ' becomes &#x27;), and
-            browsers don't decode entities inside <style>, so selectors broke.
-            The string is this package's own CSS, never user input. */}
+        {/* Not children: React 18 HTML-escapes them, which breaks selectors. */}
         <style
           href="rk-graphic-element"
           precedence="rk"

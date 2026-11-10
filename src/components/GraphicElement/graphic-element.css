@@ -1,7 +1,3 @@
-/* Plain CSS with stable class names (docs/contributing/css.md), so the same
-   markup can be styled without React. index.tsx also renders this file as a
-   layered <style> fallback for consumers that don't import styles.css. */
-
 .rk-graphic-element {
   display: inline-block;
   flex-shrink: 0;
