@@ -244,14 +244,11 @@ if (!stylesCss.includes('rk-designsystem.css')) {
 if (!fs.readFileSync(path.join(ROOT, 'dist/utils/warnIfStylesMissing.js'), 'utf8').includes('without the design system CSS')) {
   fail('dist/utils/warnIfStylesMissing.js mangler advarselen om manglende CSS.');
 }
-// Header renders its own CSS as a layered <style> (HEADER_STYLE in
-// src/components/Header/index.tsx), so an app that never imports the
-// stylesheet still gets a styled Header, also without JavaScript.
+// Header's fallback CSS for apps that don't import the stylesheet.
 if (!fs.readFileSync(path.join(ROOT, 'dist/components/Header/index.js'), 'utf8').includes('@layer rk.fallback')) {
   fail('dist/components/Header/index.js mangler @layer rk.fallback — Header er ustylet uten styles.css.');
 }
-// The package must load in plain Node (Jest, hand-written SSR). A JS
-// `import './x.css'` in dist would crash it with ERR_UNKNOWN_FILE_EXTENSION.
+// A CSS import in dist would crash plain Node (Jest, custom SSR).
 try {
   await import(pathToFileURL(path.join(ROOT, 'dist/index.js')).href);
 } catch (error) {

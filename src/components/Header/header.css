@@ -1,11 +1,4 @@
-/*
- * Header styles as plain CSS with stable class names, so the same markup can
- * be written by hand outside React. Naming rules: docs/contributing/css.md.
- *   rk-header             the <header> root
- *   rk-header__<part>     its parts
- *   data-only="mobile|desktop"  shown only below / above the 850px breakpoint
- * (Was styles.module.css, whose hashed names only React could produce.)
- */
+/* Naming: docs/contributing/css.md. data-only="mobile|desktop" splits at 850px. */
 
 .rk-header {
   /* Single source of truth for the extension bar's height. The slab below is
@@ -175,8 +168,7 @@
 .rk-header__language-link {
   /* Default for primary (red background) */
   color: white !important;
-  /* Reset the trigger's button look: it reads as a text link. */
-  background: transparent;
+    background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
@@ -202,12 +194,7 @@
   z-index: 20000 !important; /* Force dropdown above header and overlays */
 }
 
-/* Before hydration (no data-enhanced), Floating UI isn't running to place
-   the language dropdown. CSS anchor positioning puts it under its trigger
-   instead, through a per-switch anchor name (--rk-language-anchor, set in
-   LanguageSwitch.tsx), the same way the menu is anchored to the header.
-   Browsers without anchor positioning keep the top-left default, which is
-   still usable. After hydration Floating UI's inline styles apply. */
+/* Places the language dropdown before hydration, when Floating UI isn't running. */
 .rk-header__language-link {
   anchor-name: var(--rk-language-anchor);
 }
@@ -387,7 +374,6 @@
   gap: var(--ds-size-3);
 }
 
-/* Only clickable (with onUserClick, after JS) does the block get role=button. */
 .rk-header__user-info[role='button'] {
   cursor: pointer;
 }
@@ -570,9 +556,7 @@
   font-weight: var(--ds-font-weight-regular);
   margin: 0;
   letter-spacing: 0.09px; /* Matches Figma */
-  /* It's a Heading (ds-heading) for the document outline, but it reads as a
-     small label: keep the surrounding text's line height, not the heading's. */
-  line-height: inherit;
+    line-height: inherit;
 }
 
 .rk-header__search-results {
@@ -607,11 +591,7 @@
   cursor: pointer;
   gap: var(--ds-size-4);
   text-decoration: none;
-  /* The rows are links (they were buttons). Links inherit the page font, so
-     suggestions are now in Source Sans 3; as buttons they fell back to the
-     browser's button font (Arial). A fixed colour keeps the browser's link
-     blue out of anything inside that relies on currentColor. */
-  color: var(--ds-color-neutral-text-default);
+    color: var(--ds-color-neutral-text-default);
 }
 
 .rk-header__result-link .rk-header__suggestion-icon {
@@ -663,8 +643,6 @@
   transition: background-color 0.2s;
 }
 
-/* Without searchHref, "view all" submits the search form: same look as the
-   link version, minus the button defaults. font-size/weight stay from above. */
 button.rk-header__view-all-link {
   width: 100%;
   background: none;

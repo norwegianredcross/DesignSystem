@@ -1769,7 +1769,7 @@
       {
         "name": "searchHref",
         "type": "string",
-        "description": "URL of your search results page, e.g. `'/sok'`. Makes search work\nwithout JavaScript: before hydration the search button is a plain link\nto this page, and the search form submits here as a GET request\n(`/sok?q=<query>`). With `setPage` as well, `setPage` handles it instead.",
+        "description": "Search results page, e.g. `'/sok'`. The search form submits here as GET (`/sok?q=<query>`), so search works without JavaScript. `setPage` takes over when given.",
         "defaultValue": null,
         "required": false
       },
@@ -1832,7 +1832,7 @@
       {
         "name": "ctaHref",
         "type": "string",
-        "description": "Where the call-to-action goes, e.g. `'/gi-gave'`. With it, the CTA is a\nreal link and shows without JavaScript. Without it, the CTA is a button\nthat only calls `onCtaClick`, so it appears after hydration only.",
+        "description": "CTA destination, e.g. `'/gi-gave'`. Renders the CTA as a link that works without JavaScript; without it the CTA only calls `onCtaClick` and appears after hydration.",
         "defaultValue": null,
         "required": false
       },
@@ -1944,7 +1944,7 @@
       {
         "name": "languageHrefs",
         "type": "Partial<Record<Language, string>>",
-        "description": "URL of each language version of the site, e.g. `{ NO: '/', EN: '/en' }`.\nWith it, the language choices are real links and the switch works\nwithout JavaScript. Without it, the switch only changes the UI language\nthrough the LanguageContext, so it appears after hydration only.",
+        "description": "URL per language version, e.g. `{ NO: '/', EN: '/en' }`. Makes the language choices links that work without JavaScript; without it the switch appears after hydration.",
         "defaultValue": null,
         "required": false
       },

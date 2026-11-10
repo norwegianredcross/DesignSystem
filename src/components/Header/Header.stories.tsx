@@ -594,8 +594,6 @@ export const TestMenuSearchAndResultFlow: Story = {
 
     const input = canvas.getByRole('searchbox', { name: /søk/i });
     await userEvent.type(input, 'Dialog');
-    // Suggestions are real links (they work in a new tab and without
-    // setPage); a plain click still goes through setPage.
     const result = await canvas.findByRole('link', { name: 'Dialog' });
     expect(result).toHaveAttribute('href', 'components/dialog');
     await userEvent.click(result);

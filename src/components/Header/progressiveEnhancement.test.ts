@@ -136,10 +136,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader();` });
       await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
     }
-    // Header renders its own <style> fallback in its HTML, so leaving out the
-    // stylesheet link no longer means "no CSS". Disable every sheet, the
-    // fallback and anything Vite injected, so this really is a page without
-    // styles (blocked CSS, a user who turned styles off).
+    // Disable every sheet, including Header's own fallback <style>.
     await page.evaluate(() => { for (const sheet of document.styleSheets) sheet.disabled = true; });
     await page.getByRole('button', { name: 'Meny', exact: true }).click();
     await browserExpect(page.getByRole('navigation', { name: 'Hovednavigasjon', exact: true })).toBeVisible();
@@ -235,7 +232,6 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   it('switches language through real links without JavaScript when languageHrefs is set', async () => {
     await render({ width: 1280, props: { showHeaderExtension: true, showLanguageSwitch: true,
       languageHrefs: { NO: '#no', EN: '#en' } } });
-    // The dropdown opens through the native popovertarget attribute.
     await page.getByRole('button', { name: 'Velg språk' }).first().click();
     const english = page.getByRole('link', { name: 'English (EN)' }).first();
     await browserExpect(english).toHaveAttribute('hreflang', 'en');

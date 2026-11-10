@@ -10,17 +10,7 @@ const LANGUAGES: { code: Language; label: string; lang: string }[] = [
   { code: 'EN', label: 'English (EN)', lang: 'en' },
 ];
 
-/**
- * Header-internal molecule (not exported from the package). Header shows the
- * language switch in two places, the extension bar and the menu, which used to
- * be two hand-copied blocks of the same markup. Only the dropdown placement
- * differs between them.
- *
- * With `hrefs`, each language is a real link to that language's version of
- * the site, so the switch works without JavaScript: the dropdown opens through
- * the native popovertarget attribute, and the link navigates. The context's
- * setLanguage still runs on click, for apps that translate on the client.
- */
+/** Header-internal: used in the extension bar and in the menu. */
 export function LanguageSwitch({
   context: { language, setLanguage, t },
   theme,
@@ -32,16 +22,12 @@ export function LanguageSwitch({
   placement: 'bottom-start' | 'bottom-end';
   hrefs?: Partial<Record<Language, string>>;
 }) {
-  // A unique CSS anchor name per switch: Header has two, and a page can have
-  // several Headers. header.css uses it to place the dropdown before hydration.
+  // Unique per switch; header.css positions the dropdown with it before hydration.
   const anchor = `--rk-language-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <div className="rk-header__language-switch" style={{ '--rk-language-anchor': anchor } as CSSProperties}>
       <span className="rk-header__language-label">{t('header.language')}</span>
       <Dropdown.TriggerContext>
-        {/* The trigger's reset (no background, border or padding) used to be an
-            inline style. It now lives on .rk-header__language-link in
-            header.css, so plain-HTML markup gets it from the stylesheet. */}
         <Dropdown.Trigger className="rk-header__language-link" aria-label={t('header.selectLanguage')}>
           {language} <ChevronDownIcon aria-hidden />
         </Dropdown.Trigger>

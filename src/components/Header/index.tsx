@@ -11,11 +11,7 @@ import { Switch } from '../Switch';
 import { Heading } from '../Heading';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ModeToggle } from './ModeToggle';
-// Plain CSS with stable class names (rk-header, rk-header__<part>) instead of a
-// CSS Module, so the same markup can be written by hand outside React. Vite
-// still bundles it into dist/rk-designsystem.css. See docs/contributing/css.md.
 import './header.css';
-// The same file again, as a string, for the <style> Header renders itself.
 import headerCss from './header.css?inline';
 import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon } from '@navikt/aksel-icons';
 
@@ -55,12 +51,7 @@ export interface HeaderProps {
   showUser?: boolean;
   /** Show search. Suggestions come from `searchItems`. With `searchHref`, search also works without JavaScript; without it, search appears after hydration only and needs `setPage`. Off by default. */
   showSearch?: boolean;
-  /**
-   * URL of your search results page, e.g. `'/sok'`. Makes search work
-   * without JavaScript: before hydration the search button is a plain link
-   * to this page, and the search form submits here as a GET request
-   * (`/sok?q=<query>`). With `setPage` as well, `setPage` handles it instead.
-   */
+  /** Search results page, e.g. `'/sok'`. The search form submits here as GET (`/sok?q=<query>`), so search works without JavaScript. `setPage` takes over when given. */
   searchHref?: string;
   /** Name of the query parameter `searchHref` receives. Defaults to `'q'`. */
   searchParam?: string;
@@ -75,11 +66,7 @@ export interface HeaderProps {
   showCta?: boolean;
   ctaLabel?: string;
   ctaIcon?: React.ReactNode;
-  /**
-   * Where the call-to-action goes, e.g. `'/gi-gave'`. With it, the CTA is a
-   * real link and shows without JavaScript. Without it, the CTA is a button
-   * that only calls `onCtaClick`, so it appears after hydration only.
-   */
+  /** CTA destination, e.g. `'/gi-gave'`. Renders the CTA as a link that works without JavaScript; without it the CTA only calls `onCtaClick` and appears after hydration. */
   ctaHref?: string;
   onCtaClick?: () => void;
   showThemeToggle?: boolean;
@@ -113,12 +100,7 @@ export interface HeaderProps {
   showHeaderExtension?: boolean;
   showModeToggle?: boolean;
   showLanguageSwitch?: boolean;
-  /**
-   * URL of each language version of the site, e.g. `{ NO: '/', EN: '/en' }`.
-   * With it, the language choices are real links and the switch works
-   * without JavaScript. Without it, the switch only changes the UI language
-   * through the LanguageContext, so it appears after hydration only.
-   */
+  /** URL per language version, e.g. `{ NO: '/', EN: '/en' }`. Makes the language choices links that work without JavaScript; without it the switch appears after hydration. */
   languageHrefs?: Partial<Record<Language, string>>;
   /** Background color variant for the header extension (top bar). 'tinted' uses a soft pink/red tinted background. */
   extensionColor?: 'primary' | 'neutral' | 'tinted';
@@ -143,14 +125,9 @@ function deriveInitials(name: string): string {
 
 const EMPTY_SEARCH_ITEMS: HeaderSearchItem[] = [];
 
-/**
- * Splits searchHref into path, existing query parameters and fragment, e.g.
- * '/sok?scope=artikler#treff' -> '/sok', [['scope', 'artikler']], '#treff'.
- * Both search paths need the parts, not the string:
- *  - a GET form REPLACES the action's query with its own fields, so existing
- *    parameters have to travel as hidden inputs or they are lost;
- *  - "view all" builds a URL, and the query has to go before the fragment.
- */
+// A GET form replaces the action's query string, so searchHref's own
+// parameters are sent as hidden inputs.
+
 function splitSearchHref(searchHref: string) {
   const hashAt = searchHref.indexOf('#');
   const hash = hashAt === -1 ? '' : searchHref.slice(hashAt);
@@ -161,19 +138,8 @@ function splitSearchHref(searchHref: string) {
   return { path, params, hash };
 }
 
-/*
- * Header ships its own CSS in the HTML it renders, so it is styled in an app
- * that never imports '@norwegianredcross/designsystem/styles'. Unlike the old
- * useEffect injection, this is part of the server-rendered HTML: it works
- * before hydration and without JavaScript, and as a plain string it can't
- * break Node or Jest the way a JS `import './header.css'` would.
- *
- * It sits in its own layer, declared after Digdir's. It beats Digdir's
- * component rules, as the stylesheet does, but loses to any unlayered CSS:
- * the same rules from styles.css, and the consumer's own overrides. So it only
- * matters when nothing else styles the Header. The first line fixes the layer
- * order even if this <style> lands before Digdir's CSS in the document.
- */
+// Fallback for apps that don't import styles.css. The layer makes any
+// unlayered CSS, styles.css included, win over it.
 const HEADER_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
 @layer rk.fallback {
 ${headerCss}
@@ -236,8 +202,6 @@ export const Header = ({
   const [uncontrolledTheme, setUncontrolledTheme] = useState<'light' | 'dark'>('light');
   const theme = colorScheme ?? uncontrolledTheme;
   const languageContext = useLanguageOptional();
-  // With real language URLs the switch needs no JavaScript; without them it
-  // only calls setLanguage, which is useless before hydration.
   const showLanguages = showLanguageSwitch && (isEnhanced || Boolean(languageHrefs));
   const { t } = languageContext;
 
@@ -325,20 +289,14 @@ export const Header = ({
   };
 
   const searchTarget = searchHref === undefined ? undefined : splitSearchHref(searchHref);
-  // The query parameters searchHref already has, minus the one the search field fills.
   const keptSearchParams = searchTarget?.params.filter(([name]) => name !== searchParam) ?? [];
 
-  /** The results page for a query, e.g. /sok?q=frivillig, keeping searchHref's own parameters and fragment. */
   const searchUrl = (query: string) => {
     if (!searchTarget) return undefined;
     const params = new URLSearchParams([...keptSearchParams, [searchParam, query]]);
     return `${searchTarget.path}?${params}${searchTarget.hash}`;
   };
 
-  // The search field sits in a real <form action={searchHref} method="get">,
-  // so Enter and the search button submit it natively. Only when the app
-  // routes on the client (setPage) do we take over; with no destination at
-  // all, there is nothing to submit to.
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const query = searchQuery.trim();
     if (!query || setPage || !searchHref) event.preventDefault();
@@ -368,17 +326,11 @@ export const Header = ({
 
   return (
     <>
-    {/* React 19 hoists this into <head> and renders it once per href, however
-        many Headers the page has. React 18 renders it in place. */}
-    <style href="rk-header" precedence="rk">{HEADER_STYLE}</style>
-    {/* The attribute sets a real Digdir theme scope, so the extension CSS can
-    // use scope-relative variables (--ds-color-base-default etc.) and any
-        scope themes it correctly. Legacy 'primary' aliases to the scope it
-        always meant. */}
+    {/* Not children: React 18 HTML-escapes them, which breaks `>` selectors. */}
+    <style href="rk-header" precedence="rk" dangerouslySetInnerHTML={{ __html: HEADER_STYLE }} />
+    {/* Legacy 'primary' aliases to the scope it always meant. */}
     <header
       className="rk-header"
-      // On/off attributes are present or absent, never "false": a selector
-      // like [data-enhanced] would match data-enhanced="false" too.
       data-enhanced={isEnhanced || undefined}
       style={{ '--rk-header-anchor': anchorName } as React.CSSProperties}
       data-color={dataColor === 'primary' ? 'primary-color-red' : dataColor}
@@ -389,8 +341,6 @@ export const Header = ({
         <div
           className="rk-header__extension"
           data-color-scheme="light"
-          // The variant used to be set twice, as a headerExtensionTinted class
-          // and data-extension-color. One data-variant attribute now carries it.
           data-variant={extensionColor}
         >
           <div className="rk-header__extension-content-wrapper">
@@ -424,9 +374,6 @@ export const Header = ({
           {secondaryLogo !== false && secondaryLogo != null && secondaryLogo !== '' && (
             <div
               className="rk-header__secondary-logo-wrapper"
-              // data-only="mobile" / "desktop" replaces the mobileOnly, desktopOnly
-              // and secondaryLogoHiddenOnDesktop classes: shown only below /
-              // above the 850px breakpoint.
               data-only={showSecondaryLogo ? undefined : 'mobile'}
             >
               {secondaryLogo === true ? (
@@ -466,19 +413,13 @@ export const Header = ({
 
         {/* Actions Section */}
         <div className="rk-header__actions">
-          {/* CTA: a link when it has a destination, so it works before and
-              without JavaScript; otherwise a callback-only button, which is
-              pointless until hydration and so waits for it.
-              (data-color="main" was removed from this and the search/menu
-              buttons: it matched no theme scope, so they always inherited the
-              ancestor's. data-color is compile-checked since 1.4.0.) */}
+          {/* CTA Button */}
           {showCta && (ctaHref || isEnhanced) && (
             <Button
               variant="primary"
               data-size="md"
               className="rk-header__cta-button"
-              // Below 850px the text is display:none and the icon is
-              // aria-hidden, which left the CTA without an accessible name.
+              // The text is hidden on mobile.
               aria-label={ctaLabel || t('header.supportUs')}
               asChild={Boolean(ctaHref)}
               onClick={onCtaClick}
@@ -559,8 +500,7 @@ export const Header = ({
             </a>
           )}
 
-          {/* Search Button: before hydration, a link to the search page (when
-              there is one); after, the toggle for the search panel. */}
+          {/* Search Button */}
           {showSearch && !isEnhanced && searchHref && (
             <div className="rk-header__search-button-wrapper">
               <Button asChild variant="secondary" data-size="md">
@@ -668,8 +608,6 @@ export const Header = ({
               method="get"
               onSubmit={handleSearchSubmit}
             >
-              {/* A GET submit replaces the action's query, so searchHref's own
-                  parameters (/sok?scope=artikler) travel as hidden fields. */}
               {keptSearchParams.map(([name, value], index) => (
                 <input key={`${name}-${index}`} type="hidden" name={name} value={value} />
               ))}
@@ -682,7 +620,6 @@ export const Header = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
-              {/* type="submit" (Digdir's default): submits the form above. */}
               <Search.Button aria-label={t('header.search')} />
               <Search.ClearButton onClick={() => setSearchQuery('')} aria-label={t('header.clearSearch')} />
             </Search>
@@ -749,8 +686,6 @@ export const Header = ({
                         {t('header.viewAll')} ({filteredResults.length})
                       </Link>
                     ) : setPage && (
-                      // No results page to link to: "view all" is the same as
-                      // submitting the search, which setPage handles.
                       <button type="submit" data-color="neutral" className="ds-link rk-header__view-all-link">
                         {t('header.viewAll')} ({filteredResults.length})
                       </button>
