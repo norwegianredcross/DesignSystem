@@ -559,7 +559,7 @@ export function App(props: Fixture) {
     .join('\n');
   if (!cssBundle.includes('--ds-color-')) fail('Tokens (--ds-color-*) mangler i konsumentens CSS-bundle.');
   if (!cssBundle.includes('.ds-button')) fail('Digdir base-CSS (.ds-button) mangler i konsumentens CSS-bundle.');
-  if (!cssBundle.includes('--graphic-element-color')) {
+  if (!cssBundle.includes('--rk-graphic-element-color')) {
     fail('Komponentstilene fra rk-designsystem.css mangler i konsumentens CSS-bundle.');
   }
   if (!cssBundle.includes('.ds-paragraph.ds-paragraph[data-weight')) {

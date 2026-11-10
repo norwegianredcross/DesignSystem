@@ -1,0 +1,42 @@
+/* Plain CSS with stable class names (docs/contributing/css.md), so the same
+   markup can be styled without React. index.tsx also renders this file as a
+   layered <style> fallback for consumers that don't import styles.css. */
+
+.rk-graphic-element {
+  display: inline-block;
+  flex-shrink: 0;
+  --rk-graphic-element-color: var(--ds-color-base-default, #DA4236);
+  --rk-graphic-element-face-front: var(--ds-color-border-subtle, #EEABA6);
+  --rk-graphic-element-face-top: var(--ds-color-surface-active, #E5776F);
+}
+
+/* data-color scoping: the theme's [data-color] scopes swap the generic
+   --ds-color-* variables, so no per-ramp rules are needed here. */
+
+.rk-graphic-element__shape {
+  fill: var(--rk-graphic-element-color);
+}
+
+/* Outline variant: thin stroke, no fill */
+.rk-graphic-element[data-variant='outline'] {
+  overflow: visible;
+}
+
+.rk-graphic-element[data-variant='outline'] .rk-graphic-element__shape {
+  fill: none;
+  stroke: var(--rk-graphic-element-color);
+  stroke-width: 2px;
+}
+
+/* Isometric variant: three token-driven cube faces */
+.rk-graphic-element__face[data-face='front'] {
+  fill: var(--rk-graphic-element-face-front);
+}
+
+.rk-graphic-element__face[data-face='top'] {
+  fill: var(--rk-graphic-element-face-top);
+}
+
+.rk-graphic-element__face[data-face='right'] {
+  fill: var(--rk-graphic-element-color);
+}

@@ -1,44 +1,17 @@
-import { forwardRef, useEffect } from 'react';
+import { forwardRef } from 'react';
 import type { Color, DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
-import styles from './styles.module.css';
+import './graphic-element.css';
+import graphicElementCss from './graphic-element.css?inline';
 
-// Fallback CSS injection function
-function buildInlineCss(s: Record<string, string>): string {
-  return `
-.${s.graphicElement} {
-  display: inline-block;
-  flex-shrink: 0;
-  --graphic-element-color: var(--ds-color-base-default, #DA4236);
-  --graphic-element-face-front: var(--ds-color-border-subtle, #EEABA6);
-  --graphic-element-face-top: var(--ds-color-surface-active, #E5776F);
-}
-/* data-color scoping: the theme's [data-color] scopes swap the generic
-   --ds-color-* variables, so no per-ramp rules are needed here. */
-.${s.shape} {
-  fill: var(--graphic-element-color);
-}
-/* Outline variant: thin stroke, no fill */
-.${s.graphicElement}[data-variant="outline"] {
-  overflow: visible;
-}
-.${s.graphicElement}[data-variant="outline"] .${s.shape} {
-  fill: none;
-  stroke: var(--graphic-element-color);
-  stroke-width: 2px;
-}
-/* Isometric variant: three token-driven cube faces */
-.${s.faceFront} {
-  fill: var(--graphic-element-face-front);
-}
-.${s.faceTop} {
-  fill: var(--graphic-element-face-top);
-}
-.${s.faceRight} {
-  fill: var(--graphic-element-color);
-}
-`;
-}
+// Fallback for consumers that never import '@norwegianredcross/designsystem/styles'.
+// It is rendered on the server, so it also styles pages without JavaScript, and
+// it sits in the last-declared layer: any unlayered CSS, styles.css included,
+// still beats it. React 19 hoists it into <head> and renders it once per page.
+const GRAPHIC_ELEMENT_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
+@layer rk.fallback {
+${graphicElementCss}
+}`;
 
 /**
  * Shape variants for the GraphicElement component.
@@ -450,15 +423,6 @@ const ISO_MAP: Record<GraphicElementIsoShape, Record<GraphicElementPosition, Iso
 /** Grid unit in viewBox coordinates (one cross arm square). */
 const VIEWBOX_UNIT = 34;
 
-/** CSS module class per isometric face. */
-// CSS-module lookups are typed as possibly undefined; a missing class is a
-// build defect, and an empty class keeps the markup valid rather than "undefined".
-const FACE_CLASS: Record<GraphicElementIsoFace, string> = {
-  front: styles.faceFront ?? '',
-  top: styles.faceTop ?? '',
-  right: styles.faceRight ?? '',
-};
-
 /** Type guard: does the shape exist in the isometric variant? */
 function isIsoShape(shape: GraphicElementShape): shape is GraphicElementIsoShape {
   return shape in ISO_MAP;
@@ -489,24 +453,6 @@ export const GraphicElement = forwardRef<SVGSVGElement, GraphicElementProps>(
     },
     ref
   ) => {
-    // Fallback: inject minimal GraphicElement styles if consumer did not import the CSS bundle.
-    useEffect(() => {
-      const styleId = 'rk-graphic-element-inline-styles';
-      if (typeof document === 'undefined') return;
-      if (document.getElementById(styleId)) return;
-      const css = buildInlineCss(styles);
-      const tag = document.createElement('style');
-      tag.id = styleId;
-      tag.textContent = css;
-      // prepend, NOT appendChild: this copy is a FALLBACK for consumers who never
-      // import '@norwegianredcross/designsystem/styles', and it must lose to the real stylesheet
-      // whenever that is present. Appending put it last in <head>, so at equal
-      // specificity it beat the bundled sheet for EVERY consumer — silently
-      // replacing responsive @media values it does not reproduce with its own
-      // desktop base values. Placing it first keeps it a safety net instead.
-      document.head.prepend(tag);
-    }, []);
-
     const unit = UNIT_MAP[size];
     const geometry = SHAPE_MAP[shape];
     // Runtime guard for JS consumers bypassing the type union:
@@ -560,37 +506,47 @@ export const GraphicElement = forwardRef<SVGSVGElement, GraphicElementProps>(
             : undefined;
 
     return (
-      <svg
-        ref={ref}
-        className={`${styles.graphicElement} ${className || ''}`}
-        width={width}
-        height={height}
-        viewBox={`0 0 ${boxW} ${boxH}`}
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label={ariaLabel}
-        aria-hidden={ariaHidden}
-        role={ariaHidden ? undefined : 'img'}
-        data-shape={shape}
-        data-variant={effectiveVariant}
-        data-color={dataColor}
-        data-size={dataSize}
-        {...rest}
-      >
-        <g transform={groupTransform}>
-          {iso ? (
-            iso.faces.map((face, index) => (
-              <path key={index} d={face.d} className={FACE_CLASS[face.face]} />
-            ))
-          ) : (
-            <path
-              d={effectiveVariant === 'outline' ? geometry.outline : geometry.solid}
-              className={styles.shape}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-        </g>
-      </svg>
+      <>
+        <style href="rk-graphic-element" precedence="rk">
+          {GRAPHIC_ELEMENT_STYLE}
+        </style>
+        <svg
+          ref={ref}
+          className={className ? `rk-graphic-element ${className}` : 'rk-graphic-element'}
+          width={width}
+          height={height}
+          viewBox={`0 0 ${boxW} ${boxH}`}
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label={ariaLabel}
+          aria-hidden={ariaHidden}
+          role={ariaHidden ? undefined : 'img'}
+          data-shape={shape}
+          data-variant={effectiveVariant}
+          data-color={dataColor}
+          data-size={dataSize}
+          {...rest}
+        >
+          <g transform={groupTransform}>
+            {iso ? (
+              iso.faces.map((face, index) => (
+                <path
+                  key={index}
+                  d={face.d}
+                  className="rk-graphic-element__face"
+                  data-face={face.face}
+                />
+              ))
+            ) : (
+              <path
+                d={effectiveVariant === 'outline' ? geometry.outline : geometry.solid}
+                className="rk-graphic-element__shape"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+          </g>
+        </svg>
+      </>
     );
   }
 );
