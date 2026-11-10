@@ -1494,17 +1494,21 @@ import { Header } from '@norwegianredcross/designsystem';
 <Header
   activePage="…" // valgfri: string
   colorScheme="light" // valgfri: 'light' | 'dark'
+  ctaHref="…" // valgfri: string
   // ctaIcon — valgfri, default <HeartIcon aria-hidden />: ReactNode
   ctaLabel="…" // valgfri: string
   data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
   extensionColor="neutral" // valgfri: 'neutral' | 'primary' | 'tinted'
+  // languageHrefs — valgfri: Partial<Record<Language, string>>
   loginHref="…" // valgfri: string
   // navItems — valgfri: { label: string; href: string; }[]
   onColorSchemeChange={(scheme) => {}} // valgfri: ((scheme: 'light' | 'dark') => void)
   onCtaClick={() => {}} // valgfri: (() => void)
   onLoginClick={() => {}} // valgfri: (() => void)
   onUserClick={() => {}} // valgfri: (() => void)
+  searchHref="…" // valgfri: string
   // searchItems — valgfri, default []: HeaderSearchItem[]
+  searchParam="q" // valgfri, default q: string
   // secondaryLogo — valgfri, default false: ReactNode
   secondaryLogoAlt="Secondary Logo" // valgfri, default Secondary Logo: string
   secondaryLogoSrc="…" // valgfri: string

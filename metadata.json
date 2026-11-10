@@ -1762,8 +1762,22 @@
       {
         "name": "showSearch",
         "type": "boolean",
-        "description": "Show the search toggle after hydration. Suggestions come from `searchItems`; submit navigates via `setPage('search/<query>')`. Provide a normal link to a search page when search is essential without JavaScript. Off by default.",
+        "description": "Show search. Suggestions come from `searchItems`. With `searchHref`, search also works without JavaScript; without it, search appears after hydration only and needs `setPage`. Off by default.",
         "defaultValue": "false",
+        "required": false
+      },
+      {
+        "name": "searchHref",
+        "type": "string",
+        "description": "URL of your search results page, e.g. `'/sok'`. Makes search work\nwithout JavaScript: before hydration the search button is a plain link\nto this page, and the search form submits here as a GET request\n(`/sok?q=<query>`). With `setPage` as well, `setPage` handles it instead.",
+        "defaultValue": null,
+        "required": false
+      },
+      {
+        "name": "searchParam",
+        "type": "string",
+        "description": "Name of the query parameter `searchHref` receives. Defaults to `'q'`.",
+        "defaultValue": "q",
         "required": false
       },
       {
@@ -1790,7 +1804,7 @@
       {
         "name": "searchItems",
         "type": "HeaderSearchItem[]",
-        "description": "Items the search suggestions are matched against (substring on `title`). Empty by default.",
+        "description": "Items the search suggestions are matched against (substring on `title`). `path` must be a real URL: each suggestion is a link to it, and `setPage` (if given) receives it instead. Empty by default.",
         "defaultValue": "[]",
         "required": false
       },
@@ -1813,6 +1827,13 @@
         "type": "ReactNode",
         "description": "",
         "defaultValue": "<HeartIcon aria-hidden />",
+        "required": false
+      },
+      {
+        "name": "ctaHref",
+        "type": "string",
+        "description": "Where the call-to-action goes, e.g. `'/gi-gave'`. With it, the CTA is a\nreal link and shows without JavaScript. Without it, the CTA is a button\nthat only calls `onCtaClick`, so it appears after hydration only.",
+        "defaultValue": null,
         "required": false
       },
       {
@@ -1918,6 +1939,13 @@
         "type": "boolean",
         "description": "",
         "defaultValue": "false",
+        "required": false
+      },
+      {
+        "name": "languageHrefs",
+        "type": "Partial<Record<Language, string>>",
+        "description": "URL of each language version of the site, e.g. `{ NO: '/', EN: '/en' }`.\nWith it, the language choices are real links and the switch works\nwithout JavaScript. Without it, the switch only changes the UI language\nthrough the LanguageContext, so it appears after hydration only.",
+        "defaultValue": null,
         "required": false
       },
       {

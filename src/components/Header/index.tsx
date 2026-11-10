@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { Color } from '@digdir/designsystemet-types';
 import { RedCrossLogo } from '../../assets/logos/RedCrossLogo';
-import { useLanguageOptional } from '../../context/LanguageContext';
+import { useLanguageOptional, type Language } from '../../context/LanguageContext';
 import { Link } from '../Link';
 import { Button } from '../Button';
 import { Avatar } from '../Avatar';
@@ -53,19 +53,34 @@ export interface HeaderProps {
   children?: React.ReactNode;
   /** Show the signed-in user block. Renders only when `userName` is also given — there is no placeholder user. Off by default. */
   showUser?: boolean;
-  /** Show the search toggle after hydration. Suggestions come from `searchItems`; submit navigates via `setPage('search/<query>')`. Provide a normal link to a search page when search is essential without JavaScript. Off by default. */
+  /** Show search. Suggestions come from `searchItems`. With `searchHref`, search also works without JavaScript; without it, search appears after hydration only and needs `setPage`. Off by default. */
   showSearch?: boolean;
+  /**
+   * URL of your search results page, e.g. `'/sok'`. Makes search work
+   * without JavaScript: before hydration the search button is a plain link
+   * to this page, and the search form submits here as a GET request
+   * (`/sok?q=<query>`). With `setPage` as well, `setPage` handles it instead.
+   */
+  searchHref?: string;
+  /** Name of the query parameter `searchHref` receives. Defaults to `'q'`. */
+  searchParam?: string;
   /** Show the login link. Give it a destination with `loginHref` and/or `onLoginClick`. Off by default. */
   showLogin?: boolean;
   /** Where the login link goes. Without it (and without `onLoginClick`) the link is inert. */
   loginHref?: string;
   /** Called when the login link is activated; with no `loginHref`, the default navigation is suppressed. */
   onLoginClick?: () => void;
-  /** Items the search suggestions are matched against (substring on `title`). Empty by default. */
+  /** Items the search suggestions are matched against (substring on `title`). `path` must be a real URL: each suggestion is a link to it, and `setPage` (if given) receives it instead. Empty by default. */
   searchItems?: HeaderSearchItem[];
   showCta?: boolean;
   ctaLabel?: string;
   ctaIcon?: React.ReactNode;
+  /**
+   * Where the call-to-action goes, e.g. `'/gi-gave'`. With it, the CTA is a
+   * real link and shows without JavaScript. Without it, the CTA is a button
+   * that only calls `onCtaClick`, so it appears after hydration only.
+   */
+  ctaHref?: string;
   onCtaClick?: () => void;
   showThemeToggle?: boolean;
   /**
@@ -98,6 +113,13 @@ export interface HeaderProps {
   showHeaderExtension?: boolean;
   showModeToggle?: boolean;
   showLanguageSwitch?: boolean;
+  /**
+   * URL of each language version of the site, e.g. `{ NO: '/', EN: '/en' }`.
+   * With it, the language choices are real links and the switch works
+   * without JavaScript. Without it, the switch only changes the UI language
+   * through the LanguageContext, so it appears after hydration only.
+   */
+  languageHrefs?: Partial<Record<Language, string>>;
   /** Background color variant for the header extension (top bar). 'tinted' uses a soft pink/red tinted background. */
   extensionColor?: 'primary' | 'neutral' | 'tinted';
   /** Display name shown next to the avatar. Required for the user block to render at all. */
@@ -120,6 +142,24 @@ function deriveInitials(name: string): string {
 }
 
 const EMPTY_SEARCH_ITEMS: HeaderSearchItem[] = [];
+
+/**
+ * Splits searchHref into path, existing query parameters and fragment, e.g.
+ * '/sok?scope=artikler#treff' -> '/sok', [['scope', 'artikler']], '#treff'.
+ * Both search paths need the parts, not the string:
+ *  - a GET form REPLACES the action's query with its own fields, so existing
+ *    parameters have to travel as hidden inputs or they are lost;
+ *  - "view all" builds a URL, and the query has to go before the fragment.
+ */
+function splitSearchHref(searchHref: string) {
+  const hashAt = searchHref.indexOf('#');
+  const hash = hashAt === -1 ? '' : searchHref.slice(hashAt);
+  const beforeHash = hashAt === -1 ? searchHref : searchHref.slice(0, hashAt);
+  const queryAt = beforeHash.indexOf('?');
+  const path = queryAt === -1 ? beforeHash : beforeHash.slice(0, queryAt);
+  const params = queryAt === -1 ? [] : [...new URLSearchParams(beforeHash.slice(queryAt + 1))];
+  return { path, params, hash };
+}
 
 /*
  * Header ships its own CSS in the HTML it renders, so it is styled in an app
@@ -150,6 +190,8 @@ export const Header = ({
   // provided, on every page that dropped in a bare <Header />.
   showUser = false,
   showSearch = false,
+  searchHref,
+  searchParam = 'q',
   showLogin = false,
   loginHref,
   onLoginClick,
@@ -157,6 +199,7 @@ export const Header = ({
   showCta = false,
   ctaLabel,
   ctaIcon = <HeartIcon aria-hidden />,
+  ctaHref,
   onCtaClick,
   showThemeToggle = false,
   colorScheme,
@@ -172,6 +215,7 @@ export const Header = ({
   showHeaderExtension = false,
   showModeToggle = false,
   showLanguageSwitch = false,
+  languageHrefs,
   extensionColor,
   userName,
   userInitials,
@@ -192,6 +236,9 @@ export const Header = ({
   const [uncontrolledTheme, setUncontrolledTheme] = useState<'light' | 'dark'>('light');
   const theme = colorScheme ?? uncontrolledTheme;
   const languageContext = useLanguageOptional();
+  // With real language URLs the switch needs no JavaScript; without them it
+  // only calls setLanguage, which is useless before hydration.
+  const showLanguages = showLanguageSwitch && (isEnhanced || Boolean(languageHrefs));
   const { t } = languageContext;
 
   useEffect(() => {
@@ -272,23 +319,52 @@ export const Header = ({
       });
   }, [searchQuery, searchItems]);
 
-  // Enter in the field or clicking the search button runs the full search.
-  // Neither had a handler before: typing a query and pressing Enter did
-  // nothing unless the user happened to click a suggestion.
-  const submitSearch = () => {
-    if (!setPage || !searchQuery.trim()) return;
-    setPage(`search/${encodeURIComponent(searchQuery.trim())}`);
+  const closeSearch = () => {
     setIsSearchOpen(false);
     setSearchQuery('');
   };
 
-  const handleSearchResultClick = (path: string) => {
-    if (setPage) {
-      setPage(path);
-    }
-    setIsSearchOpen(false);
-    setSearchQuery('');
+  const searchTarget = searchHref === undefined ? undefined : splitSearchHref(searchHref);
+  // The query parameters searchHref already has, minus the one the search field fills.
+  const keptSearchParams = searchTarget?.params.filter(([name]) => name !== searchParam) ?? [];
+
+  /** The results page for a query, e.g. /sok?q=frivillig, keeping searchHref's own parameters and fragment. */
+  const searchUrl = (query: string) => {
+    if (!searchTarget) return undefined;
+    const params = new URLSearchParams([...keptSearchParams, [searchParam, query]]);
+    return `${searchTarget.path}?${params}${searchTarget.hash}`;
   };
+
+  // The search field sits in a real <form action={searchHref} method="get">,
+  // so Enter and the search button submit it natively. Only when the app
+  // routes on the client (setPage) do we take over; with no destination at
+  // all, there is nothing to submit to.
+  const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const query = searchQuery.trim();
+    if (!query || setPage || !searchHref) event.preventDefault();
+    if (!query || !setPage) return;
+    setPage(`search/${encodeURIComponent(query)}`);
+    closeSearch();
+  };
+
+  // Suggestions and "view all" are real links. A plain left click goes
+  // through setPage when there is one; modified clicks (new tab, etc.) and
+  // apps without setPage follow the href like any link.
+  const handleSearchLink = (event: React.MouseEvent<HTMLAnchorElement>, page: string) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (setPage) {
+      event.preventDefault();
+      setPage(page);
+    }
+    closeSearch();
+  };
+
+  const ctaContent = (
+    <>
+      {ctaIcon}
+      <span className={ctaIcon ? 'rk-header__button-text' : undefined}>{ctaLabel || t('header.supportUs')}</span>
+    </>
+  );
 
   return (
     <>
@@ -326,8 +402,8 @@ export const Header = ({
               <div className="rk-header__extension-divider" />
             )}
 
-            {showLanguageSwitch && isEnhanced && (
-              <LanguageSwitch context={languageContext} theme={theme} placement="bottom-end" />
+            {showLanguages && (
+              <LanguageSwitch context={languageContext} theme={theme} placement="bottom-end" hrefs={languageHrefs} />
             )}
           </div>
         </div>
@@ -390,19 +466,26 @@ export const Header = ({
 
         {/* Actions Section */}
         <div className="rk-header__actions">
-          {/* CTA Button */}
-          {showCta && isEnhanced && (
-    // data-color="main" was removed here and on the search/menu buttons below:
-    // "main" matches no theme scope, so the buttons always inherited the
-    // ancestor scope — now they do so explicitly. data-color is
-    // compile-checked against the real scopes since 1.4.0.
-    <Button variant="primary" data-size="md"
-  className="rk-header__cta-button" onClick={onCtaClick}>
-      {ctaIcon}
-      <span className={ctaIcon ? 'rk-header__button-text' :
-  undefined}>{ctaLabel || t('header.supportUs')}</span>
-    </Button>
-  )}
+          {/* CTA: a link when it has a destination, so it works before and
+              without JavaScript; otherwise a callback-only button, which is
+              pointless until hydration and so waits for it.
+              (data-color="main" was removed from this and the search/menu
+              buttons: it matched no theme scope, so they always inherited the
+              ancestor's. data-color is compile-checked since 1.4.0.) */}
+          {showCta && (ctaHref || isEnhanced) && (
+            <Button
+              variant="primary"
+              data-size="md"
+              className="rk-header__cta-button"
+              // Below 850px the text is display:none and the icon is
+              // aria-hidden, which left the CTA without an accessible name.
+              aria-label={ctaLabel || t('header.supportUs')}
+              asChild={Boolean(ctaHref)}
+              onClick={onCtaClick}
+            >
+              {ctaHref ? <a href={ctaHref}>{ctaContent}</a> : ctaContent}
+            </Button>
+          )}
 
           {/* Theme Toggle - Only show if extension is NOT shown, or if specifically requested via old prop and extension is hidden */}
           {/* Render the main-row toggle unless one actually appears elsewhere.
@@ -476,7 +559,18 @@ export const Header = ({
             </a>
           )}
 
-          {/* Search Button */}
+          {/* Search Button: before hydration, a link to the search page (when
+              there is one); after, the toggle for the search panel. */}
+          {showSearch && !isEnhanced && searchHref && (
+            <div className="rk-header__search-button-wrapper">
+              <Button asChild variant="secondary" data-size="md">
+                <a href={searchHref}>
+                  <MagnifyingGlassIcon aria-hidden />
+                  <span className="rk-header__button-text">{t('header.search')}</span>
+                </a>
+              </Button>
+            </div>
+          )}
           {showSearch && isEnhanced && (
             <div className="rk-header__search-button-wrapper">
                <Button
@@ -530,12 +624,12 @@ export const Header = ({
             <div className="rk-header__menu-left-column" />
             <div className="rk-header__menu-right-column">
               {/* Language and Mode Toggle - Above slot component on mobile */}
-              {isEnhanced && (showLanguageSwitch || showModeToggle) && (
+              {(showLanguages || (showModeToggle && isEnhanced)) && (
                 <div className="rk-header__menu-utilities">
-                  {showLanguageSwitch && (
-                    <LanguageSwitch context={languageContext} theme={theme} placement="bottom-start" />
+                  {showLanguages && (
+                    <LanguageSwitch context={languageContext} theme={theme} placement="bottom-start" hrefs={languageHrefs} />
                   )}
-                  {showModeToggle && (
+                  {showModeToggle && isEnhanced && (
                     <ModeToggle checked={theme === 'dark'} onChange={toggleTheme} label={t('header.darkMode')} />
                   )}
                 </div>
@@ -567,19 +661,29 @@ export const Header = ({
       {/* Search Overlay */}
       {isSearchOpen && (
         <div className="rk-header__search-overlay">
-            <div className="rk-header__search-content">
+            <form
+              className="rk-header__search-content"
+              role="search"
+              action={searchTarget ? searchTarget.path + searchTarget.hash : undefined}
+              method="get"
+              onSubmit={handleSearchSubmit}
+            >
+              {/* A GET submit replaces the action's query, so searchHref's own
+                  parameters (/sok?scope=artikler) travel as hidden fields. */}
+              {keptSearchParams.map(([name, value], index) => (
+                <input key={`${name}-${index}`} type="hidden" name={name} value={value} />
+              ))}
               <Search>
                 <Search.Input 
                   ref={searchInputRef}
+                  name={searchParam}
                   aria-label={t('header.search')} 
                   placeholder={t('header.searchPlaceholder')} 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') submitSearch();
-                  }}
                 />
-              <Search.Button aria-label={t('header.search')} onClick={submitSearch} />
+              {/* type="submit" (Digdir's default): submits the form above. */}
+              <Search.Button aria-label={t('header.search')} />
               <Search.ClearButton onClick={() => setSearchQuery('')} aria-label={t('header.clearSearch')} />
             </Search>
 
@@ -604,9 +708,10 @@ export const Header = ({
                     <ul className="rk-header__result-list">
                       {filteredResults.slice(0, 5).map((result) => (
                         <li key={result.id} className="rk-header__result-item">
-                          <button 
+                          <a
+                            href={result.path}
                             className="rk-header__result-link"
-                            onClick={() => handleSearchResultClick(result.path)}
+                            onClick={(event) => handleSearchLink(event, result.path)}
                           >
                             <span className="rk-header__suggestion-icon">
                               <MagnifyingGlassIcon aria-hidden />
@@ -630,27 +735,26 @@ export const Header = ({
                                 );
                               })()}
                             </span>
-                          </button>
+                          </a>
                         </li>
                       ))}
                     </ul>
-                    {filteredResults.length > 5 && (
-                      <Link 
-                        href="#" 
+                    {filteredResults.length > 5 && (searchHref ? (
+                      <Link
+                        href={searchUrl(searchQuery.trim())}
                         data-color="neutral"
-                        className="rk-header__view-all-link" 
-                        onClick={(e) => { 
-                          e.preventDefault(); 
-                          if (setPage) {
-                            setPage(`search/${encodeURIComponent(searchQuery)}`);
-                          }
-                          setIsSearchOpen(false);
-                          setSearchQuery('');
-                        }}
+                        className="rk-header__view-all-link"
+                        onClick={(event) => handleSearchLink(event, `search/${encodeURIComponent(searchQuery.trim())}`)}
                       >
                         {t('header.viewAll')} ({filteredResults.length})
                       </Link>
-                    )}
+                    ) : setPage && (
+                      // No results page to link to: "view all" is the same as
+                      // submitting the search, which setPage handles.
+                      <button type="submit" data-color="neutral" className="ds-link rk-header__view-all-link">
+                        {t('header.viewAll')} ({filteredResults.length})
+                      </button>
+                    ))}
                   </div>
                 ) : (
                   <div className="rk-header__no-results">
@@ -659,7 +763,7 @@ export const Header = ({
                 )}
               </div>
             )}
-          </div>
+          </form>
         </div>
       )}
     </header>

@@ -202,6 +202,29 @@
   z-index: 20000 !important; /* Force dropdown above header and overlays */
 }
 
+/* Before hydration (no data-enhanced), Floating UI isn't running to place
+   the language dropdown. CSS anchor positioning puts it under its trigger
+   instead, through a per-switch anchor name (--rk-language-anchor, set in
+   LanguageSwitch.tsx), the same way the menu is anchored to the header.
+   Browsers without anchor positioning keep the top-left default, which is
+   still usable. After hydration Floating UI's inline styles apply. */
+.rk-header__language-link {
+  anchor-name: var(--rk-language-anchor);
+}
+@supports (position-anchor: --a) {
+  .rk-header:not([data-enhanced]) .rk-header__language-switch [popover] {
+    position-anchor: var(--rk-language-anchor);
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 0;
+  }
+  .rk-header:not([data-enhanced]) .rk-header__menu-utilities .rk-header__language-switch [popover] {
+    right: auto;
+    left: anchor(left);
+  }
+}
+
 /* Ensure the rendered popover itself stacks above header content */
 .rk-header__language-switch .ds-popover {
   background-color: var(--ds-color-neutral-background-default) !important;
@@ -584,6 +607,11 @@
   cursor: pointer;
   gap: var(--ds-size-4);
   text-decoration: none;
+  /* The rows are links (they were buttons). Links inherit the page font, so
+     suggestions are now in Source Sans 3; as buttons they fell back to the
+     browser's button font (Arial). A fixed colour keeps the browser's link
+     blue out of anything inside that relies on currentColor. */
+  color: var(--ds-color-neutral-text-default);
 }
 
 .rk-header__result-link .rk-header__suggestion-icon {
@@ -633,6 +661,16 @@
   color: var(--ds-color-neutral-text-default);
   text-decoration: none;
   transition: background-color 0.2s;
+}
+
+/* Without searchHref, "view all" submits the search form: same look as the
+   link version, minus the button defaults. font-size/weight stay from above. */
+button.rk-header__view-all-link {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .rk-header__view-all-link:hover {

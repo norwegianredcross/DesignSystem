@@ -224,6 +224,58 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await browserExpect(page).toHaveURL(/#login$/);
   });
 
+  it('renders the CTA as a working link before JavaScript when ctaHref is set', async () => {
+    await render({ props: { showCta: true, ctaHref: '#gi-gave' } });
+    const cta = page.getByRole('link', { name: /støtt oss/i });
+    await browserExpect(cta).toHaveAttribute('href', '#gi-gave');
+    await cta.click();
+    await browserExpect(page).toHaveURL(/#gi-gave$/);
+  });
+
+  it('switches language through real links without JavaScript when languageHrefs is set', async () => {
+    await render({ width: 1280, props: { showHeaderExtension: true, showLanguageSwitch: true,
+      languageHrefs: { NO: '#no', EN: '#en' } } });
+    // The dropdown opens through the native popovertarget attribute.
+    await page.getByRole('button', { name: 'Velg språk' }).first().click();
+    const english = page.getByRole('link', { name: 'English (EN)' }).first();
+    await browserExpect(english).toHaveAttribute('hreflang', 'en');
+    await english.click();
+    await browserExpect(page).toHaveURL(/#en$/);
+  });
+
+  it('links to the search page before JavaScript when searchHref is set', async () => {
+    await render({ props: { showSearch: true, searchHref: '/sok' } });
+    const search = page.getByRole('link', { name: 'Søk', exact: true });
+    await browserExpect(search).toHaveAttribute('href', '/sok');
+    await search.click();
+    await browserExpect(page).toHaveURL(/\/sok$/);
+  });
+
+  it('submits search to searchHref and renders suggestions as links after hydration', async () => {
+    const props: HeaderProps = { showSearch: true, searchHref: '/sok',
+      searchItems: [{ id: '1', title: 'Frivillig', path: '/frivillig' }] };
+    await render({ javaScriptEnabled: true, props });
+    await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader(${JSON.stringify(props)});` });
+    await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
+    await page.getByRole('button', { name: 'Åpne søk' }).click();
+    await page.getByRole('searchbox').fill('Frivi');
+    await browserExpect(page.getByRole('link', { name: 'Frivillig' })).toHaveAttribute('href', '/frivillig');
+    await page.getByRole('searchbox').press('Enter');
+    await browserExpect(page).toHaveURL(/\/sok\?q=Frivi$/);
+  });
+
+  it('keeps the query parameters and fragment of searchHref when submitting', async () => {
+    // A GET form replaces the action's query, and a fragment must stay last.
+    const props: HeaderProps = { showSearch: true, searchHref: '/sok?scope=artikler#treff' };
+    await render({ javaScriptEnabled: true, props });
+    await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader(${JSON.stringify(props)});` });
+    await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
+    await page.getByRole('button', { name: 'Åpne søk' }).click();
+    await page.getByRole('searchbox').fill('røde kors');
+    await page.getByRole('searchbox').press('Enter');
+    await browserExpect(page).toHaveURL(/\/sok\?scope=artikler&q=r%C3%B8de\+kors#treff$/);
+  });
+
   it.each([undefined, 'dark'] as const)('preserves a pre-opened menu when hydrating a dark page (scheme: %s)', async (colorScheme) => {
     const picture = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/%3E';
     const props: HeaderProps = { colorScheme, secondaryLogo: true, secondaryLogoSrc: `${picture}#light`,
