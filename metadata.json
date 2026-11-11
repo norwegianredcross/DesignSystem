@@ -1988,7 +1988,7 @@
   {
     "componentName": "GraphicElement",
     "importPath": "@norwegianredcross/designsystem",
-    "description": "GraphicElement - Decorative brand graphic elements derived from the cross.\n\nThe four arms of the cross are split up and used as independent\ngraphic elements - angles, corners, hearts, bars - all derived from\nthe same base form. Used as visual accents across Røde Kors web\nprojects to create recognition, direction and cohesion.",
+    "description": "Decorative brand graphic built from the arms of the cross.",
     "props": [
       {
         "name": "data-size",
@@ -2000,63 +2000,63 @@
       {
         "name": "position",
         "type": "'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'",
-        "description": "Orientation of the shape.\nFor solid and outline: which corner the graphic points to.\nFor isometric: selects between standing (top-*) and lying\n(bottom-*) orientations for corner and angle, and between\nvertical (top-left/bottom-right) and horizontal\n(top-right/bottom-left) for bar.",
+        "description": "Which corner the graphic points to. Isometric corner and angle stand\n(top-*) or lie (bottom-*); isometric bar is vertical (top-left,\nbottom-right) or horizontal (top-right, bottom-left).",
         "defaultValue": "top-left",
         "required": false
       },
       {
         "name": "size",
         "type": "'sm' | 'md' | 'lg'",
-        "description": "Size of the graphic (base grid size).\nFor the corner shape: sm: 48px, md: 68px, lg: 96px.",
+        "description": "For the corner shape: sm 48px, md 68px, lg 96px. Other shapes scale with it.",
         "defaultValue": "md",
         "required": false
       },
       {
         "name": "data-color",
         "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
-        "description": "Color scope from the theme (@norwegianredcross/design-tokens). Available scopes:\n'primary-color-red' (the default resolved value when inheriting\nfrom the surrounding scope), 'secondary-color-orange',\n'secondary-color-rust', 'secondary-color-pink',\n'additional-color-ocean', 'additional-color-jungle' and 'neutral'.",
+        "description": "Color scope from the theme. Inherits from the surrounding scope, red by default.",
         "defaultValue": null,
         "required": false
       },
       {
         "name": "className",
         "type": "string",
-        "description": "Optional CSS class name.",
+        "description": "",
         "defaultValue": null,
         "required": false
       },
       {
         "name": "aria-label",
         "type": "string",
-        "description": "Accessible label for the decorative graphic.\nSet to empty string if purely decorative.",
+        "description": "Accessible name, used together with `aria-hidden={false}`.",
         "defaultValue": null,
         "required": false
       },
       {
         "name": "aria-hidden",
         "type": "boolean",
-        "description": "Whether the graphic is hidden from assistive technologies.",
+        "description": "Hides the graphic from assistive technologies.",
         "defaultValue": "true",
         "required": false
       },
       {
         "name": "variant",
         "type": "'outline' | 'solid' | 'isometric'",
-        "description": "Visual style: filled (solid) or thin stroke (outline).\nIsometric 3D variant: the shape built from unit cubes with\nthree token-driven faces. Available for the shapes square,\ncorner, angle, heart and bar.",
+        "description": "Filled (`solid`) or thin stroke (`outline`).\n3D variant built from cubes, for square, corner, angle, heart and bar.",
         "defaultValue": "solid",
         "required": false
       },
       {
         "name": "shape",
         "type": "'square' | 'corner' | 'angle' | 'heart' | 'tee' | 'bar' | 'cross'",
-        "description": "Which graphic element to render. All shapes are derived from\nthe same base form: the arms of the cross.\nShapes available in the isometric variant.",
+        "description": "Which graphic element to render.",
         "defaultValue": "corner",
         "required": false
       },
       {
         "name": "mirrored",
         "type": "boolean",
-        "description": "Mirrors the heart so the depth faces left instead of right.\nOnly applies to the isometric heart.",
+        "description": "Isometric heart only: puts the depth on the left.",
         "defaultValue": "false",
         "required": false
       }

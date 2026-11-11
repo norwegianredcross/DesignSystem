@@ -6,14 +6,10 @@
   --rk-graphic-element-face-top: var(--ds-color-surface-active, #E5776F);
 }
 
-/* data-color scoping: the theme's [data-color] scopes swap the generic
-   --ds-color-* variables, so no per-ramp rules are needed here. */
-
 .rk-graphic-element__shape {
   fill: var(--rk-graphic-element-color);
 }
 
-/* Outline variant: thin stroke, no fill */
 .rk-graphic-element[data-variant='outline'] {
   overflow: visible;
 }
@@ -24,7 +20,6 @@
   stroke-width: 2px;
 }
 
-/* Isometric variant: three token-driven cube faces */
 .rk-graphic-element__face:where([data-face='front']) {
   fill: var(--rk-graphic-element-face-front);
 }
