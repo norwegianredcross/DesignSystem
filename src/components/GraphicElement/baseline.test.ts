@@ -24,6 +24,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     let page: Page;
     let markup: string;
     let head = '';
+    let tail = '';
 
     beforeAll(async () => {
       server = await createServer({
@@ -34,7 +35,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       server.middlewares.use('/baseline', (_request, response) => {
         response.setHeader('Content-Type', 'text/html; charset=utf-8');
         response.end(
-          `<!doctype html><html lang="en"><head>${head}</head><body><div id="root">${markup}</div></body></html>`
+          `<!doctype html><html lang="en"><head>${head}</head><body><div id="root">${markup}</div>${tail}</body></html>`
         );
       });
       await server.listen();
@@ -51,8 +52,9 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await server?.close();
     });
 
-    async function open(extraHead = '', javaScriptEnabled = false) {
+    async function open(extraHead = '', javaScriptEnabled = false, extraTail = '') {
       head = extraHead;
+      tail = extraTail;
       context = await browser.newContext({ javaScriptEnabled });
       page = await context.newPage();
       await page.goto(`${server.resolvedUrls!.local[0]}baseline`);
@@ -95,6 +97,17 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       );
       expect(await style('#custom [data-face="front"]', 'fill')).toBe('rgb(0, 0, 255)');
     });
+
+    it.each(['before', 'after'])(
+      'ranks the fallback above ds.utils when Digdir CSS loads %s it',
+      async (order) => {
+        const digdir =
+          '<style>@layer ds.theme, ds.base, ds.components, ds.utils;' +
+          '@layer ds.utils { .rk-graphic-element__shape { fill: rgb(0, 0, 255); } }</style>';
+        await open(order === 'before' ? digdir : '', false, order === 'after' ? digdir : '');
+        expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(RED);
+      }
+    );
 
     it('lets plain consumer CSS override the fallback', async () => {
       await open('<style>.rk-graphic-element__shape { fill: rgb(0, 0, 255); }</style>');
