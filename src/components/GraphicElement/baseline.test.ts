@@ -10,7 +10,6 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// Without styles.css there are no --ds-* tokens, so the hex fallbacks apply.
 const RED = 'rgb(218, 66, 54)';
 const FACE_FRONT = 'rgb(238, 171, 166)';
 const FACE_TOP = 'rgb(229, 119, 111)';

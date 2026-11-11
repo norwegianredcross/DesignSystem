@@ -4,8 +4,7 @@ import type { MergeRight } from '../../utilities';
 import './graphic-element.css';
 import graphicElementCss from './graphic-element.css?inline';
 
-// Fallback for apps that don't import styles.css. The layer makes any
-// unlayered CSS, styles.css included, win over it.
+// Fallback for apps that don't import styles.css.
 const GRAPHIC_ELEMENT_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
 @layer rk.fallback {
 ${graphicElementCss}
