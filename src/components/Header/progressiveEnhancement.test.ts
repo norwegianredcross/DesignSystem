@@ -254,6 +254,49 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await browserExpect(english).toBeHidden();
   });
 
+  it.each([
+    { where: 'extension bar', width: 1280 },
+    { where: 'menu', width: 375 },
+  ])('opens, dismisses and follows the language switch in the $where after hydration', async ({ where, width }) => {
+    const props: HeaderProps = { showHeaderExtension: true, showLanguageSwitch: true, languageHrefs: { NO: '#no', EN: '#en' } };
+    await render({ width, javaScriptEnabled: true, props });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader(${JSON.stringify(props)});` });
+    await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
+    const menu = page.getByRole('region', { name: 'Meny', exact: true });
+    if (where === 'menu') await page.getByRole('button', { name: 'Meny', exact: true }).click();
+    const scope = where === 'menu' ? menu : page.locator('.rk-header__extension');
+    const trigger = scope.getByRole('button', { name: 'Velg språk' });
+    const english = scope.getByRole('link', { name: 'English (EN)' });
+    const tab = engine === webkit && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+
+    await trigger.click();
+    await browserExpect(english).toBeVisible();
+    await page.keyboard.press(tab);
+    await page.keyboard.press(tab);
+    await browserExpect(english).toBeFocused();
+    await page.keyboard.press('Escape');
+    await browserExpect(english).toBeHidden();
+    await browserExpect(trigger).toBeFocused();
+    if (where === 'menu') await browserExpect(menu).toBeVisible();
+
+    await page.keyboard.press('Enter');
+    await browserExpect(english).toBeVisible();
+    if (where === 'menu') await menu.click({ position: { x: 5, y: 5 } });
+    else await page.mouse.click(5, 5);
+    await browserExpect(english).toBeHidden();
+
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press(tab);
+    await page.keyboard.press(tab);
+    await page.keyboard.press('Enter');
+    await browserExpect(page).toHaveURL(/#en$/);
+    expect(errors).toEqual([]);
+  });
+
   it('links to the search page before JavaScript when searchHref is set', async () => {
     await render({ props: { showSearch: true, searchHref: '/sok' } });
     const search = page.getByRole('link', { name: 'Søk', exact: true });
@@ -305,5 +348,20 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await browserExpect(page.getByRole('link', { name: 'Contact' })).toBeFocused();
     await browserExpect(page.getByRole('img', { name: 'Partner' })).toHaveAttribute('src', `${picture}#dark`);
     expect(errors).toEqual([]);
+  });
+});
+
+describe('Header language switch ids', () => {
+  it('stay unique and paired across React roots with similar prefixes', async () => {
+    const { renderHeader } = await import('../../../tests/fixtures/header-hydration');
+    const props: HeaderProps = { showHeaderExtension: true, showLanguageSwitch: true, languageHrefs: { NO: '#no', EN: '#en' } };
+    const html = ['header.1-', 'header1-']
+      .map((identifierPrefix) => renderToString(renderHeader(props), { identifierPrefix }))
+      .join('');
+    const targets = [...html.matchAll(/class="ds-button rk-header__language-link"[^>]*popovertarget="([^"]+)"/gi)].map((m) => m[1]);
+    const dropdowns = [...html.matchAll(/<div class="ds-dropdown" id="([^"]+)"/gi)].map((m) => m[1]);
+    expect(targets).toHaveLength(4);
+    expect(new Set(targets).size).toBe(4);
+    expect(dropdowns).toEqual(targets);
   });
 });
