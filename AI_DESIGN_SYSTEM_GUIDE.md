@@ -701,7 +701,7 @@ import { Tag } from '@norwegianredcross/designsystem';
 <Tag
   data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'info' | 'success' | 'warning' | 'danger'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
-  shape="squared" // valgfri, default 'squared': 'squared' | 'rounded'
+  shape="squared" // valgfri: 'squared' | 'rounded'
   variant="default" // valgfri, default 'default': 'default' | 'outline'
  />
 ```

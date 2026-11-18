@@ -573,6 +573,9 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('.rk-footer__') || /\._(footer|dpMain|contactSection)_/.test(cssBundle)) {
     fail('Footer skal ha stabile klasser (rk-footer__*) i konsumentens CSS-bundle, ikke hashede.');
   }
+  if (!cssBundle.includes('--dsc-tag-border-radius:var(--ds-border-radius-default)') && !cssBundle.includes('--dsc-tag-border-radius: var(--ds-border-radius-default)')) {
+    fail('Tag sin radius-overstyring mangler i konsumentens CSS-bundle.');
+  }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
   // 4b. Computed styles i ekte nettleser

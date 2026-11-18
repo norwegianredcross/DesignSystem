@@ -36,12 +36,7 @@ const meta: Meta<typeof Tag> = {
       description: 'Change the color scheme of the tag.',
       defaultValue: 'neutral',
     },
-    shape: {
-      control: 'radio',
-      options: ['squared', 'rounded'],
-      description: '"rounded" uses --ds-border-radius-xl (12px), matching the Activity-Card style in Figma.',
-      defaultValue: 'squared',
-    },
+    shape: { table: { disable: true } },
   } as ArgTypes<TagProps>,
 };
 
@@ -100,35 +95,18 @@ export const Colors: Story = {
   },
 };
 
-// --- Rounded shape (Activity-Card style) ---
-export const Rounded: Story = {
-  args: {
-    children: 'Behov',
-    'data-color': 'primary-color-red',
-    shape: 'rounded',
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'Tinted-pink rounded tag used inside the Figma Activity Card (node 231:4732). `shape="rounded"` sets border-radius to `--ds-border-radius-xl` (12px); `data-color="primary-color-red"` resolves the tinted surface to the red ramp ("main" was a dead scope that matched nothing).',
-      },
-    },
-  },
-};
-
-// --- Activity-card example: two rounded tags side by side ---
+// --- Activity-card example: two tags side by side ---
 export const ActivityCardTags: Story = {
   name: 'Activity card tags',
   render: () => (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-      <Tag shape="rounded" data-color="info">Behov</Tag>
-      <Tag shape="rounded" data-color="primary-color-red">Categori</Tag>
+      <Tag data-color="info">Behov</Tag>
+      <Tag data-color="primary-color-red">Categori</Tag>
     </div>
   ),
   argTypes: {
     'data-color': { control: false },
     'data-size': { control: false },
-    shape: { control: false },
     children: { control: false },
   },
 };
@@ -170,6 +148,46 @@ export const TestStaticContract: Story = {
     await expect(tag).toHaveAttribute('data-size', 'sm');
     await expect(tag).toHaveAttribute('data-variant', 'outline');
     await expect(tag).toHaveAttribute('data-shape', 'rounded');
-    await expect(tag.style.borderRadius).toBe('var(--ds-border-radius-xl)');
+    await expect(tag.style.borderRadius).toBe('');
+    await expect(getComputedStyle(tag).borderTopLeftRadius).toBe(radiusDefault(tag));
+  },
+};
+
+const radiusDefault = (el: HTMLElement) => {
+  const probe = document.createElement('div');
+  probe.style.borderRadius = 'var(--ds-border-radius-default)';
+  el.parentElement!.appendChild(probe);
+  const value = getComputedStyle(probe).borderTopLeftRadius;
+  probe.remove();
+  return value;
+};
+
+export const TestPlainHtml: Story = {
+  name: 'Test: Plain HTML and Style Override',
+  tags: ['!autodocs'],
+  render: () => (
+    <div style={{ display: 'flex', gap: '8px' }}>
+      <span className="ds-tag">plain</span>
+      <span className="ds-tag" data-variant="outline">plain-outline</span>
+      <Tag>react</Tag>
+      <Tag shape="squared">react-squared</Tag>
+      <Tag style={{ borderRadius: '0px' }}>react-style-wins</Tag>
+      <Tag data-shape="custom">react-own-attr</Tag>
+      <Tag shape="rounded" data-shape="custom">react-own-attr-wins</Tag>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const radius = (text: string) => getComputedStyle(c.getByText(text)).borderTopLeftRadius;
+    const pill = radiusDefault(c.getByText('plain'));
+
+    await expect(pill).not.toBe(radius('react-style-wins'));
+    for (const text of ['plain', 'plain-outline', 'react', 'react-squared']) {
+      await expect(radius(text)).toBe(pill);
+    }
+    await expect(radius('react-style-wins')).toBe('0px');
+    await expect(c.getByText('react-squared')).not.toHaveAttribute('data-shape');
+    await expect(c.getByText('react-own-attr')).toHaveAttribute('data-shape', 'custom');
+    await expect(c.getByText('react-own-attr-wins')).toHaveAttribute('data-shape', 'custom');
   },
 };

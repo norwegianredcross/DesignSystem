@@ -371,8 +371,8 @@
       {
         "name": "shape",
         "type": "'squared' | 'rounded'",
-        "description": "Geometry. `'rounded'` uses `--ds-border-radius-xl` (12px), matching the\nActivity-Card style in Figma. `'squared'` keeps Digdir's default radius-sm.",
-        "defaultValue": "'squared'",
+        "description": "@deprecated Every Tag is rounded now, matching Figma. Has no visual effect;\n`'rounded'` still sets `data-shape`. Will be removed in the next major version.",
+        "defaultValue": null,
         "required": false
       }
     ]
