@@ -152,3 +152,35 @@ export const TestUpstreamCompatibility: Story = {
     expect(getComputedStyle(composed).fontStyle).toBe('italic');
   },
 };
+
+export const TestPlainHtml: Story = {
+  name: 'Test: Plain HTML Attributes and Field Labels',
+  render: () => (
+    <>
+      {Object.keys(weights).map((weight) => (
+        <p key={weight} className="ds-paragraph" data-weight={weight}>
+          {`plain-${weight}`}
+        </p>
+      ))}
+      <p className="ds-paragraph" data-italic="true">plain-italic</p>
+      <p className="ds-paragraph" data-italic="">plain-italic-empty</p>
+      <p className="ds-paragraph" data-italic="false">plain-italic-false</p>
+      <div className="ds-field">
+        <input type="checkbox" id="paragraph-field-checkbox" />
+        <Paragraph asChild weight="bold">
+          <label htmlFor="paragraph-field-checkbox">field-label-bold</label>
+        </Paragraph>
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [weight, value] of Object.entries(weights)) {
+      expect(getComputedStyle(canvas.getByText(`plain-${weight}`)).fontWeight).toBe(value);
+    }
+    expect(getComputedStyle(canvas.getByText('plain-italic')).fontStyle).toBe('italic');
+    expect(getComputedStyle(canvas.getByText('plain-italic-empty')).fontStyle).toBe('italic');
+    expect(getComputedStyle(canvas.getByText('plain-italic-false')).fontStyle).toBe('normal');
+    expect(getComputedStyle(canvas.getByText('field-label-bold')).fontWeight).toBe('700');
+  },
+};

@@ -1,0 +1,17 @@
+/* Doubled class keeps the old CSS Module weight (0,3,0) so an explicit weight
+   still beats rk-theme.css's field label rule when used with asChild. */
+.ds-paragraph.ds-paragraph[data-weight='regular'] {
+  font-weight: var(--ds-font-weight-regular);
+}
+
+.ds-paragraph.ds-paragraph[data-weight='medium'] {
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.ds-paragraph.ds-paragraph[data-weight='bold'] {
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.ds-paragraph:is([data-italic=''], [data-italic='true']) {
+  font-style: italic;
+}

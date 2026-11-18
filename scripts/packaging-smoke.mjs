@@ -551,6 +551,9 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('--graphic-element-color')) {
     fail('Komponentstilene fra rk-designsystem.css mangler i konsumentens CSS-bundle.');
   }
+  if (!cssBundle.includes('.ds-paragraph.ds-paragraph[data-weight')) {
+    fail('Paragraph sine data-weight-regler mangler i konsumentens CSS-bundle.');
+  }
   // Fonten: bundleren skal ha kopiert woff2-filene fra dist/fonts inn i
   // konsumentens build og skrevet om @font-face-URL-ene til dem.
   const fontAssets = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.woff2'));
