@@ -1,0 +1,27 @@
+/*
+ * Overskriften i et kort er en liten overskrift (heading-sm) uten understreking, og lenken i den
+ * arver fargen. Hele kortet er klikkbart, så overskriften understrekes når pekeren er over kortet.
+ */
+.card :global(.ds-heading) {
+  --flow-space: 0;
+
+  font-size: var(--ds-heading-sm-font-size);
+  line-height: var(--ds-heading-sm-line-height);
+  letter-spacing: var(--ds-heading-sm-letter-spacing);
+  text-decoration: none;
+}
+
+.card :global(.ds-heading) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card :global(.ds-paragraph) {
+  --flow-space: var(--ds-size-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover :global(.ds-heading) {
+    text-decoration: underline;
+  }
+}

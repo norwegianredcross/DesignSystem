@@ -412,3 +412,29 @@ export const TestStaticCardStructure: Story = {
     expect(canvas.getByText('Sist oppdatert 2026')).toBeVisible();
   },
 };
+
+// --- Heading in a card ---
+export const WithHeading: Story = {
+  name: 'Example with Heading',
+  tags: ['!autodocs'],
+  render: (args) => (
+    <Card {...args} style={{ maxWidth: '360px' }}>
+      <CardBlock>
+        <Heading level={3} data-size="sm">
+          <a href="#kort">Kortets overskrift</a>
+        </Heading>
+        <Paragraph>Teksten under overskriften har litt luft over seg.</Paragraph>
+      </CardBlock>
+    </Card>
+  ),
+  args: { 'data-color': 'neutral', variant: 'tinted' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link', { name: 'Kortets overskrift' });
+    const heading = link.closest('.ds-heading') as HTMLElement;
+    // The heading is not underlined at rest, and its link keeps the text colour.
+    await expect(getComputedStyle(heading).textDecorationLine).toBe('none');
+    await expect(getComputedStyle(link).textDecorationLine).toBe('none');
+    await expect(getComputedStyle(link).color).toBe(getComputedStyle(heading).color);
+  },
+};
