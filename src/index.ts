@@ -111,6 +111,10 @@ export type {
 export { Fieldset, FieldsetDescription, FieldsetLegend } from './components/Fieldset';
 export type { FieldsetProps, FieldsetDescriptionProps, FieldsetLegendProps } from './components/Fieldset';
 
+// Form
+export { Form } from './components/Form';
+export type { FormProps } from './components/Form';
+
 // Heading
 export { Heading } from './components/Heading';
 export type { HeadingProps } from './components/Heading';

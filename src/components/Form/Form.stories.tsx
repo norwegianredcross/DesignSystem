@@ -1,0 +1,92 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+import { Form } from './index';
+import { Button } from '../Button';
+import { Field } from '../Field';
+import { Fieldset, FieldsetLegend } from '../Fieldset';
+import { Input } from '../Input';
+import { Label } from '../Label';
+import { Tag } from '../Tag';
+import { Heading } from '../Heading';
+import { ErrorSummary, ErrorSummaryHeading, ErrorSummaryItem, ErrorSummaryLink, ErrorSummaryList } from '../ErrorSummary';
+import { Radio } from '../Radio';
+
+const meta: Meta<typeof Form> = {
+  title: 'Components/Form',
+  component: Form,
+  tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Form lays out a form step: fields fill the column, have space between label, input and error, and buttons keep their own width.',
+      },
+    },
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof Form>;
+
+export const Default: Story = {
+  render: () => (
+    <Form aria-label="Eksempel" style={{ maxWidth: '36rem' }} noValidate>
+      <Button variant="tertiary" back type="button">
+        Tilbake
+      </Button>
+      <Heading level={1} data-size="md">
+        Dine opplysninger
+      </Heading>
+      <ErrorSummary>
+        <ErrorSummaryHeading>For å gå videre må du rette opp følgende:</ErrorSummaryHeading>
+        <ErrorSummaryList>
+          <ErrorSummaryItem>
+            <ErrorSummaryLink href="#epost">Skriv inn e-postadressen din</ErrorSummaryLink>
+          </ErrorSummaryItem>
+        </ErrorSummaryList>
+      </ErrorSummary>
+      <Field>
+        <Label>
+          Navn <Tag data-size="sm">Valgfritt</Tag>
+        </Label>
+        <Input name="navn" />
+      </Field>
+      <Field>
+        <Label htmlFor="epost">E-post</Label>
+        <Input id="epost" name="epost" type="email" aria-invalid />
+      </Field>
+      <Fieldset>
+        <FieldsetLegend>
+          Hvordan vil du bli kontaktet? <Tag data-size="sm">Valgfritt</Tag>
+        </FieldsetLegend>
+        <Field>
+          <Radio name="kontakt" value="epost" label="På e-post" />
+        </Field>
+        <Field>
+          <Radio name="kontakt" value="sms" label="På SMS" />
+        </Field>
+      </Fieldset>
+      <Button type="submit">Neste</Button>
+    </Form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector('form') as HTMLFormElement;
+    await expect(getComputedStyle(form).display).toBe('grid');
+
+    // Fields and the error summary fill the column; the button keeps its own width.
+    const summary = canvasElement.querySelector('.ds-error-summary') as HTMLElement;
+    await expect(getComputedStyle(summary).justifySelf).toBe('stretch');
+    const submit = canvas.getByRole('button', { name: 'Neste' });
+    await expect(submit.getBoundingClientRect().width).toBeLessThan(form.getBoundingClientRect().width / 2);
+
+    // A label holding the «Valgfritt» tag spans the field, with the tag in the row.
+    const label = canvasElement.querySelector('label:has(> .ds-tag)') as HTMLElement;
+    await expect(getComputedStyle(label).display).toBe('flex');
+
+    // The back button is pulled out to the left so its arrow lines up with the title.
+    const back = canvas.getByRole('button', { name: 'Tilbake' });
+    await expect(getComputedStyle(back).marginInlineStart).not.toBe('0px');
+  },
+};

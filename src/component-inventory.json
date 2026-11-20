@@ -54,6 +54,7 @@
     { "name": "FieldsetDescription", "kind": "part", "parent": "Fieldset" },
     { "name": "FieldsetLegend", "kind": "part", "parent": "Fieldset" },
     { "name": "Footer", "kind": "primary" },
+    { "name": "Form", "kind": "primary" },
     { "name": "GraphicElement", "kind": "primary" },
     { "name": "Header", "kind": "primary" },
     { "name": "Heading", "kind": "primary" },

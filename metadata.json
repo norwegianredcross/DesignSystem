@@ -1146,7 +1146,7 @@
       {
         "name": "id",
         "type": "string",
-        "description": "id to connect the trigger with the popover, using `popovertarget` on the trigger.",
+        "description": "id to connect the trigger with the popover - required when not using Popover.Context.",
         "defaultValue": null,
         "required": false
       },
@@ -1556,6 +1556,13 @@
     "importPath": "@norwegianredcross/designsystem",
     "description": "",
     "props": [
+      {
+        "name": "layout",
+        "type": "'row' | 'inline'",
+        "description": "`'inline'` holder lenken i teksten rundt (Digdirs vanlige oppførsel). `'row'` legger ikon og\ntekst på én linje, og lenken tar bare den plassen den trenger.\nAvstanden mellom dem styres med `--rk-link-gap` (standard `--ds-size-3`).",
+        "defaultValue": "inline",
+        "required": false
+      },
       {
         "name": "data-size",
         "type": "Size | (string & {})",
@@ -2026,6 +2033,12 @@
         "required": false
       }
     ]
+  },
+  {
+    "componentName": "Form",
+    "importPath": "@norwegianredcross/designsystem",
+    "description": "",
+    "props": []
   },
   {
     "componentName": "Footer",
@@ -2522,7 +2535,7 @@
       {
         "name": "id",
         "type": "string",
-        "description": "id to connect the trigger with the popover, using `popovertarget` on the trigger.",
+        "description": "id to connect the trigger with the popover - required when not using Popover.Context.",
         "defaultValue": null,
         "required": false
       },
@@ -3371,6 +3384,13 @@
         "required": false
       },
       {
+        "name": "back",
+        "type": "boolean",
+        "description": "Tilbakeknapp over en tittel. Trekker knappen ut til venstre med sin egen luft, så pilen står på\nlinje med tittelen. Bruk den på `variant=\"tertiary\"`.",
+        "defaultValue": "false",
+        "required": false
+      },
+      {
         "name": "type",
         "type": "'button' | 'submit' | 'reset'",
         "description": "",
@@ -3927,86 +3947,7 @@
     "componentName": "AvatarStack",
     "importPath": "@norwegianredcross/designsystem",
     "description": "Digdir's avatar stack. Supply list items with labelled avatars; prefer a short list and a trailing count.",
-    "props": [
-      {
-        "name": "gap",
-        "type": "string",
-        "description": "Adjusts gap-mask between avatars in the stack. Must be a valid css length value (px, em, rem, var(--ds-size-1) etc.)\n@deprecated Please use `style={{ '--dsc-avatar-stack-gap': VALUE }}` instead",
-        "defaultValue": "2px",
-        "required": false
-      },
-      {
-        "name": "avatarSize",
-        "type": "string",
-        "description": "Control the size of the avatars. Must be a valid css length value (px, em, rem, var(--ds-size-12) etc.)\n@deprecated Please use `style={{ '--dsc-avatar-stack-size': VALUE }}` instead",
-        "defaultValue": "'var(--ds-size-12)'",
-        "required": false
-      },
-      {
-        "name": "overlap",
-        "type": "string | number",
-        "description": "A number which represents the percentage value of how much avatars should overlap.\n@deprecated Please use `style={{ '--dsc-avatar-stack-overlap': VALUE }}` instead",
-        "defaultValue": "50",
-        "required": false
-      },
-      {
-        "name": "suffix",
-        "type": "string",
-        "description": "Text to the right of the avatars to show a number representing additional avatars not shown such as '+5'\".\n@deprecated Please use a trailing `<li>` with text instead",
-        "defaultValue": null,
-        "required": false
-      },
-      {
-        "name": "expandable",
-        "type": "boolean | 'fixed'",
-        "description": "Expand on hover to show full avatars.\n'fixed': AvatarStack physical width does not change when avatars are expanded.",
-        "defaultValue": "undefined",
-        "required": false
-      }
-    ]
-  },
-  {
-    "componentName": "EXPERIMENTAL_AvatarStack",
-    "importPath": "@norwegianredcross/designsystem",
-    "description": "",
-    "deprecated": "AvatarStack is stable since Designsystemet 1.24. Use `AvatarStack`.",
-    "props": [
-      {
-        "name": "gap",
-        "type": "string",
-        "description": "Adjusts gap-mask between avatars in the stack. Must be a valid css length value (px, em, rem, var(--ds-size-1) etc.)\n@deprecated Please use `style={{ '--dsc-avatar-stack-gap': VALUE }}` instead",
-        "defaultValue": "2px",
-        "required": false
-      },
-      {
-        "name": "avatarSize",
-        "type": "string",
-        "description": "Control the size of the avatars. Must be a valid css length value (px, em, rem, var(--ds-size-12) etc.)\n@deprecated Please use `style={{ '--dsc-avatar-stack-size': VALUE }}` instead",
-        "defaultValue": "'var(--ds-size-12)'",
-        "required": false
-      },
-      {
-        "name": "overlap",
-        "type": "string | number",
-        "description": "A number which represents the percentage value of how much avatars should overlap.\n@deprecated Please use `style={{ '--dsc-avatar-stack-overlap': VALUE }}` instead",
-        "defaultValue": "50",
-        "required": false
-      },
-      {
-        "name": "suffix",
-        "type": "string",
-        "description": "Text to the right of the avatars to show a number representing additional avatars not shown such as '+5'\".\n@deprecated Please use a trailing `<li>` with text instead",
-        "defaultValue": null,
-        "required": false
-      },
-      {
-        "name": "expandable",
-        "type": "boolean | 'fixed'",
-        "description": "Expand on hover to show full avatars.\n'fixed': AvatarStack physical width does not change when avatars are expanded.",
-        "defaultValue": "undefined",
-        "required": false
-      }
-    ]
+    "props": []
   },
   {
     "componentName": "Avatar",
