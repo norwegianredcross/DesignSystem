@@ -41,6 +41,13 @@ const meta: Meta<typeof Link> = {
       description: 'Changes color for descendant Designsystemet components.',
       defaultValue: 'primary-color-red',
     },
+    layout: {
+      control: 'radio',
+      options: ['inline', 'row'],
+      description:
+        "'inline' keeps the link in the surrounding text. 'row' puts an icon and the text on one line.",
+      defaultValue: 'inline',
+    },
     asChild: {
       control: 'boolean',
       description: 'Render as child element',
@@ -101,6 +108,30 @@ export const WithIcon: Story = {
     href: 'mailto:designsystem@digdir.no', // Use mailto link
     'data-size': 'md',
     'data-color': 'primary-color-red',
+  },
+};
+
+// --- Example Row Layout ---
+export const Row: Story = {
+  name: 'Example Row Layout',
+  render: (args) => (
+    <div style={{ display: 'grid' }}>
+      <Link {...args}>
+        <EnvelopeClosedIcon aria-hidden />
+        {args.children}
+      </Link>
+    </div>
+  ),
+  args: {
+    children: 'Kontakt oss',
+    href: 'mailto:designsystem@digdir.no',
+    layout: 'row',
+  },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link');
+    const style = getComputedStyle(link);
+    await expect(style.display).toBe('flex');
+    await expect(style.alignItems).toBe('center');
   },
 };
 

@@ -32,6 +32,10 @@ Lenker brukes ofte som en del av brødtekst.
 Plasser ikon foran teksten. Skjul ikonet for skjermleser med `aria-hidden`, og legg teksten i `<span>` om du ønsker kontrollert avstand uten understrek.
 <Canvas of={LinkStories.WithIcon} />
 
+### Ikon og tekst på én linje
+Med `layout="row"` står ikon og tekst på én linje, og lenken tar bare den plassen den trenger. Standard er `layout="inline"`, som holder lenken i teksten rundt. Avstanden mellom ikon og tekst styres med `--rk-link-gap` (standard `--ds-size-3`).
+<Canvas of={LinkStories.Row} />
+
 ### Nøytral farge
 <Canvas of={LinkStories.LargeNeutral} />
 
