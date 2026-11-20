@@ -3,6 +3,7 @@ import {
 } from '@digdir/designsystemet-react';
 import type { Color, SeverityColors } from '@digdir/designsystemet-types';
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import styles from './styles.module.css';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
 
@@ -28,6 +29,12 @@ export interface ButtonProps
   icon?: boolean;
   loading?: boolean | ReactNode;
   asChild?: boolean;
+  /**
+   * Tilbakeknapp over en tittel. Trekker knappen ut til venstre med sin egen luft, så pilen står på
+   * linje med tittelen. Bruk den på `variant="tertiary"`.
+   * @default false
+   */
+  back?: boolean;
   type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
   command?: string;
   commandfor?: string;
@@ -37,10 +44,18 @@ export interface ButtonProps
 // Appearance (colors, border radius) is owned by the design tokens
 // (@norwegianredcross/design-tokens) — no component-level style overrides.
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, ...rest },
+  { variant, back = false, className, ...rest },
   ref,
 ) {
-  return <DigDirButton ref={ref} variant={variant} {...rest} />;
+  return (
+    <DigDirButton
+      ref={ref}
+      variant={variant}
+      className={[styles.button, className].filter(Boolean).join(' ')}
+      data-back={back || undefined}
+      {...rest}
+    />
+  );
 });
 
 Button.displayName = 'Button';

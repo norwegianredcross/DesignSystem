@@ -1,0 +1,4 @@
+/* Tilbakeknappen: pilen står på linje med tittelen, og knappens luft ligger ut til venstre */
+.button[data-back] {
+  margin-inline-start: calc(-1 * var(--ds-size-4));
+}
