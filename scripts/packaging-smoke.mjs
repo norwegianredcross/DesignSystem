@@ -585,6 +585,9 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('.rk-donor__') || /\._(donor|vippsButton|amountSection)_/.test(cssBundle)) {
     fail('Donor skal ha stabile klasser (rk-donor__*) i konsumentens CSS-bundle, ikke hashede.');
   }
+  if (!/\.ds-alert\s*>\s*\.ds-heading:first-child/.test(cssBundle)) {
+    fail('Alert sin tittelavstand mangler i konsumentens CSS-bundle.');
+  }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
   // 4b. Computed styles i ekte nettleser

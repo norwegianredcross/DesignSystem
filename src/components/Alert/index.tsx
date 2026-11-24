@@ -31,11 +31,11 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
     <DigDirAlert ref={ref} {...rest}>
       {title &&
         (titleLevel ? (
-          <Heading level={titleLevel} data-size="2xs" style={{ marginBottom: 'var(--ds-size-1)' }}>
+          <Heading level={titleLevel} data-size="xs">
             {title}
           </Heading>
         ) : (
-          <p className="ds-heading" data-size="2xs" style={{ marginBottom: 'var(--ds-size-1)' }}>
+          <p className="ds-heading" data-size="xs">
             {title}
           </p>
         ))}

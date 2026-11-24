@@ -183,3 +183,52 @@ export const TestStaticContract: Story = {
     await expect(message).toHaveAttribute('data-size', 'lg');
   },
 };
+
+const size2 = (el: HTMLElement) => {
+  const probe = document.createElement('div');
+  probe.style.marginBottom = 'var(--ds-size-2)';
+  el.appendChild(probe);
+  const value = getComputedStyle(probe).marginBottom;
+  probe.remove();
+  return value;
+};
+
+export const TestPlainHtmlTitleSpacing: Story = {
+  name: 'Test: Plain HTML Title Spacing',
+  tags: ['!autodocs'],
+  render: () => (
+    <div style={{ display: 'grid', gap: '16px' }}>
+      <div className="ds-alert" data-color="info">
+        <h2 className="ds-heading" data-size="xs">plain-heading-title</h2>
+        <p>Plain HTML body.</p>
+      </div>
+      <div className="ds-alert" data-color="info">
+        <p className="ds-heading" data-size="xs">plain-p-title</p>
+        <p>Plain HTML body.</p>
+      </div>
+      <div className="ds-alert" data-color="info">
+        <p>Body first.</p>
+        <p className="ds-heading" data-size="xs">not-first-heading</p>
+      </div>
+      <Alert data-color="info" title="react-title">React body.</Alert>
+      <Alert data-color="info" title="react-heading-title" titleLevel={3}>
+        React body.
+      </Alert>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const expected = size2(canvasElement);
+    await expect(expected).not.toBe('0px');
+
+    for (const text of ['plain-heading-title', 'plain-p-title', 'react-title', 'react-heading-title']) {
+      const el = c.getByText(text);
+      await expect(el.style.marginBottom).toBe('');
+      await expect(getComputedStyle(el).marginBottom).toBe(expected);
+    }
+    for (const text of ['react-title', 'react-heading-title']) {
+      await expect(c.getByText(text)).toHaveAttribute('data-size', 'xs');
+    }
+    await expect(getComputedStyle(c.getByText('not-first-heading')).marginBottom).toBe('0px');
+  },
+};
