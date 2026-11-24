@@ -1,4 +1,4 @@
-.donor {
+.rk-donor {
   border-radius: 16px;
   overflow: hidden;
   background-color: var(--ds-color-primary-color-red-surface-default, #ffffff);
@@ -11,18 +11,18 @@
 }
 
 /* Tabs wrapper — force tabs to fill 50/50 */
-.tabsWrapper {
+.rk-donor__tabs-wrapper {
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
 }
 
-.tabsWrapper [role="tablist"] {
+.rk-donor__tabs-wrapper [role="tablist"] {
   display: flex !important;
   width: 100% !important;
 }
 
-.tabsWrapper [role="tab"] {
+.rk-donor__tabs-wrapper [role="tab"] {
   flex: 1 1 50% !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -32,7 +32,7 @@
 }
 
 /* Content area below tabs */
-.content {
+.rk-donor__content {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-6, 24px);
@@ -44,7 +44,7 @@
 }
 
 /* Amount selection section */
-.amountSection {
+.rk-donor__amount-section {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-2, 8px);
@@ -52,7 +52,7 @@
   width: 296px;
 }
 
-.amountLabel {
+.rk-donor__amount-label {
   font-weight: var(--ds-font-weight-regular, 400);
   font-size: var(--ds-font-size-3, 16px);
   line-height: 1.5;
@@ -61,23 +61,23 @@
   margin: 0;
 }
 
-.amountButtons {
+.rk-donor__amount-buttons {
   display: flex;
   gap: var(--ds-size-2, 8px);
   align-items: flex-start;
   width: 100%;
 }
 
-.amountButtons > button {
+.rk-donor__amount-buttons > button {
   flex: 1;
 }
 
-.customAmountField {
+.rk-donor__custom-amount-field {
   width: 100%;
 }
 
 /* Impact message row */
-.impactRow {
+.rk-donor__impact-row {
   display: flex;
   gap: var(--ds-size-3, 12px);
   align-items: center;
@@ -85,7 +85,7 @@
   min-height: 48px;
 }
 
-.heartIcon {
+.rk-donor__heart-icon {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
@@ -94,12 +94,12 @@
   justify-content: center;
 }
 
-.heartIcon svg {
+.rk-donor__heart-icon svg {
   width: 19px;
   height: 18px;
 }
 
-.impactText {
+.rk-donor__impact-text {
   flex: 1;
   font-weight: var(--ds-font-weight-regular, 400);
   font-size: var(--ds-font-size-3, 16px);
@@ -109,12 +109,12 @@
   margin: 0;
 }
 
-.impactAmount {
+.rk-donor__impact-amount {
   font-weight: var(--ds-font-weight-semibold, 600);
 }
 
 /* Actions section (Vipps + avtalegiro) */
-.actionsSection {
+.rk-donor__actions-section {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-2, 8px);
@@ -124,7 +124,7 @@
 }
 
 /* Vipps button */
-.vippsButton {
+.rk-donor__vipps-button {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -141,20 +141,20 @@
   font-family: inherit;
 }
 
-.vippsButton:hover {
+.rk-donor__vipps-button:hover {
   opacity: 0.9;
 }
 
-.vippsButton:active {
+.rk-donor__vipps-button:active {
   opacity: 0.8;
 }
 
-.vippsButton:focus-visible {
+.rk-donor__vipps-button:focus-visible {
   outline: 2px solid var(--ds-color-neutral-border-default, #797979);
   outline-offset: 2px;
 }
 
-.vippsButtonLabel {
+.rk-donor__vipps-button-label {
   font-family: inherit;
   font-weight: 700;
   font-size: 18.5px;
@@ -163,55 +163,55 @@
   white-space: nowrap;
 }
 
-.vippsLogo {
+.rk-donor__vipps-logo {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   flex-shrink: 0;
 }
 
-.vippsLogo svg {
+.rk-donor__vipps-logo svg {
   width: 64px;
   height: 16px;
 }
 
 /* Avtalegiro link */
-.avtalegiroLink {
+.rk-donor__avtalegiro-link {
   text-align: center;
 }
 
 /* Heart icon in monthly tab */
-.tabHeartIcon {
+.rk-donor__tab-heart-icon {
   display: inline-flex;
   align-items: center;
   margin-right: var(--ds-size-1, 4px);
   vertical-align: middle;
 }
 
-.tabHeartIcon svg {
+.rk-donor__tab-heart-icon svg {
   width: 16px;
   height: 15px;
 }
 
 @media (max-width: 480px) {
-  .donor {
+  .rk-donor {
     max-width: 100%;
   }
 
-  .amountSection,
-  .impactRow,
-  .actionsSection {
+  .rk-donor__amount-section,
+  .rk-donor__impact-row,
+  .rk-donor__actions-section {
     width: 100%;
   }
 
-  .vippsButton {
+  .rk-donor__vipps-button {
     width: 100%;
     max-width: 300px;
   }
 }
 
-/* The panel is only a semantic container — layout is owned by .content */
-.tabPanel {
+/* The panel is only a semantic container — layout is owned by .rk-donor__content */
+.rk-donor__tab-panel {
   width: 100%;
   padding: 0;
 }

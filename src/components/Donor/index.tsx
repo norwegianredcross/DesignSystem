@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useId } from 'react';
 import type { Color } from '@digdir/designsystemet-types';
 import { Tabs } from '../Tabs';
 import { Button } from '../Button';
 import { Textfield } from '../Textfield';
 import { Paragraph } from '../Paragraph';
 import { Link } from '../Link';
-import styles from './styles.module.css';
+import './donor.css';
 
 export interface DonorAmount {
   value: number;
@@ -163,24 +163,6 @@ export const Donor = ({
   const [customAmount, setCustomAmount] = useState<string>('');
   const [isCustom, setIsCustom] = useState(false);
 
-  // Fallback: inject minimal donor styles if consumer did not import the CSS bundle.
-  useEffect(() => {
-    const styleId = 'rk-donor-inline-styles';
-    if (typeof document === 'undefined') return;
-    if (document.getElementById(styleId)) return;
-    const css = buildInlineCss(styles);
-    const tag = document.createElement('style');
-    tag.id = styleId;
-    tag.textContent = css;
-    // prepend, NOT appendChild: this copy is a FALLBACK for consumers who never
-    // import '@norwegianredcross/designsystem/styles', and it must lose to the real stylesheet
-    // whenever that is present. Appending put it last in <head>, so at equal
-    // specificity it beat the bundled sheet for EVERY consumer — silently
-    // replacing responsive @media values it does not reproduce with its own
-    // desktop base values. Placing it first keeps it a safety net instead.
-    document.head.prepend(tag);
-  }, []);
-
   // The active amount can never become 0: while the custom field holds an
   // invalid or empty value, the last selected preset stays active. This is
   // what the impact copy, tab switching and the Vipps callback all read,
@@ -233,17 +215,17 @@ export const Donor = ({
     return (
       <span>
         {parts[0]}
-        <span className={styles.impactAmount}>{amountStr}</span>
+        <span className="rk-donor__impact-amount">{amountStr}</span>
         {parts[1] || ''}
       </span>
     );
   };
 
   const donorContent = (
-      <div className={styles.content}>
+      <div className="rk-donor__content">
         {/* Amount selection */}
-        <div className={styles.amountSection}>
-          <Paragraph className={styles.amountLabel} data-size="sm" id={amountLabelId}>
+        <div className="rk-donor__amount-section">
+          <Paragraph className="rk-donor__amount-label" data-size="sm" id={amountLabelId}>
             {amountLabel}
           </Paragraph>
 
@@ -252,7 +234,7 @@ export const Donor = ({
               selected to screen readers - previously only the color changed,
               which is invisible to assistive technology. */}
           <div
-            className={styles.amountButtons}
+            className="rk-donor__amount-buttons"
             role="group"
             aria-labelledby={amountLabelId}
           >
@@ -275,7 +257,7 @@ export const Donor = ({
             })}
           </div>
 
-          <div className={styles.customAmountField}>
+          <div className="rk-donor__custom-amount-field">
             <Textfield
               aria-label={customAmountPlaceholder}
               placeholder={customAmountPlaceholder}
@@ -290,21 +272,21 @@ export const Donor = ({
 
         {/* Impact message */}
         {showImpactMessage && (
-          <div className={styles.impactRow}>
-            <div className={styles.heartIcon}>
+          <div className="rk-donor__impact-row">
+            <div className="rk-donor__heart-icon">
               {heartVariant === 'filled' ? <HeartFilledIcon /> : <HeartStrokeIcon />}
             </div>
-            <p className={styles.impactText}>
+            <p className="rk-donor__impact-text">
               {renderImpactMessage()}
             </p>
           </div>
         )}
 
         {/* Actions */}
-        <div className={styles.actionsSection}>
+        <div className="rk-donor__actions-section">
           {showVippsButton && (
             <button
-              className={styles.vippsButton}
+              className="rk-donor__vipps-button"
               onClick={handleVippsClick}
               type="button"
               aria-label={`${vippsButtonLabel} Vipps`}
@@ -315,8 +297,8 @@ export const Donor = ({
               // Donor.stories.tsx).
               data-brand-exception="vipps"
             >
-              <span className={styles.vippsButtonLabel}>{vippsButtonLabel}</span>
-              <span className={styles.vippsLogo}>
+              <span className="rk-donor__vipps-button-label">{vippsButtonLabel}</span>
+              <span className="rk-donor__vipps-logo">
                 <VippsLogo />
               </span>
             </button>
@@ -326,7 +308,7 @@ export const Donor = ({
             <Link
               href={avtalegiroHref}
               data-color="neutral"
-              className={styles.avtalegiroLink}
+              className="rk-donor__avtalegiro-link"
               onClick={(e: React.MouseEvent) => {
                 if (onAvtalegiroClick) {
                   e.preventDefault();
@@ -348,7 +330,7 @@ export const Donor = ({
   const colorScope = dataColor === 'primary' ? 'primary-color-red' : dataColor;
 
   return (
-    <div className={styles.donor} data-color={colorScope}>
+    <div className="rk-donor" data-color={colorScope}>
       {/* Tabs with real panels: each tab points at a panel that exists in
           the DOM (Digdir keeps both ds-tabpanel elements in the tree and
           hides the inactive one), so aria-controls always references a
@@ -357,14 +339,14 @@ export const Donor = ({
         defaultValue="monthly"
         onChange={handleTabChange}
         data-size="md"
-        className={styles.tabsWrapper}
+        className="rk-donor__tabs-wrapper"
       >
         <Tabs.List>
           <Tabs.Tab value="one-time">
             {oneTimeLabel}
           </Tabs.Tab>
           <Tabs.Tab value="monthly">
-            <span className={styles.tabHeartIcon}>
+            <span className="rk-donor__tab-heart-icon">
               <HeartFilledIcon />
             </span>
             {monthlyLabel}
@@ -372,195 +354,13 @@ export const Donor = ({
         </Tabs.List>
         {/* Both panels stay in the DOM (valid aria-controls targets); the
             content renders only in the active one to avoid duplication. */}
-        <Tabs.Panel value="one-time" className={styles.tabPanel}>
+        <Tabs.Panel value="one-time" className="rk-donor__tab-panel">
           {frequency === 'one-time' ? donorContent : null}
         </Tabs.Panel>
-        <Tabs.Panel value="monthly" className={styles.tabPanel}>
+        <Tabs.Panel value="monthly" className="rk-donor__tab-panel">
           {frequency === 'monthly' ? donorContent : null}
         </Tabs.Panel>
       </Tabs>
     </div>
   );
 };
-
-// Fallback CSS injection function
-function buildInlineCss(s: Record<string, string>): string {
-  return `
-.${s.donor} {
-  border-radius: 16px;
-  overflow: hidden;
-  background-color: var(--ds-color-primary-color-red-surface-default, #ffffff);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 344px;
-  padding-top: var(--ds-size-2, 8px);
-}
-.${s.tabsWrapper} {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.${s.tabsWrapper} [role="tablist"] {
-  display: flex !important;
-  width: 100% !important;
-}
-.${s.tabPanel} {
-  width: 100%;
-  padding: 0;
-}
-.${s.tabsWrapper} [role="tab"] {
-  flex: 1 1 50% !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center;
-  white-space: nowrap;
-}
-.${s.content} {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-6, 24px);
-  align-items: center;
-  justify-content: center;
-  padding: var(--ds-size-6, 24px);
-  width: 100%;
-  box-sizing: border-box;
-}
-.${s.amountSection} {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2, 8px);
-  align-items: flex-start;
-  width: 296px;
-}
-.${s.amountLabel} {
-  font-weight: var(--ds-font-weight-regular, 400);
-  font-size: var(--ds-font-size-3, 16px);
-  line-height: 1.5;
-  letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #333333);
-  margin: 0;
-}
-.${s.amountButtons} {
-  display: flex;
-  gap: var(--ds-size-2, 8px);
-  align-items: flex-start;
-  width: 100%;
-}
-.${s.amountButtons} > button {
-  flex: 1;
-}
-.${s.customAmountField} {
-  width: 100%;
-}
-.${s.impactRow} {
-  display: flex;
-  gap: var(--ds-size-3, 12px);
-  align-items: center;
-  width: 296px;
-  min-height: 48px;
-}
-.${s.heartIcon} {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.${s.heartIcon} svg {
-  width: 19px;
-  height: 18px;
-}
-.${s.impactText} {
-  flex: 1;
-  font-weight: var(--ds-font-weight-regular, 400);
-  font-size: var(--ds-font-size-3, 16px);
-  line-height: 1.5;
-  letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #333333);
-  margin: 0;
-}
-.${s.impactAmount} {
-  font-weight: var(--ds-font-weight-semibold, 600);
-}
-.${s.actionsSection} {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-2, 8px);
-  align-items: center;
-  justify-content: center;
-  width: 296px;
-}
-.${s.vippsButton} {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  width: 300px;
-  height: 44px;
-  padding: var(--ds-size-3, 12px) var(--ds-size-4, 16px);
-  background-color: #ff5b24;
-  border: none;
-  border-radius: var(--ds-border-radius-xl, 12px);
-  overflow: hidden;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-  font-family: inherit;
-}
-.${s.vippsButton}:hover {
-  opacity: 0.9;
-}
-.${s.vippsButton}:active {
-  opacity: 0.8;
-}
-.${s.vippsButton}:focus-visible {
-  outline: 2px solid var(--ds-color-neutral-border-default, #797979);
-  outline-offset: 2px;
-}
-.${s.vippsButtonLabel} {
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 18.5px;
-  line-height: 1;
-  color: #ffffff;
-  white-space: nowrap;
-}
-.${s.vippsLogo} {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex-shrink: 0;
-}
-.${s.vippsLogo} svg {
-  width: 64px;
-  height: 16px;
-}
-.${s.avtalegiroLink} {
-  text-align: center;
-}
-.${s.tabHeartIcon} {
-  display: inline-flex;
-  align-items: center;
-  margin-right: var(--ds-size-1, 4px);
-  vertical-align: middle;
-}
-.${s.tabHeartIcon} svg {
-  width: 16px;
-  height: 15px;
-}
-
-/* Mobil: uten disse fikk en konsument som ikke importerer stilarket
-   skrivebordsbreddene på telefon — kortet låst til 344px på en 390px-skjerm.
-   Speiler @media-blokken i styles.module.css. */
-@media (max-width: 480px) {
-  .${s.donor} { max-width: 100%; }
-  .${s.amountSection},
-  .${s.impactRow},
-  .${s.actionsSection} { width: 100%; }
-  .${s.vippsButton} { width: 100%; max-width: 300px; }
-}
-`;
-}
