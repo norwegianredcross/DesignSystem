@@ -648,3 +648,120 @@ export const TestValidityWhileEditing: Story = {
     expect(input).toHaveValue('29.02.202');
   },
 };
+
+const calendarSvg =
+  '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" stroke="currentColor"/></svg>';
+
+const plainDateInput = ({ id, label, description, error, disabled, suffix }: {
+  id: string; label: string; description?: string; error?: string; disabled?: boolean; suffix?: 'action' | 'icon';
+}) => `
+  <div class="rk-date-input">
+    <label id="${id}-label" for="${id}">${label}</label>
+    ${description ? `<p id="${id}-desc" class="rk-date-input__description">${description}</p>` : ''}
+    <div class="rk-date-input__input-wrapper">
+      <input id="${id}" type="text" inputmode="text" pattern="\\d{2}\\.\\d{2}\\.\\d{4}" maxlength="10" placeholder="dd.mm.åååå" autocomplete="off"
+        aria-labelledby="${id}-label" aria-invalid="${Boolean(error)}"${disabled ? ' disabled' : ''}
+        ${description || error ? `aria-describedby="${[description && `${id}-desc`, error && `${id}-err`].filter(Boolean).join(' ')}"` : ''}>
+      ${suffix === 'action' ? `<button type="button" class="rk-date-input__suffix-button" aria-label="Åpne datovelger" aria-hidden="false"${disabled ? ' disabled tabindex="-1"' : ' tabindex="0"'}>${calendarSvg}</button>` : ''}
+      ${suffix === 'icon' ? `<button type="button" class="rk-date-input__suffix-button" tabindex="-1" aria-hidden="true">${calendarSvg}</button>` : ''}
+    </div>
+    ${error ? `<p id="${id}-err" class="rk-date-input__error" role="alert">${error}</p>` : ''}
+  </div>`;
+
+const dateInputLayout = (root: Element) =>
+  [root, ...root.querySelectorAll('label, p, .rk-date-input__input-wrapper, input, button')].map((element) => {
+    const rect = element.getBoundingClientRect();
+    const base = root.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return [
+      element.tagName,
+      [rect.left - base.left, rect.top - base.top, rect.width, rect.height].map(Math.round).join(','),
+      style.borderTopColor, style.borderLeftColor, style.backgroundColor, style.color, style.padding, style.margin,
+      style.fontSize, style.fontWeight, style.cursor, style.opacity, style.borderRadius,
+    ].join(' | ');
+  });
+
+const plainCases = [
+  { id: 'plain-desc', label: 'Med beskrivelse', description: 'Skriv dd.mm.åååå' },
+  { id: 'plain-error', label: 'Med feil', error: 'Ugyldig dato' },
+  { id: 'plain-disabled', label: 'Deaktivert', disabled: true, suffix: 'action' as const },
+  { id: 'plain-action', label: 'Med handling', suffix: 'action' as const },
+  { id: 'plain-icon', label: 'Med ikon', suffix: 'icon' as const },
+];
+
+/**
+ * Tests that plain HTML with the stable classes renders like React for the
+ * description, error, disabled and suffix states.
+ */
+export const TestPlainHtmlMatchesReact: Story = {
+  name: 'Test: Plain HTML Matches React',
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, width: 360 }}>
+      {plainCases.map(({ id, label, description, error, disabled, suffix }) => (
+        <div key={id} data-case={id} style={{ display: 'grid', gap: 16 }}>
+          <div data-react>
+            <DateInput
+              id={`react-${id}`}
+              label={label}
+              description={description}
+              error={error}
+              disabled={disabled}
+              suffixIcon={suffix ? <span dangerouslySetInnerHTML={{ __html: calendarSvg }} style={{ display: 'contents' }} /> : undefined}
+              onSuffixClick={suffix === 'action' ? () => {} : undefined}
+            />
+          </div>
+          <div data-plain dangerouslySetInnerHTML={{ __html: plainDateInput({ id, label, description, error, disabled, suffix }) }} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-react] .rk-date-input__suffix-button')).toHaveLength(3));
+    for (const { id } of plainCases) {
+      const testCase = canvasElement.querySelector(`[data-case="${id}"]`)!;
+      const react = testCase.querySelector('[data-react] .rk-date-input')!;
+      const plain = testCase.querySelector('[data-plain] .rk-date-input')!;
+      expect(dateInputLayout(plain), id).toEqual(dateInputLayout(react));
+    }
+    const wrapper = (id: string) => getComputedStyle(canvasElement.querySelector(`#${id}`)!.parentElement!).borderTopColor;
+    expect(wrapper('plain-error')).not.toBe(wrapper('plain-desc'));
+    const cursor = (id: string) => getComputedStyle(canvasElement.querySelector(`#${id} + button`)!).cursor;
+    expect(cursor('plain-action')).toBe('pointer');
+    expect(cursor('plain-icon')).toBe('default');
+    expect(cursor('plain-disabled')).toBe('not-allowed');
+  },
+};
+
+/**
+ * Tests that consumer classes still override the state styles and that an
+ * error message keeps its border even if aria-invalid is overridden.
+ */
+export const TestConsumerOverridesStateStyles: Story = {
+  name: 'Test: Consumer Classes Override State Styles',
+  render: () => (
+    <div style={{ display: 'grid', gap: 16, width: 360 }}>
+      <style>{'.x-wrap { border-color: rgb(0, 0, 255); } .x-outer button { cursor: crosshair; }'}</style>
+      <DateInput id="override-error" label="Egen ramme" error="Feil" inputWrapperClassName="x-wrap" />
+      <DateInput
+        id="override-cursor"
+        label="Egen markør"
+        className="x-outer"
+        suffixIcon={<CalendarIcon aria-hidden />}
+        onSuffixClick={() => {}}
+      />
+      <DateInput id="invalid-false" label="Overstyrt aria-invalid" error="Feil" aria-invalid={false} />
+      <DateInput id="no-error" label="Uten feil" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const border = (id: string) => getComputedStyle(canvasElement.querySelector(`#${id}`)!.parentElement!).borderTopColor;
+    expect(border('override-error')).toBe('rgb(0, 0, 255)');
+    const button = await waitFor(() => {
+      const found = canvasElement.querySelector('#override-cursor + button');
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(getComputedStyle(button).cursor).toBe('crosshair');
+    expect(border('invalid-false')).not.toBe(border('no-error'));
+  },
+};

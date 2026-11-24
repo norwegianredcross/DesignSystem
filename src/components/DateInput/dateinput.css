@@ -3,27 +3,28 @@
    typed value rendered #57110c maroon and the field border #da4236 red. Brand
    colour belongs on focus and validation, not on the field itself. */
 
-/* Optional: Fieldset-like wrapper for better form structure */
-.fieldset {
+/* Field wrapper. The error border follows the error message; the suffix button is
+   interactive unless aria-hidden. :where() keeps the old class specificity. */
+.rk-date-input {
   margin-bottom: var(--ds-size-4, 16px);
 }
 
 /* Use global semantic tokens directly */
-.fieldset label {
+.rk-date-input label {
   display: block;
   margin-bottom: var(--ds-size-1, 4px);
   font-weight: var(--ds-font-weight-medium, 500);
   color: var(--ds-color-neutral-text-default, #2b2b2b);
 }
 
-.description {
+.rk-date-input__description {
   font-size: var(--ds-font-size-2, 14px);
   color: var(--ds-color-neutral-text-subtle, #5d5d5d);
   margin-top: var(--ds-size-1, 4px);
   margin-bottom: var(--ds-size-2, 8px);
 }
 
-.error {
+.rk-date-input__error {
   font-size: var(--ds-font-size-2, 14px);
   /* Error colors are already semantic */
   color: var(--ds-color-danger-text-default, #c30000);
@@ -32,7 +33,7 @@
 
 
 /* --- Input Wrapper --- */
-.inputWrapper {
+.rk-date-input__input-wrapper {
   display: flex;
   align-items: stretch;
   width: 100%;
@@ -43,18 +44,18 @@
   overflow: hidden;
 }
 
-.inputWrapperError {
+.rk-date-input__input-wrapper:where(.rk-date-input:has(> .rk-date-input__error) > *) {
   /* Use global danger token */
   border-color: var(--ds-color-danger-border-default, #c30000);
 }
 
-.inputWrapper:focus-within {
+.rk-date-input__input-wrapper:focus-within {
   /* Use global focus token */
   outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer, #2B2B2B);
   outline-offset: var(--ds-border-width-focus, 2px);
 }
 
-.inputWrapper input {
+.rk-date-input__input-wrapper input {
   box-sizing: border-box;
   flex-grow: 1;
   width: auto;
@@ -72,7 +73,7 @@
 }
 
 /* Disabled state is always neutral, so this is fine */
-.inputWrapper input:disabled {
+.rk-date-input__input-wrapper input:disabled {
     opacity: var(--ds-opacity-disabled, 0.5);
     cursor: not-allowed;
     background-color: var(--ds-color-neutral-surface-tinted, #f0f0f0);
@@ -81,7 +82,7 @@
 
 
 /* --- Suffix Button Styles --- */
-.suffixButton {
+.rk-date-input__suffix-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -100,25 +101,25 @@
   z-index: 0;
 }
 
-.suffixButtonInteractive {
+.rk-date-input__suffix-button:where(:not([aria-hidden='true'])) {
   cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {
-.suffixButtonInteractive:hover:not(:disabled) {
+.rk-date-input__suffix-button:where(:not([aria-hidden='true'])):hover:not(:disabled) {
   color: var(--ds-color-neutral-text-default, #2b2b2b); /* Use global token */
   background-color: var(--ds-color-neutral-surface-hover, #dadada); /* Use global token */
 }
 }
 
 /* Disabled state is hard-coded to neutral, which is correct */
-.suffixButton:disabled {
+.rk-date-input__suffix-button:disabled {
   opacity: var(--ds-opacity-disabled, 0.3);
   cursor: not-allowed;
   background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8);
   border-left-color: var(--ds-color-neutral-border-default, #797979);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .inputWrapper { transition: border-color 0.1s ease-out, outline 0.1s ease-out; }
-  .suffixButton { transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out; }
+  .rk-date-input__input-wrapper { transition: border-color 0.1s ease-out, outline 0.1s ease-out; }
+  .rk-date-input__suffix-button { transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out; }
 }

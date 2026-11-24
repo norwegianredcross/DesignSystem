@@ -576,6 +576,9 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('--dsc-tag-border-radius:var(--ds-border-radius-default)') && !cssBundle.includes('--dsc-tag-border-radius: var(--ds-border-radius-default)')) {
     fail('Tag sin radius-overstyring mangler i konsumentens CSS-bundle.');
   }
+  if (!cssBundle.includes('.rk-date-input__input-wrapper') || /\._(inputWrapper|suffixButton)_/.test(cssBundle)) {
+    fail('DateInput skal ha stabile klasser (rk-date-input__*) i konsumentens CSS-bundle, ikke hashede.');
+  }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
   // 4b. Computed styles i ekte nettleser

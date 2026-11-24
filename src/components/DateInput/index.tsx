@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from "react";
 import { isValid, parse } from "date-fns";
-import styles from "./styles.module.css";
+import "./dateinput.css";
 import type { DefaultProps, LabelRequired } from "../../types";
 import type { MergeRight } from "../../utilities";
 import { useLanguageOptional } from "../../context/LanguageContext";
@@ -232,23 +232,9 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       [onBlur, reportValidity],
     );
 
-    const fieldsetClasses = [styles.fieldset, className].filter(Boolean).join(' ');
-    
-    const wrapperClasses = [
-      styles.inputWrapper, 
-      inputWrapperClassName, 
-      error ? styles.inputWrapperError : '', 
-    ].filter(Boolean).join(' ');
-
-    const inputClasses = [
-        inputClassName
-    ].filter(Boolean).join(' ');
-
-    const suffixButtonClasses = [
-        styles.suffixButton, 
-        onSuffixClick ? styles.suffixButtonInteractive : '', 
-    ].filter(Boolean).join(' ');
-
+    const fieldsetClasses = ['rk-date-input', className].filter(Boolean).join(' ');
+    const wrapperClasses = ['rk-date-input__input-wrapper', inputWrapperClassName].filter(Boolean).join(' ');
+    const inputClasses = inputClassName || undefined;
 
     // Dev-only guidance, same guard as GraphicElement: Vite folds
     // import.meta.env.DEV to false in the library build, so the warning is
@@ -286,7 +272,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         ) : null}
 
         {description && (
-          <p id={descriptionId} className={styles.description}>
+          <p id={descriptionId} className="rk-date-input__description">
             {description}
           </p>
         )}
@@ -322,7 +308,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             <DateInputSuffix interactive={Boolean(onSuffixClick)}>
               <button
                 type="button"
-                className={suffixButtonClasses}
+                className="rk-date-input__suffix-button"
                 onClick={!disabled && !readOnly ? onSuffixClick : undefined}
                 tabIndex={onSuffixClick && !disabled && !readOnly ? 0 : -1}
                 aria-hidden={!onSuffixClick}
@@ -336,7 +322,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         </div>
 
         {error && (
-          <p id={errorId} className={styles.error} role="alert">
+          <p id={errorId} className="rk-date-input__error" role="alert">
             {error}
           </p>
         )}
