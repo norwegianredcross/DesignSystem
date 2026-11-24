@@ -11,6 +11,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const RED = 'rgb(218, 66, 54)';
+const SHEET = '<link rel="stylesheet" href="/src/components/GraphicElement/graphic-element.css?direct">';
 const FACE_FRONT = 'rgb(238, 171, 166)';
 const FACE_TOP = 'rgb(229, 119, 111)';
 
@@ -63,8 +64,8 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     const style = (selector: string, property: 'fill' | 'stroke') =>
       page.locator(selector).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
 
-    it('is styled without styles.css or JavaScript', async () => {
-      await open();
+    it('is styled from the stylesheet without JavaScript', async () => {
+      await open(SHEET);
       expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(RED);
       expect(await style('#outline .rk-graphic-element__shape', 'fill')).toBe('none');
       expect(await style('#outline .rk-graphic-element__shape', 'stroke')).toBe(RED);
@@ -92,25 +93,24 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
 
     it('keeps consumer overrides working with the stylesheet loaded', async () => {
       await open(
-        '<link rel="stylesheet" href="/src/components/GraphicElement/graphic-element.css?direct">' +
-          '<style>.custom path { fill: rgb(0, 0, 255); }</style>'
+        SHEET + '<style>.custom path { fill: rgb(0, 0, 255); }</style>'
       );
       expect(await style('#custom [data-face="front"]', 'fill')).toBe('rgb(0, 0, 255)');
     });
 
     it.each(['before', 'after'])(
-      'ranks the fallback above ds.utils when Digdir CSS loads %s it',
+      'ranks the stylesheet above ds.utils when Digdir CSS loads %s it',
       async (order) => {
         const digdir =
           '<style>@layer ds.theme, ds.base, ds.components, ds.utils;' +
           '@layer ds.utils { .rk-graphic-element__shape { fill: rgb(0, 0, 255); } }</style>';
-        await open(order === 'before' ? digdir : '', false, order === 'after' ? digdir : '');
+        await open(order === 'before' ? digdir + SHEET : SHEET, false, order === 'after' ? digdir : '');
         expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(RED);
       }
     );
 
-    it('lets plain consumer CSS override the fallback', async () => {
-      await open('<style>.rk-graphic-element__shape { fill: rgb(0, 0, 255); }</style>');
+    it('lets consumer CSS loaded after the stylesheet override it', async () => {
+      await open(SHEET + '<style>.rk-graphic-element__shape { fill: rgb(0, 0, 255); }</style>');
       expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe('rgb(0, 0, 255)');
     });
   }

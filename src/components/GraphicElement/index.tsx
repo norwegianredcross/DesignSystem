@@ -2,13 +2,6 @@ import { forwardRef } from 'react';
 import type { Color, DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
 import './graphic-element.css';
-import graphicElementCss from './graphic-element.css?inline';
-
-// Fallback for apps that don't import styles.css.
-const GRAPHIC_ELEMENT_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
-@layer rk.fallback {
-${graphicElementCss}
-}`;
 
 /** Shapes, all built from the arm squares of the cross. */
 export type GraphicElementShape =
@@ -374,50 +367,42 @@ export const GraphicElement = forwardRef<SVGSVGElement, GraphicElementProps>(
             : undefined;
 
     return (
-      <>
-        {/* Not children: React 18 HTML-escapes them, which breaks selectors. */}
-        <style
-          href="rk-graphic-element"
-          precedence="rk"
-          dangerouslySetInnerHTML={{ __html: GRAPHIC_ELEMENT_STYLE }}
-        />
-        <svg
-          ref={ref}
-          className={className ? `rk-graphic-element ${className}` : 'rk-graphic-element'}
-          width={width}
-          height={height}
-          viewBox={`0 0 ${boxW} ${boxH}`}
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-label={ariaLabel}
-          aria-hidden={ariaHidden}
-          role={ariaHidden ? undefined : 'img'}
-          data-shape={shape}
-          data-variant={effectiveVariant}
-          data-color={dataColor}
-          data-size={dataSize}
-          {...rest}
-        >
-          <g transform={groupTransform}>
-            {iso ? (
-              iso.faces.map((face, index) => (
-                <path
-                  key={index}
-                  d={face.d}
-                  className="rk-graphic-element__face"
-                  data-face={face.face}
-                />
-              ))
-            ) : (
+      <svg
+        ref={ref}
+        className={className ? `rk-graphic-element ${className}` : 'rk-graphic-element'}
+        width={width}
+        height={height}
+        viewBox={`0 0 ${boxW} ${boxH}`}
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label={ariaLabel}
+        aria-hidden={ariaHidden}
+        role={ariaHidden ? undefined : 'img'}
+        data-shape={shape}
+        data-variant={effectiveVariant}
+        data-color={dataColor}
+        data-size={dataSize}
+        {...rest}
+      >
+        <g transform={groupTransform}>
+          {iso ? (
+            iso.faces.map((face, index) => (
               <path
-                d={effectiveVariant === 'outline' ? geometry.outline : geometry.solid}
-                className="rk-graphic-element__shape"
-                vectorEffect="non-scaling-stroke"
+                key={index}
+                d={face.d}
+                className="rk-graphic-element__face"
+                data-face={face.face}
               />
-            )}
-          </g>
-        </svg>
-      </>
+            ))
+          ) : (
+            <path
+              d={effectiveVariant === 'outline' ? geometry.outline : geometry.solid}
+              className="rk-graphic-element__shape"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </g>
+      </svg>
     );
   }
 );
