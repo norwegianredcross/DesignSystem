@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
-import styles from './styles.module.css';
+import './carousel.css';
 import type { DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@navikt/aksel-icons';
@@ -209,10 +209,13 @@ export const Carousel: React.FC<CarouselProps> = ({
     };
   }, [autoplayActive, autoDelayMs, emblaApi, images]);
 
-  // Beregn layout
   const safeSlideCount = Math.max(1, slidesPerView);
-  const slideFlexBasis = `${100 / safeSlideCount}%`;
-  const halfSpacing = slideSpacing / 2;
+  // Defaults live in carousel.css, so plain HTML lays out the same.
+  const layoutStyle = {
+    ...(safeSlideCount !== 1 && { '--rk-carousel-slides-per-view': safeSlideCount }),
+    ...(slideSpacing !== 16 && { '--rk-carousel-slide-spacing': `${slideSpacing}px` }),
+    ...(cornerRadius > 0 && { '--rk-carousel-corner-radius': `${cornerRadius}px` }),
+  } as React.CSSProperties;
 
   // The native gallery exposes all images. Only a working carousel may
   // hide off-screen slides from assistive technology.
@@ -232,7 +235,7 @@ export const Carousel: React.FC<CarouselProps> = ({
     // APG carousel pattern: a labelled region with the "carousel" role
     // description, slides as labelled groups, and a live position status.
     <div
-      className={styles.carouselContainer}
+      className="rk-carousel"
       role="region"
       aria-roledescription={enhanced ? 'carousel' : undefined}
       data-enhanced={enhanced || undefined}
@@ -240,6 +243,7 @@ export const Carousel: React.FC<CarouselProps> = ({
       data-color={dataColor}
       data-size={dataSize}
       data-variant={variant}
+      style={layoutStyle}
       onMouseEnter={autoPlay ? () => setHoverPaused(true) : undefined}
       onMouseLeave={autoPlay ? () => setHoverPaused(false) : undefined}
       onFocus={autoPlay ? (event) => {
@@ -247,17 +251,17 @@ export const Carousel: React.FC<CarouselProps> = ({
       } : undefined}
     >
       {enhanced && (showArrows || showDotControls || showPauseControl) && (
-        <div className={styles.controls} aria-hidden="false">
+        <div className="rk-carousel__controls" aria-hidden="false">
 
           {(showDotControls || showPauseControl) && (
             // One translucent pill holds the pause control and the dots; the
             // dots alone form the labelled "Bildeposisjon" group so the
             // pause button is not announced as part of the position picker.
-            <div className={styles.dots}>
+            <div className="rk-carousel__dots">
               {showPauseControl && (
                 <button
                   type="button"
-                  className={styles.playPause}
+                  className="rk-carousel__play-pause"
                   disabled={!motionAllowed}
                   onPointerDown={() => { pointerPauseAction.current = !userPaused; }}
                   onPointerCancel={() => { pointerPauseAction.current = null; }}
@@ -271,14 +275,14 @@ export const Carousel: React.FC<CarouselProps> = ({
                 </button>
               )}
               {showDotControls && (
-                <div className={styles.dotGroup} role="group" aria-label={t('carousel.imagePosition')}>
+                <div className="rk-carousel__dot-group" role="group" aria-label={t('carousel.imagePosition')}>
                   {scrollSnaps.map((_, index) => {
                     const isActive = index === selectedIndex;
                     return (
                       <button
                         key={`dot-${index}`}
                         type="button"
-                        className={`${styles.dot} ${isActive ? styles.dotActive : ''}`}
+                        className="rk-carousel__dot"
                         onClick={isActive ? undefined : () => scrollTo(index)}
                         aria-disabled={isActive || undefined}
                         aria-label={`${t('carousel.goToImage')} ${index + 1}`}
@@ -291,7 +295,7 @@ export const Carousel: React.FC<CarouselProps> = ({
             </div>
           )}
           {showArrows && (
-            <div className={styles.arrows}>
+            <div className="rk-carousel__arrows">
               <Button
                 variant="primary"
                 icon={true}
@@ -316,18 +320,12 @@ export const Carousel: React.FC<CarouselProps> = ({
         </div>
       )}
 
-      <div className={styles.viewport} ref={attachViewport} tabIndex={-1}>
-        <div 
-          className={styles.slides}
-          style={{ 
-            marginLeft: `-${halfSpacing}px`, 
-            marginRight: `-${halfSpacing}px` 
-          }}
-        >
+      <div className="rk-carousel__viewport" ref={attachViewport} tabIndex={-1}>
+        <div className="rk-carousel__slides">
           {images && images.length > 0 ? (
             images.map((image, index) => (
               <div
-                className={styles.slide}
+                className="rk-carousel__slide"
                 key={`image-${index}-${image.src}`}
                 role="group"
                 tabIndex={enhanced ? -1 : 0}
@@ -336,18 +334,12 @@ export const Carousel: React.FC<CarouselProps> = ({
                 // Native Tab navigation reveals each baseline slide. Once
                 // enhanced, controls navigate and only visible slides are read.
                 aria-hidden={isSlideVisible(index) ? undefined : true}
-                style={{
-                  flex: `0 0 ${slideFlexBasis}`,
-                  paddingLeft: `${halfSpacing}px`,
-                  paddingRight: `${halfSpacing}px`,
-                  borderRadius: cornerRadius > 0 ? `${cornerRadius}px` : undefined
-                }}
               >
-                <div className={styles.slideInner} style={{ borderRadius: `${cornerRadius}px` }}>
+                <div className="rk-carousel__slide-inner">
                   {/* Native image loading also works before hydration. Do not
                       gate visibility or alternative text on a JS load event. */}
                   <img
-                    className={styles.image}
+                    className="rk-carousel__image"
                     src={image.src}
                     alt={image.alt}
                     loading={index < safeSlideCount ? 'eager' : 'lazy'}
@@ -357,8 +349,8 @@ export const Carousel: React.FC<CarouselProps> = ({
               </div>
             ))
           ) : (
-            <div className={styles.slide} style={{ flex: '0 0 100%' }}>
-              <div className={styles.empty}>{t('carousel.empty')}</div>
+            <div className="rk-carousel__slide">
+              <div className="rk-carousel__empty">{t('carousel.empty')}</div>
             </div>
           )}
         </div>
@@ -369,7 +361,7 @@ export const Carousel: React.FC<CarouselProps> = ({
           APG pattern requires — a live region that fires every few seconds
           on its own would talk over everything else on the page. */}
       {enhanced && hasMultiple && (
-        <div role="status" aria-live={autoplayActive ? 'off' : 'polite'} className={styles.srOnly}>
+        <div role="status" aria-live={autoplayActive ? 'off' : 'polite'} className="rk-carousel__status">
           {slideOf(selectedIndex)}
           {images[selectedIndex]?.alt ? `: ${images[selectedIndex].alt}` : ''}
         </div>

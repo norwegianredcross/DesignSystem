@@ -562,6 +562,9 @@ export function App(props: Fixture) {
     fail('@font-face i konsumentens CSS-bundle peker ikke på de kopierte fontfilene.');
   }
   if (cssBundle.includes('fonts.googleapis.com')) fail('Konsumentens CSS-bundle ber fortsatt om fonten fra Google.');
+  if (!cssBundle.includes('.rk-carousel__slide') || /\._(carouselContainer|slideInner|dotGroup)_/.test(cssBundle)) {
+    fail('Carousel skal ha stabile klasser (rk-carousel__*) i konsumentens CSS-bundle, ikke hashede.');
+  }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
   // 4b. Computed styles i ekte nettleser

@@ -2,7 +2,11 @@
    is inherited by every slide, so under the default primary-color-red scope
    all carousel content rendered maroon. */
 
-.carouselContainer {
+.rk-carousel {
+  /* Set inline by React from slidesPerView, slideSpacing and cornerRadius. */
+  --rk-carousel-slides-per-view: 1;
+  --rk-carousel-slide-spacing: 16px;
+  --rk-carousel-corner-radius: 0px;
   position: relative;
   display: block;
   width: 100%;
@@ -15,24 +19,24 @@
   max-width: 100%;
 }
 
-.viewport {
+.rk-carousel__viewport {
   overflow-x: auto;
   width: 100%;
   height: 100%;
 }
 
 /* Only a working carousel may clip content and take over scrolling. */
-.carouselContainer[data-enhanced] .viewport {
+.rk-carousel[data-enhanced] .rk-carousel__viewport {
   overflow: hidden;
 }
 
-.slide:focus-visible {
+.rk-carousel__slide:focus-visible {
   outline: none;
 }
 
 /* Draw above the image, inside its edges, so clipping and image colours
    cannot obscure the two-colour focus treatment. */
-.slide:focus-visible .slideInner::after {
+.rk-carousel__slide:focus-visible .rk-carousel__slide-inner::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -43,8 +47,9 @@
   outline-offset: calc(var(--ds-border-width-focus, 3px) * -1);
 }
 
-.slides {
+.rk-carousel__slides {
   display: flex;
+  margin-inline: calc(max(0px, var(--rk-carousel-slide-spacing)) / -2);
   height: 100%;
   user-select: none;
   -webkit-touch-callout: none;
@@ -53,7 +58,10 @@
   -ms-user-select: none;
 }
 
-.slide {
+.rk-carousel__slide {
+  flex: 0 0 calc(100% / var(--rk-carousel-slides-per-view));
+  padding-inline: calc(max(0px, var(--rk-carousel-slide-spacing)) / 2);
+  border-radius: var(--rk-carousel-corner-radius);
   position: relative;
   min-width: 0;
   height: 100%;
@@ -63,7 +71,8 @@
   box-sizing: border-box;
 }
 
-.slideInner {
+.rk-carousel__slide-inner {
+  border-radius: var(--rk-carousel-corner-radius);
   position: relative;
   width: 100%;
   height: 100%;
@@ -71,21 +80,26 @@
   overflow: hidden;
 }
 
-.image {
+.rk-carousel__image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.empty {
+.rk-carousel__slide:has(> .rk-carousel__empty) {
+  flex-basis: 100%;
+  padding-inline: 0;
+}
+
+.rk-carousel__empty {
   color: var(--ds-color-neutral-text-subtle, #5d5d5d);
   font-size: var(--ds-font-size-2, 14px);
   text-align: center;
 }
 
 /* Slide announcements are available to assistive technology. */
-.srOnly {
+.rk-carousel__status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -97,7 +111,7 @@
   border: 0;
 }
 
-.controls {
+.rk-carousel__controls {
   position: absolute;
   inset: 0;
   display: flex;
@@ -107,7 +121,7 @@
   z-index: 10;
 }
 
-.arrows {
+.rk-carousel__arrows {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -117,7 +131,7 @@
   pointer-events: auto;
 }
 
-.dots {
+.rk-carousel__dots {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -132,7 +146,7 @@
   border-radius: 999px;
 }
 
-.playPause {
+.rk-carousel__play-pause {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +154,7 @@
   height: var(--ds-size-6, 24px);
   border-radius: 999px;
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #d6d6d6);
-  /* The control overlays the slides (.controls is inset: 0 over the imagery),
+  /* The control overlays the slides (.rk-carousel__controls is inset: 0 over the imagery),
      so the pill stays a translucent white in every theme — it has to read over
      an arbitrary photo, not over the page. A hardcoded backdrop needs a
      hardcoded foreground: with the icon on --ds-color-neutral-text-default it
@@ -153,25 +167,25 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .playPause:enabled:hover {
+  .rk-carousel__play-pause:enabled:hover {
     background-color: rgba(255, 255, 255, 1);
   }
 }
 
-.playPause svg {
+.rk-carousel__play-pause svg {
   pointer-events: none;
 }
 
 /* The dot buttons keep their 12px look but get a 24x24 hit area (WCAG 2.2
    target size, 2.5.8): the button is the invisible target, the visible dot
    is its ::before. The group's own gap keeps neighbouring targets apart. */
-.dotGroup {
+.rk-carousel__dot-group {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-size-1, 4px);
 }
 
-.dot {
+.rk-carousel__dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -185,7 +199,7 @@
   cursor: pointer;
 }
 
-.dot::before {
+.rk-carousel__dot::before {
   content: "";
   width: 12px;
   height: 12px;
@@ -197,12 +211,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dot::before {
+  .rk-carousel__dot::before {
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   }
 }
 
-.dotActive::before {
+.rk-carousel__dot[aria-current='true']::before {
   background-color: var(--ds-color-primary-color-red-base-default, #D52B1E);
   border-color: var(--ds-color-primary-color-red-base-default, #D52B1E);
   transform: scale(1.1);
@@ -210,44 +224,44 @@
 
 /* --- Mobile responsiveness --- */
 @media (max-width: 640px) {
-  .carouselContainer {
+  .rk-carousel {
     /* When no explicit height is provided by the parent, use a safe aspect ratio on mobile */
     height: auto;
     min-height: 150px;
     aspect-ratio: 16 / 9;
   }
 
-  .viewport {
+  .rk-carousel__viewport {
     aspect-ratio: 16 / 9;
     height: auto;
   }
 
-  .slides {
+  .rk-carousel__slides {
     height: auto;
     min-height: 150px;
   }
 
-  .slide {
+  .rk-carousel__slide {
     height: auto;
     min-height: 150px;
   }
 
-  .slideInner {
+  .rk-carousel__slide-inner {
     aspect-ratio: 16 / 9;
     height: auto;
   }
 
-  .arrows {
+  .rk-carousel__arrows {
     padding: 0 var(--ds-size-2, 8px);
   }
 
-  .dots {
+  .rk-carousel__dots {
     bottom: var(--ds-size-2, 8px);
     gap: var(--ds-size-1, 4px);
   }
 
   /* Smaller visual dot on phones; the 24px target does not shrink. */
-  .dot::before {
+  .rk-carousel__dot::before {
     width: 10px;
     height: 10px;
   }
@@ -255,15 +269,15 @@
 
 /* Extra small screens */
 @media (max-width: 400px) {
-  .carouselContainer {
+  .rk-carousel {
     min-height: 120px;
   }
 
-  .arrows {
+  .rk-carousel__arrows {
     padding: 0 var(--ds-size-1, 4px);
   }
 
-  .arrows button {
+  .rk-carousel__arrows button {
     transform: scale(0.85);
   }
 }

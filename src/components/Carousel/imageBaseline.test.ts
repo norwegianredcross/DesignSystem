@@ -35,7 +35,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   afterAll(async () => { await browser?.close(); await server?.close(); });
 
   async function render({ width = 1280, styled = true, javaScriptEnabled = false, props = {} as Partial<CarouselProps>, reducedMotion = 'no-preference' as 'reduce' | 'no-preference' } = {}) {
-    html = `<!doctype html><html lang="no"><head>${styled ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Carousel/styles.module.css?direct">' : ''}</head><body><div id="root">${renderToString(renderCarousel(props))}</div></body></html>`;
+    html = `<!doctype html><html lang="no"><head>${styled ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Carousel/carousel.css?direct">' : ''}</head><body><div id="root">${renderToString(renderCarousel(props))}</div></body></html>`;
     context = await browser.newContext({ javaScriptEnabled, reducedMotion, viewport: { width, height: 800 } });
     if (!styled && javaScriptEnabled) {
       // Source-module hydration normally injects CSS through Vite. Remove
@@ -120,7 +120,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     const errors = await hydrate();
     await expectAllImagesReachable();
     await page.evaluate(() => window.dispatchEvent(new Event('allow-test-styles')));
-    await page.addStyleTag({ url: '/src/components/Carousel/styles.module.css?direct' });
+    await page.addStyleTag({ url: '/src/components/Carousel/carousel.css?direct' });
     await page.getByRole('button', { name: /neste bilde/i }).click();
     await browserExpect(page.getByRole('status')).toContainText('Second image');
     await expectLoadedImage('Second image');
@@ -147,7 +147,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     const thirdSlide = page.getByRole('group', { name: 'Bilde 3 av 3' });
     await thirdSlide.focus();
     await page.evaluate(() => window.dispatchEvent(new Event('allow-test-styles')));
-    await page.addStyleTag({ url: '/src/components/Carousel/styles.module.css?direct' });
+    await page.addStyleTag({ url: '/src/components/Carousel/carousel.css?direct' });
     await browserExpect(page.getByRole('status')).toContainText('Third image');
     await browserExpect(thirdSlide).toBeFocused();
     await expectLoadedImage('Third image');
@@ -161,7 +161,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await expectLoadedImage('Third image');
     await page.evaluate(() => document.querySelectorAll('link[rel="stylesheet"], style').forEach((node) => node.remove()));
     await browserExpect(page.getByRole('img')).toHaveCount(3);
-    await page.addStyleTag({ url: '/src/components/Carousel/styles.module.css?direct' });
+    await page.addStyleTag({ url: '/src/components/Carousel/carousel.css?direct' });
     await browserExpect(page.getByRole('status')).toContainText('Third image');
     await expectLoadedImage('Third image');
     expect(errors).toEqual([]);

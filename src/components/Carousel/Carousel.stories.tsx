@@ -714,7 +714,7 @@ export const TestControlContrastInDarkMode: Story = {
     document.documentElement.setAttribute('data-color-scheme', 'dark');
     try {
       const control = await waitFor(() => {
-        const el = canvasElement.querySelector('[class*="playPause"]');
+        const el = canvasElement.querySelector('.rk-carousel__play-pause');
         expect(el, 'play/pause control not found').not.toBeNull();
         return el as HTMLElement;
       });
@@ -891,6 +891,110 @@ export const TestDotTargetSize: Story = {
       const rect = dot.getBoundingClientRect();
       expect(rect.width, 'dot target width').toBeGreaterThanOrEqual(24);
       expect(rect.height, 'dot target height').toBeGreaterThanOrEqual(24);
+    });
+  },
+};
+
+const plainHtml = (label: string, style: string) => `
+  <div class="rk-carousel" role="region" aria-label="${label}" style="${style}">
+    <div class="rk-carousel__viewport" tabindex="-1">
+      <div class="rk-carousel__slides">
+        ${localImages
+          .map(
+            (image, index) => `
+          <div class="rk-carousel__slide" role="group" tabindex="0" aria-label="Bilde ${index + 1} av ${localImages.length}">
+            <div class="rk-carousel__slide-inner"><img class="rk-carousel__image" src="${image.src}" alt="${image.alt}"></div>
+          </div>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </div>`;
+
+const layoutOf = (root: Element) =>
+  ['.rk-carousel', '.rk-carousel__viewport', '.rk-carousel__slides', '.rk-carousel__slide', '.rk-carousel__slide-inner', '.rk-carousel__image'].map(
+    (selector) => {
+      const element = root.matches(selector) ? root : root.querySelector(selector)!;
+      const rect = element.getBoundingClientRect();
+      const base = root.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        selector,
+        box: [rect.left - base.left, rect.top - base.top, rect.width, rect.height].map(Math.round),
+        styles: [style.display, style.overflowX, style.padding, style.margin, style.borderRadius, style.backgroundColor, style.objectFit],
+      };
+    },
+  );
+
+/**
+ * Tests that plain HTML with the stable classes lays out like the React
+ * gallery (without controls), for the defaults and for custom layout values
+ * set through the --rk-carousel-* properties.
+ */
+export const TestPlainHtmlMatchesReact: Story = {
+  name: 'Test: Plain HTML Matches React',
+  render: () => (
+    <div style={{ display: 'grid', gap: 16, width: 600 }}>
+      {[
+        { props: {}, style: '' },
+        {
+          props: { slidesPerView: 2, slideSpacing: 24, cornerRadius: 12 },
+          style: '--rk-carousel-slides-per-view: 2; --rk-carousel-slide-spacing: 24px; --rk-carousel-corner-radius: 12px',
+        },
+      ].map(({ props, style }, index) => (
+        <div key={index} data-case={index} style={{ display: 'grid', gap: 16 }}>
+          <div data-react style={{ height: 200 }}>
+            <Carousel images={localImages} showArrows={false} showDots={false} aria-label={`React ${index + 1}`} {...props} />
+          </div>
+          <div data-plain style={{ height: 200 }} dangerouslySetInnerHTML={{ __html: plainHtml(`HTML ${index + 1}`, style) }} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cases = canvasElement.querySelectorAll('[data-case]');
+    expect(cases.length).toBe(2);
+    await waitFor(() => {
+      canvasElement.querySelectorAll('img').forEach((img) => expect(img.complete).toBe(true));
+    });
+    cases.forEach((testCase) => {
+      const react = testCase.querySelector('[data-react] .rk-carousel')!;
+      const plain = testCase.querySelector('[data-plain] .rk-carousel')!;
+      expect(layoutOf(plain)).toEqual(layoutOf(react));
+    });
+    const custom = canvasElement.querySelector('[data-case="1"] [data-plain] .rk-carousel__slide')!;
+    expect(getComputedStyle(custom).paddingLeft).toBe('12px');
+    expect(getComputedStyle(custom.firstElementChild!).borderRadius).toBe('12px');
+  },
+};
+
+/**
+ * Tests that the active dot is styled from aria-current alone, so plain HTML
+ * only needs the attribute.
+ */
+export const TestActiveDotFromAriaCurrent: Story = {
+  name: 'Test: Active Dot From aria-current',
+  render: () => (
+    <div className="rk-carousel" style={{ width: 600, height: 200 }}>
+      <div className="rk-carousel__dots">
+        <div className="rk-carousel__dot-group">
+          <button type="button" className="rk-carousel__dot" aria-label="Bilde 1" aria-current="true" />
+          <button type="button" className="rk-carousel__dot" aria-label="Bilde 2" />
+        </div>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [first, second] = Array.from(canvasElement.querySelectorAll('.rk-carousel__dot')) as [HTMLElement, HTMLElement];
+    const fill = (dot: Element) => getComputedStyle(dot, '::before').backgroundColor;
+    await waitFor(() => expect(fill(first)).not.toBe(fill(second)));
+    const active = fill(first);
+    const inactive = fill(second);
+    first.removeAttribute('aria-current');
+    second.setAttribute('aria-current', 'true');
+    await waitFor(() => {
+      expect(fill(second)).toBe(active);
+      expect(fill(first)).toBe(inactive);
     });
   },
 };
