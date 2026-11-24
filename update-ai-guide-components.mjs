@@ -68,8 +68,24 @@ function formatPropType(type) {
 // full type and the default in a trailing `//` comment (line comments between
 // JSX attributes are valid). Props with no sensible literal become pure
 // comment lines instead of fake attributes.
+// Up to the first full stop outside `inline code`.
+function firstSentence(text) {
+  let inCode = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '`') inCode = !inCode;
+    else if (text[i] === '.' && !inCode && (i === text.length - 1 || text[i + 1] === ' ')) return text.slice(0, i);
+  }
+  return text;
+}
+
 function formatPropLine(prop) {
   const type = formatPropType(prop.type);
+  // Deprecated props get no usage example, so agents don't copy them into new code.
+  const deprecated = /@deprecated\b(.*?)(?=\n\s*@\w|$)/s.exec(prop.description ?? '');
+  if (deprecated) {
+    const reason = firstSentence(deprecated[1].replace(/\s+/g, ' ').trim());
+    return `  // ${prop.name} — deprecated, ikke bruk${reason ? `: ${reason}` : ''}`;
+  }
   const optional = prop.required ? 'PÅKREVD' : 'valgfri';
   // Defaults can be multi-line object literals — collapsed and truncated so
   // they can never break out of the single-line comment.

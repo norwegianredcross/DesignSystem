@@ -399,7 +399,7 @@ import { Select } from '@norwegianredcross/designsystem';
 <Select
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  readOnly={false} // valgfri, default false: boolean
+  // readOnly — deprecated, ikke bruk: Use `aria-readonly` instead
   width="full" // valgfri, default full: 'auto' | 'full'
  />
 ```
@@ -486,7 +486,7 @@ import { Divider } from '@norwegianredcross/designsystem';
 import { Field, FieldDescription, FieldCounter } from '@norwegianredcross/designsystem';
 
 <Field
-  asChild={false} // valgfri, default false: boolean
+  // asChild — deprecated, ikke bruk: This is not supported anymore, as the element needs to be `ds-field`
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   position="start" // valgfri, default start: 'start' | 'end'
@@ -530,7 +530,7 @@ import { Pagination } from '@norwegianredcross/designsystem';
 
 <Pagination
   aria-label="Bla i sider" // valgfri, default 'Bla i sider': string
-  asChild={false} // valgfri, default false: boolean
+  // asChild — deprecated, ikke bruk: This is not supported anymore, as the element needs to be `ds-pagination`
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   data-current="…" // valgfri: string
   // data-size — valgfri: Size | (string & {})
@@ -570,7 +570,7 @@ import { Alert } from '@norwegianredcross/designsystem';
 import { Dialog } from '@norwegianredcross/designsystem';
 
 <Dialog
-  asChild={false} // valgfri, default false: boolean
+  // asChild — deprecated, ikke bruk: Will be removed in the next major version
   // closeButton — valgfri, default 'Lukk dialogvindu': string | false
   closedby="closerequest" // valgfri, default 'closerequest': 'none' | 'closerequest' | 'any'
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
@@ -587,7 +587,7 @@ import { Dialog } from '@norwegianredcross/designsystem';
 import { ErrorSummary } from '@norwegianredcross/designsystem';
 
 <ErrorSummary
-  // asChild — valgfri: ReactNode
+  // asChild — deprecated, ikke bruk: This is not supported anymore, as the element needs to be `ds-error-summary`
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
  />
@@ -621,9 +621,9 @@ import { Tooltip } from '@norwegianredcross/designsystem';
   autoPlacement={true} // valgfri, default true: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  open={false} // valgfri: boolean
+  // open — deprecated, ikke bruk: This should not be used on Tooltip
   placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
-  type="describedby" // valgfri: 'describedby' | 'labelledby'
+  // type — deprecated, ikke bruk: This prop has no effect
  />
 ```
 
@@ -639,11 +639,11 @@ import { Avatar } from '@norwegianredcross/designsystem';
   asChild={false} // valgfri, default false: boolean
   // children — valgfri: ReactNode
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
-  data-initials="…" // valgfri: string
+  // data-initials — deprecated, ikke bruk: Please use text content as children instead
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg' | 'xs'
   data-tooltip="…" // valgfri: string
-  initials="…" // valgfri: string
-  variant="circle" // valgfri, default 'circle': 'circle' | 'square'
+  // initials — deprecated, ikke bruk: Please use text content as children instead
+  // variant — deprecated, ikke bruk: Please use `style={{ '--dsc-avatar-radius': VALUE }}` instead
  />
 ```
 
@@ -677,7 +677,7 @@ import { SkeletonLoader } from '@norwegianredcross/designsystem';
 
 <SkeletonLoader
   asChild={false} // valgfri, default false: boolean
-  characters={0} // valgfri: number
+  // characters — deprecated, ikke bruk: This prop has no effect
   // height — valgfri: string | number
   variant="rectangle" // valgfri, default 'rectangle': 'text' | 'circle' | 'rectangle'
   // width — valgfri: string | number
@@ -701,7 +701,7 @@ import { Tag } from '@norwegianredcross/designsystem';
 <Tag
   data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'info' | 'success' | 'warning' | 'danger'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
-  shape="squared" // valgfri: 'squared' | 'rounded'
+  // shape — deprecated, ikke bruk: Every Tag is rounded now, matching Figma
   variant="default" // valgfri, default 'default': 'default' | 'outline'
  />
 ```
@@ -1099,7 +1099,7 @@ import { Label } from '@norwegianredcross/designsystem';
   asChild={false} // valgfri, default false: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  weight="regular" // valgfri: 'regular' | 'medium' | 'semibold'
+  // weight — deprecated, ikke bruk: as field now automatically changes font-weight based on input type
  />
 ```
 
@@ -1348,7 +1348,7 @@ import { ToggleGroup } from '@norwegianredcross/designsystem';
   aria-labelledby="…" // valgfri: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  data-toggle-group="…" // valgfri: string
+  // data-toggle-group — deprecated, ikke bruk: Use aria-label or aria-labelledby instead
   defaultValue="…" // valgfri: string
   name="…" // valgfri: string
   onChange={(value) => {}} // valgfri: ((value: string) => void)
@@ -1364,7 +1364,7 @@ import { ToggleGroupItem } from '@norwegianredcross/designsystem';
 <ToggleGroupItem
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  icon={false} // valgfri: boolean
+  // icon — deprecated, ikke bruk: Icon prop is deprecated
   // value — valgfri: string | (string & readonly string[])
  />
 ```
