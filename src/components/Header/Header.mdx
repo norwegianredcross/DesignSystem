@@ -111,9 +111,8 @@ Søket er et ekte `<form method="get">`. Med `searchHref="/sok"` går innsending
 
 ## Baseline uten JavaScript
 
-Importer `@norwegianredcross/designsystem/styles` for utseendet. Header har i tillegg sin egen CSS i HTML-en den rendrer
-(et `<style>`-element i laget `rk.fallback`), så den er stylet også i en app som ikke importerer stilfilen, og
-også uten JavaScript. Vanlig CSS, både stilfilen og appens egne overstyringer, vinner over den.
+Importer `@norwegianredcross/designsystem/styles` for utseendet. Det er eneste kilde til Header sin CSS,
+og den virker også uten JavaScript.
 Navigasjonslenker og menyinnhold rendres på serveren. Menyen bruker Popover API,
 og CSS styrer mobil- og desktopvisning. Nettlesere uten Popover API viser menyinnholdet
 som vanlig innhold. Uten CSS kan lenkene fortsatt brukes.

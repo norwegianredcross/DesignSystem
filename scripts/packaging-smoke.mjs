@@ -244,10 +244,6 @@ if (!stylesCss.includes('rk-designsystem.css')) {
 if (!fs.readFileSync(path.join(ROOT, 'dist/utils/warnIfStylesMissing.js'), 'utf8').includes('without the design system CSS')) {
   fail('dist/utils/warnIfStylesMissing.js mangler advarselen om manglende CSS.');
 }
-// Header's fallback CSS for apps that don't import the stylesheet.
-if (!fs.readFileSync(path.join(ROOT, 'dist/components/Header/index.js'), 'utf8').includes('@layer rk.fallback')) {
-  fail('dist/components/Header/index.js mangler @layer rk.fallback — Header er ustylet uten styles.css.');
-}
 // A CSS import in dist would crash plain Node (Jest, custom SSR).
 try {
   await import(pathToFileURL(path.join(ROOT, 'dist/index.js')).href);

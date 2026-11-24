@@ -136,7 +136,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader();` });
       await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
     }
-    // Disable every sheet, including Header's own fallback <style>.
+    // Disable every stylesheet.
     await page.evaluate(() => { for (const sheet of document.styleSheets) sheet.disabled = true; });
     await page.getByRole('button', { name: 'Meny', exact: true }).click();
     await browserExpect(page.getByRole('navigation', { name: 'Hovednavigasjon', exact: true })).toBeVisible();

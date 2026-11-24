@@ -12,7 +12,6 @@ import { Heading } from '../Heading';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ModeToggle } from './ModeToggle';
 import './header.css';
-import headerCss from './header.css?inline';
 import { MenuHamburgerIcon, XMarkIcon, MagnifyingGlassIcon, HeartIcon } from '@navikt/aksel-icons';
 
 /**
@@ -137,13 +136,6 @@ function splitSearchHref(searchHref: string) {
   const params = queryAt === -1 ? [] : [...new URLSearchParams(beforeHash.slice(queryAt + 1))];
   return { path, params, hash };
 }
-
-// Fallback for apps that don't import styles.css. The layer makes any
-// unlayered CSS, styles.css included, win over it.
-const HEADER_STYLE = `@layer ds.theme, ds.base, ds.components, rk.fallback;
-@layer rk.fallback {
-${headerCss}
-}`;
 
 export const Header = ({
   variant = 'default',
@@ -326,8 +318,6 @@ export const Header = ({
 
   return (
     <>
-    {/* Not children: React 18 HTML-escapes them, which breaks `>` selectors. */}
-    <style href="rk-header" precedence="rk" dangerouslySetInnerHTML={{ __html: HEADER_STYLE }} />
     {/* Legacy 'primary' aliases to the scope it always meant. */}
     <header
       className="rk-header"
