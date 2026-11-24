@@ -488,7 +488,7 @@ export const TestWordmarkLegibleInDarkMode: Story = {
   play: async ({ canvasElement }) => {
     document.documentElement.setAttribute('data-color-scheme', 'dark');
     try {
-      const logo = canvasElement.querySelector('[class*="redCrossLogo"]') as SVGElement;
+      const logo = canvasElement.querySelector('.rk-footer__red-cross-logo') as SVGElement;
       expect(logo, 'wordmark not found').not.toBeNull();
 
       // Walk up for the first non-transparent background: the wordmark is
@@ -559,5 +559,48 @@ export const TestColorSchemeOnContactVariant: Story = {
   args: { variant: 'contact', colorScheme: 'dark' },
   play: async ({ canvasElement }) => {
     expect(canvasElement.querySelector('footer')).toHaveAttribute('data-color-scheme', 'dark');
+  },
+};
+
+const callbackRefTarget: { node: HTMLElement | null } = { node: null };
+
+export const TestForwardsCallbackRef: Story = {
+  name: 'Test: Forwards Callback Ref',
+  tags: ['!autodocs'],
+  render: () => (
+    <Footer
+      ref={(node) => {
+        callbackRefTarget.node = node;
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(callbackRefTarget.node).toBe(canvasElement.querySelector('footer'));
+  },
+};
+
+export const TestKeepsCallbackRefCleanup: Story = {
+  name: 'Test: Keeps Callback Ref Cleanup',
+  tags: ['!autodocs'],
+  render: () => <div data-testid="mount" />,
+  play: async ({ canvasElement }) => {
+    const { createRoot } = await import('react-dom/client');
+    const { flushSync } = await import('react-dom');
+    const calls: string[] = [];
+    const root = createRoot(canvasElement.querySelector('[data-testid="mount"]')!);
+    flushSync(() =>
+      root.render(
+        <Footer
+          ref={(node) => {
+            calls.push(node ? 'attach' : 'detach-null');
+            return () => {
+              calls.push('cleanup');
+            };
+          }}
+        />,
+      ),
+    );
+    flushSync(() => root.unmount());
+    await expect(calls).toEqual(['attach', 'cleanup']);
   },
 };

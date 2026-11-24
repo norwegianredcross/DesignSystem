@@ -1,3 +1,8 @@
+/* Lets components warn in development when this stylesheet is missing. */
+:root {
+  --rk-styles: 1;
+}
+
 /* RK component bindings, measured against Figma Main 17567:9125.
  * Foundation values remain in design-tokens; Digdir owns component behaviour.
  * Keep these rules after Digdir CSS. Use public component variables when exposed.

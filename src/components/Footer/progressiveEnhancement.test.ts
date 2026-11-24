@@ -43,7 +43,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await context?.close();
     props = options.props ?? {};
     callback = options.callback ?? false;
-    html = `<!doctype html><html lang="en" data-color-scheme="dark"><title>Footer audit</title><head>${options.styled === false ? '' : '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Footer/styles.module.css?direct">'}</head><body><main><h1>Footer audit</h1><output id="result"></output></main><div id="root">${renderToString(renderFooter(props, callback))}</div></body></html>`;
+    html = `<!doctype html><html lang="en" data-color-scheme="dark"><title>Footer audit</title><head>${options.styled === false ? '' : '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Footer/footer.css?direct">'}</head><body><main><h1>Footer audit</h1><output id="result"></output></main><div id="root">${renderToString(renderFooter(props, callback))}</div></body></html>`;
     context = await browser.newContext({ javaScriptEnabled: options.javaScriptEnabled ?? false,
       viewport: { width: options.width ?? 375, height: 900 }, reducedMotion: options.reducedMotion ?? 'reduce' });
     page = await context.newPage();

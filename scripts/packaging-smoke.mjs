@@ -239,6 +239,10 @@ const stylesCss = fs.readFileSync(path.join(ROOT, 'dist/styles.css'), 'utf8');
 if (!stylesCss.includes('rk-designsystem.css')) {
   fail('dist/styles.css importerer ikke rk-designsystem.css — komponentstiler leveres ikke.');
 }
+// The dev warning must survive the library build (consumers' bundlers set NODE_ENV).
+if (!fs.readFileSync(path.join(ROOT, 'dist/utils/warnIfStylesMissing.js'), 'utf8').includes('without the design system CSS')) {
+  fail('dist/utils/warnIfStylesMissing.js mangler advarselen om manglende CSS.');
+}
 if (stylesCss.includes('fonts.googleapis.com')) {
   fail('dist/styles.css ber om fonten fra Google — fonten skal leveres fra pakken (dist/fonts).');
 }
@@ -564,6 +568,10 @@ export function App(props: Fixture) {
   if (cssBundle.includes('fonts.googleapis.com')) fail('Konsumentens CSS-bundle ber fortsatt om fonten fra Google.');
   if (!cssBundle.includes('.rk-carousel__slide') || /\._(carouselContainer|slideInner|dotGroup)_/.test(cssBundle)) {
     fail('Carousel skal ha stabile klasser (rk-carousel__*) i konsumentens CSS-bundle, ikke hashede.');
+  }
+  if (!/--rk-styles:\s*1/.test(cssBundle)) fail('--rk-styles mangler i konsumentens CSS-bundle; komponentene vil advare feilaktig.');
+  if (!cssBundle.includes('.rk-footer__') || /\._(footer|dpMain|contactSection)_/.test(cssBundle)) {
+    fail('Footer skal ha stabile klasser (rk-footer__*) i konsumentens CSS-bundle, ikke hashede.');
   }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
