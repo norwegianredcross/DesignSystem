@@ -726,12 +726,12 @@ function plainDatePicker(id: string, { native = false, selected = 15 } = {}) {
   const day = ({ n, month }: { n: number; month: number }) => {
     const outside = month !== 2;
     const isSelected = !outside && n === selected;
-    const classes = ['rk-date-picker__day', outside && 'rk-date-picker__day--outside', isSelected && !native && 'rk-date-picker__day--selected'].filter(Boolean).join(' ');
+    const states = `${outside ? ' data-outside' : ''}${isSelected && !native ? ' data-selected' : ''}`;
     const number = `<span class="rk-date-picker__day-number">${n}</span>`;
     const content = native && !outside
       ? `<label class="rk-date-picker__native-day"><input type="radio" name="${id}" value="2024-02-${String(n).padStart(2, '0')}" aria-label="${n}. februar 2024"${isSelected ? ' checked' : ''}>${number}</label>`
       : number;
-    return `<td class="${classes}">${content}</td>`;
+    return `<td class="rk-date-picker__day"${states}>${content}</td>`;
   };
   const weeks = Array.from({ length: 5 }, (_, w) => `<tr class="rk-date-picker__row">${february2024.slice(w * 7, w * 7 + 7).map(day).join('')}</tr>`);
   const button = (label: string, d: string) =>
@@ -816,7 +816,8 @@ export const TestSelectedDayOutsideMonth: CalendarStory = {
     await userEvent.click(await canvas.findByRole('button', { name: /neste/i }));
     const outside = canvasElement.querySelector('[data-date="2024-01-31"]')!;
     const plainOutside = canvasElement.querySelector('[data-date="2024-01-30"]')!;
-    expect(outside).toHaveClass('rk-date-picker__day--outside', 'rk-date-picker__day--selected');
+    expect(outside).toHaveAttribute('data-outside');
+    expect(outside).toHaveAttribute('data-selected');
     const swatch = outside.ownerDocument.createElement('span');
     swatch.style.backgroundColor = 'var(--ds-color-base-default)';
     outside.closest('.rk-date-picker')!.append(swatch);

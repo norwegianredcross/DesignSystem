@@ -4,7 +4,7 @@
    border came out #eeaba6 pink and every heading #57110c maroon — a calendar
    grid tinted by the brand. Brand colour belongs only on selection, today and
    focus, which keep --ds-color-base-* below.
-   Day states: --outside and --selected modifiers, or a checked native radio. */
+   Day states: data-outside, data-selected or a checked native radio. */
 
 .rk-date-picker {
   display: inline-flex;
@@ -128,18 +128,18 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-.rk-date-picker__day:hover:not(.rk-date-picker__day--outside):not(.rk-date-picker__day--selected):not(:has(input:checked)) {
+.rk-date-picker__day:hover:not([data-outside]):not([data-selected]):not(:has(input:checked)) {
   background-color: var(--ds-color-neutral-surface-hover, #eee); /* Use global token */
   position: relative;
   z-index: 1;
 }
-.rk-date-picker__day:hover:not(.rk-date-picker__day--outside):not(.rk-date-picker__day--selected):not(:has(input:checked)) .rk-date-picker__day-number {
+.rk-date-picker__day:hover:not([data-outside]):not([data-selected]):not(:has(input:checked)) .rk-date-picker__day-number {
   background-color: transparent;
 }
 
 }
 
-.rk-date-picker__day--outside {
+.rk-date-picker__day:where([data-outside]) {
   /* Neutral-scoped tokens on purpose: under the red color scope the
      scope-relative tints turn pink, which emphasized the outside days
      instead of muting them. */
@@ -149,7 +149,7 @@
   background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8);
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #bcbcbc);
 }
-.rk-date-picker__day--outside .rk-date-picker__day-number {
+.rk-date-picker__day:where([data-outside]) .rk-date-picker__day-number {
   color: var(--ds-color-neutral-text-subtle, #aaa);
   background-color: transparent;
   box-shadow: none;
@@ -158,14 +158,14 @@
 /* The "selected" state should use the "base" color for the active/selected state,
   which is what the global token file provides.
 */
-.rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) {
+.rk-date-picker__day:is([data-selected], :has(input:checked)) {
   background-color: var(--ds-color-base-default, #C30000);
   border-color: var(--ds-color-base-default, #C30000);
   color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
   position: relative;
   z-index: 1;
 }
-.rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) .rk-date-picker__day-number {
+.rk-date-picker__day:is([data-selected], :has(input:checked)) .rk-date-picker__day-number {
   color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
   font-weight: var(--ds-font-weight-semibold, 600);
   background-color: transparent;
@@ -233,7 +233,7 @@
 }
 
 @media (forced-colors: active) {
-  .rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) { outline: calc(2 * var(--ds-border-width-default, 1px)) solid Highlight; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
+  .rk-date-picker__day:is([data-selected], :has(input:checked)) { outline: calc(2 * var(--ds-border-width-default, 1px)) solid Highlight; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
   .rk-date-picker__day:is(:focus-visible, :has(input:focus-visible)) { outline: var(--ds-border-width-focus, 3px) dashed CanvasText; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
 }
 

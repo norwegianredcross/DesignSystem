@@ -306,21 +306,15 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
               const isTodayDate = day.today;
               const isFocusable = date && isCurrentMonth && isSameDay(date, focusableDate);
 
-              const cellClasses = [
-                'rk-date-picker__day',
-                !isCurrentMonth ? 'rk-date-picker__day--outside' : '',
-                isSelectedDay ? 'rk-date-picker__day--selected' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-
               // Adjacent-month dates are informational; only this month has selectable controls.
               return (
                 <td
                   key={day.value}
                   role={serverCalendar ? undefined : "gridcell"}
-                  className={cellClasses}
+                  className="rk-date-picker__day"
                   data-date={day.value}
+                  data-outside={!isCurrentMonth || undefined}
+                  data-selected={isSelectedDay || undefined}
                   onClick={date && isCurrentMonth ? () => handleDateClick(date) : undefined}
                   onKeyDown={date && isCurrentMonth ? (e) => handleKeyDown(e, date) : undefined}
                   tabIndex={!serverCalendar && isCurrentMonth ? (isFocusable ? 0 : -1) : undefined}
