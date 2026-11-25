@@ -65,6 +65,9 @@ jobs:
       - script: npm run check:tokens
         displayName: Token-sjekk (alle --ds-* referanser må finnes)
 
+      - script: npm run check:tokens-current -- --warn
+        displayName: Designtokens er nyeste versjon (varsel)
+
       - script: npm run typecheck
         displayName: Typecheck
 

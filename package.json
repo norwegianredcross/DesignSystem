@@ -65,6 +65,7 @@
     "clean": "rimraf dist",
     "lint": "eslint . --max-warnings=0",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "check:tokens-current": "node scripts/check-tokens-current.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run --config vitest.config.ts",
     "prepack": "npm run build",
@@ -112,7 +113,7 @@
   "dependencies": {
     "@digdir/designsystemet-types": "^1.24.0",
     "@navikt/aksel-icons": "^8.16.1",
-    "@norwegianredcross/design-tokens": "^1.0.52",
+    "@norwegianredcross/design-tokens": "^1.0.53",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0"
   },

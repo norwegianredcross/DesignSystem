@@ -288,7 +288,7 @@ import { Button } from '@norwegianredcross/designsystem';
   command="…" // valgfri: string
   commandfor="…" // valgfri: string
   commandFor="…" // valgfri: string
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'danger'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'danger'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   icon={false} // valgfri: boolean
   // loading — valgfri: ReactNode
@@ -325,7 +325,7 @@ import { DateInput } from '@norwegianredcross/designsystem';
 <DateInput
   aria-label="…" // valgfri: string
   aria-labelledby="…" // valgfri: string
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   // defaultValue — valgfri: string | null
   // description — valgfri: ReactNode
@@ -346,7 +346,7 @@ import { DateInput } from '@norwegianredcross/designsystem';
 import { DatePicker } from '@norwegianredcross/designsystem';
 
 <DatePicker
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   // initialDate — valgfri, default new Date(): Date
   onDateSelect={(date) => {}} // valgfri: ((date: Date) => void)
@@ -699,7 +699,7 @@ import { Spinner } from '@norwegianredcross/designsystem';
 import { Tag } from '@norwegianredcross/designsystem';
 
 <Tag
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'info' | 'success' | 'warning' | 'danger'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'info' | 'success' | 'warning' | 'danger'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   // shape — deprecated, ikke bruk: Every Tag is rounded now, matching Figma
   variant="default" // valgfri, default 'default': 'default' | 'outline'
@@ -1393,7 +1393,7 @@ import { Carousel } from '@norwegianredcross/designsystem';
   autoPlay={false} // valgfri, default false: boolean
   cornerRadius={0} // valgfri, default 0: number
   crossOrigin="anonymous" // valgfri: 'anonymous' | 'use-credentials'
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   showArrows={true} // valgfri, default true: boolean
   showDots={true} // valgfri, default true: boolean
@@ -1414,7 +1414,7 @@ import { Donor } from '@norwegianredcross/designsystem';
   avtalegiroLabel="Gi med avtalegiro" // valgfri, default Gi med avtalegiro: string
   currencySuffix="kr" // valgfri, default kr: string
   customAmountPlaceholder="Valgfritt beløp" // valgfri, default Valgfritt beløp: string
-  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
+  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
   defaultAmount={345} // valgfri, default 345: number
   heartVariant="outlined" // valgfri, default outlined: 'filled' | 'outlined'
   impactMessage="En gave på {amount} bidrar til ..." // valgfri, default En gave på {amount} bidrar til ...: string
@@ -1439,7 +1439,7 @@ import { Footer } from '@norwegianredcross/designsystem';
   // columns — valgfri: { title: string; links: FooterLink[]; }[]
   // contactPersons — valgfri, default []: ContactPerson[]
   contactPersonsTitle="…" // valgfri: string
-  data-color="neutral" // valgfri, default neutral: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary' | 'additional'
+  data-color="neutral" // valgfri, default neutral: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary' | 'additional'
   email="post@redcross.no" // valgfri, default post@redcross.no: string
   hideNewsletter={false} // valgfri, default false: boolean
   // legalLinks — valgfri, default []: LegalLink[]
@@ -1477,7 +1477,7 @@ import { GraphicElement } from '@norwegianredcross/designsystem';
   aria-hidden={true} // valgfri, default true: boolean
   aria-label="…" // valgfri: string
   className="…" // valgfri: string
-  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
+  data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   mirrored={false} // valgfri, default false: boolean
   position="top-left" // valgfri, default top-left: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -1496,7 +1496,7 @@ import { Header } from '@norwegianredcross/designsystem';
   colorScheme="light" // valgfri: 'light' | 'dark'
   // ctaIcon — valgfri, default <HeartIcon aria-hidden />: ReactNode
   ctaLabel="…" // valgfri: string
-  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'neutral' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
+  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
   extensionColor="neutral" // valgfri: 'neutral' | 'primary' | 'tinted'
   loginHref="…" // valgfri: string
   // navItems — valgfri: { label: string; href: string; }[]
