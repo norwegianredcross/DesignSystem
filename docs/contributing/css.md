@@ -1,7 +1,14 @@
 # CSS conventions
 
 How components are styled so the same look works from plain HTML, not only
-from React. Why we chose this: [ADR 0001](../adr/0001-plain-html-class-names.md).
+from React.
+
+## Why
+
+Teams using Angular, Svelte, Enonic XP or plain HTML should get the same look
+from one stylesheet. CSS Modules give hashed class names that change whenever
+the CSS does, so RK components use stable classes instead. Class names are
+public API: renaming one is a breaking change.
 
 ## Class names
 
