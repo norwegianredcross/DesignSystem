@@ -12,7 +12,7 @@
     "themeUrl": "https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css"
   },
   "summary": {
-    "componentCount": 48,
+    "componentCount": 49,
     "primaryComponents": [
       "Alert",
       "Avatar",
@@ -36,6 +36,7 @@
       "Field",
       "Fieldset",
       "Footer",
+      "Form",
       "GraphicElement",
       "Header",
       "Heading",
@@ -63,7 +64,7 @@
       "Tooltip",
       "ValidationMessage"
     ],
-    "documentedComponentCount": 100,
+    "documentedComponentCount": 101,
     "exportedComponents": [
       "Alert",
       "Avatar",
@@ -118,6 +119,7 @@
       "FieldsetDescription",
       "FieldsetLegend",
       "Footer",
+      "Form",
       "GraphicElement",
       "Header",
       "Heading",

@@ -284,6 +284,7 @@ import { Button } from '@norwegianredcross/designsystem';
 
 <Button
   asChild={false} // valgfri: boolean
+  back={false} // valgfri, default false: boolean
   command="…" // valgfri: string
   commandfor="…" // valgfri: string
   commandFor="…" // valgfri: string
@@ -1059,6 +1060,13 @@ import { FieldsetLegend } from '@norwegianredcross/designsystem';
  />
 ```
 
+#### Form
+```tsx
+import { Form } from '@norwegianredcross/designsystem';
+
+<Form />
+```
+
 #### Heading
 ```tsx
 import { Heading } from '@norwegianredcross/designsystem';
@@ -1093,6 +1101,7 @@ import { Link } from '@norwegianredcross/designsystem';
   asChild={false} // valgfri, default false: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
+  layout="inline" // valgfri, default inline: 'row' | 'inline'
  />
 ```
 
