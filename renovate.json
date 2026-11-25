@@ -47,10 +47,13 @@
       "enabled": false
     },
     {
-      "description": "Ny versjon av designtokens gir egen PR med en gang. Erstatter token-bump.yml; visuell regresjon kjører på PR-en gjennom CI.",
+      "description": "Ny versjon av designtokens gir egen PR med en gang. Erstatter token-bump.yml; visuell regresjon kjører på PR-en gjennom CI. Egen PR-grense, så åpne PR-er for andre pakker ikke stopper den (1.0.53 ble liggende i ni dager).",
       "matchPackageNames": ["@norwegianredcross/design-tokens"],
       "schedule": ["at any time"],
-      "rangeStrategy": "bump"
+      "rangeStrategy": "bump",
+      "prPriority": 10,
+      "prConcurrentLimit": 0,
+      "branchConcurrentLimit": 0
     }
   ]
 }
