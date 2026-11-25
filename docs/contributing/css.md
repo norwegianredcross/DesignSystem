@@ -41,6 +41,8 @@ Variants and options are `data-*` attributes, not modifier classes.
 - For state, use native attributes where they exist: `[open]`,
   `aria-expanded`, `:popover-open`. `data-enhanced` marks that JavaScript has
   started; the markup must work without it.
+- Where no native attribute fits, use a `data-*` attribute that is present or
+  absent, scoped to the part: `.rk-date-picker__day[data-selected]`.
 
 ## Custom properties
 
@@ -54,4 +56,3 @@ Variants and options are `data-*` attributes, not modifier classes.
 - Everything ships in `@norwegianredcross/designsystem/styles`.
 - Don't put RK rules in `@layer` and don't use `!important`. Digdir's rules
   are layered, so our unlayered rules win without either.
-- Keep the runtime-injected CSS fallback, using the same class names.
