@@ -1,8 +1,0 @@
-/* En lenke med ikon: ikonet og teksten står på én linje */
-.link.link[data-layout='row'] {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-self: start;
-  gap: var(--rk-link-gap, var(--ds-size-3));
-}

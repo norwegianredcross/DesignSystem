@@ -436,5 +436,29 @@ export const WithHeading: Story = {
     await expect(getComputedStyle(heading).textDecorationLine).toBe('none');
     await expect(getComputedStyle(link).textDecorationLine).toBe('none');
     await expect(getComputedStyle(link).color).toBe(getComputedStyle(heading).color);
+    // A card with a link in its heading is clickable, which is what lets hover underline it.
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.ds-card')).toHaveAttribute('data-clickdelegatefor'),
+    );
+  },
+};
+
+// --- Heading in a card that cannot be clicked ---
+export const WithHeadingNotClickable: Story = {
+  name: 'Example with Heading, not clickable',
+  tags: ['!autodocs'],
+  render: (args) => (
+    <Card {...args} style={{ maxWidth: '360px' }}>
+      <CardBlock>
+        <Heading level={3} data-size="sm">
+          Kortets overskrift
+        </Heading>
+        <Paragraph>Uten lenke i overskriften understrekes den ikke ved hover.</Paragraph>
+      </CardBlock>
+    </Card>
+  ),
+  args: { 'data-color': 'neutral', variant: 'tinted' },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.ds-card')).not.toHaveAttribute('data-clickdelegatefor');
   },
 };

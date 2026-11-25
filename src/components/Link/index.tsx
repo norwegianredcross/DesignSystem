@@ -3,7 +3,6 @@ import {
   Link as DigDirLink,
   type LinkProps as DigDirLinkProps,
 } from '@digdir/designsystemet-react';
-import styles from './styles.module.css';
 
 /**
  * Link-komponent for hyperkoblinger.
@@ -19,13 +18,8 @@ export interface LinkProps extends DigDirLinkProps {
 }
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ layout = 'inline', className, ...props }, ref) => (
-    <DigDirLink
-      {...props}
-      ref={ref}
-      className={[styles.link, className].filter(Boolean).join(' ')}
-      data-layout={layout}
-    />
+  ({ layout = 'inline', ...props }, ref) => (
+    <DigDirLink {...props} ref={ref} data-layout={layout} />
   )
 );
 

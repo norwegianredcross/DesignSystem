@@ -1,5 +1,4 @@
 import { forwardRef, type FormHTMLAttributes } from 'react';
-import styles from './styles.module.css';
 
 /**
  * Form-komponent for skjemaer med Røde Kors' oppsett: feltene fyller kolonnen og har luft mellom
@@ -12,7 +11,7 @@ export const Form = forwardRef<HTMLFormElement, FormProps>(({ className, ...prop
   <form
     {...props}
     ref={ref}
-    className={[styles.form, className].filter(Boolean).join(' ')}
+    className={['rk-form', className].filter(Boolean).join(' ')}
   />
 ));
 

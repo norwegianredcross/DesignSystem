@@ -154,3 +154,81 @@
 :where(.ds-fieldset) {
   --dsc-fieldset-description-color: var(--ds-color-neutral-text-subtle);
 }
+
+/*
+ * Plain selectors on ds-* classes and data-* attributes, so the same look works without React
+ * (Angular, Svelte, PHP, Enonic XP, plain HTML). No hashed class names.
+ */
+
+/* Card: a small heading, no underline, its link keeps the text colour */
+.ds-card .ds-heading {
+  --flow-space: 0;
+
+  font-size: var(--ds-heading-sm-font-size);
+  line-height: var(--ds-heading-sm-line-height);
+  letter-spacing: var(--ds-heading-sm-letter-spacing);
+  text-decoration: none;
+}
+.ds-card .ds-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+.ds-card .ds-paragraph {
+  --flow-space: var(--ds-size-1);
+}
+/* Only a card that can be clicked underlines its heading: Digdir marks one with data-clickdelegatefor, and a card rendered as a link is an a.ds-card */
+@media (hover: hover) and (pointer: fine) {
+  .ds-card:is([data-clickdelegatefor], a):hover .ds-heading {
+    text-decoration: underline;
+  }
+}
+
+/* Link: icon and text on one line. The default, data-layout="inline", is Digdir's own. */
+.ds-link[data-layout='row'] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-self: start;
+  gap: var(--rk-link-gap, var(--ds-size-3));
+}
+
+/* Button: a back button over a title, its arrow in line with the title */
+.ds-button[data-back] {
+  margin-inline-start: calc(-1 * var(--ds-size-4));
+}
+
+/* Form: one step of a form, its fields in a column and its buttons at their own width */
+.rk-form {
+  display: grid;
+  gap: var(--ds-size-6);
+  justify-items: start;
+}
+.rk-form > .ds-field,
+.rk-form > .ds-fieldset,
+.rk-form > .ds-error-summary,
+.rk-form > .ds-alert {
+  justify-self: stretch;
+}
+/* Space between label, input and error, and around each option of a fieldset. The description belongs to the label, and a checkbox or radio has its label beside it. */
+.rk-form
+  :is(.ds-field:not(:has(> :is([type='checkbox'], [type='radio']))), .ds-fieldset)
+  > *
+  + *:not([data-field='description']) {
+  margin-top: var(--ds-size-2);
+}
+.rk-form > .ds-fieldset {
+  margin-top: var(--ds-size-2);
+}
+/* A label or legend with a tag ("Valgfritt") spans the field, so the tag can sit at the right edge */
+.rk-form :is(label, legend):has(> .ds-tag) {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-size-2);
+  inline-size: 100%;
+}
+/* The links in the error summary glide to their fields */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.rk-form > .ds-error-summary) {
+    scroll-behavior: smooth;
+  }
+}
