@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { format, parse, isValid, subDays, isSameDay } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { action } from 'storybook/actions';
-import { expect, within, userEvent, fn } from 'storybook/test';
+import { expect, within, userEvent, fn, waitFor } from 'storybook/test';
 
 import { DatePicker, DatePickerProps } from './index'; // Assuming index exports DatePicker
 import { LanguageProvider, useLanguage } from '../../context/LanguageContext';
@@ -463,7 +463,7 @@ export const TestMonthNavigation: CalendarStory = {
     // Get the month/year header text
     const getMonthYearText = () => {
       // The month-year header contains the capitalized month name and year
-      const header = canvasElement.querySelector('[class*="monthYear"]');
+      const header = canvasElement.querySelector('.rk-date-picker__title');
       return header?.textContent || '';
     };
 
@@ -707,5 +707,125 @@ export const DisabledNativeCalendar: CalendarStory = {
     const canvas = within(canvasElement);
     for (const control of [...canvas.getAllByRole('radio'), ...canvas.getAllByRole('button')]) expect(control).toBeDisabled();
     expect(new FormData(canvas.getByRole('form') as HTMLFormElement).has('appointment')).toBe(false);
+  },
+};
+
+// Hand-written markup for February 2024, following the documented class contract.
+const chevron = (d: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="${d}" fill="currentColor"></path></svg>`;
+const chevronLeft = 'M16.952 6.96459C16.6103 6.62289 16.0563 6.62289 15.7146 6.96459L9.2979 13.3813C8.95621 13.723 8.95621 14.277 9.2979 14.6187L15.7146 21.0354C16.0563 21.3771 16.6103 21.3771 16.952 21.0354C17.2937 20.6937 17.2937 20.1396 16.952 19.7979L11.1541 14L16.952 8.20203C17.2937 7.86032 17.2937 7.3063 16.952 6.96459Z';
+const chevronRight = 'M11.048 6.96459C11.3897 6.62289 11.9437 6.62289 12.2854 6.96459L18.7021 13.3813C19.0438 13.723 19.0438 14.277 18.7021 14.6187L12.2854 21.0354C11.9437 21.3771 11.3897 21.3771 11.048 21.0354C10.7063 20.6937 10.7063 20.1396 11.048 19.7979L16.8459 14L11.048 8.20203C10.7063 7.86032 10.7063 7.3063 11.048 6.96459Z';
+const weekdays = [['Ma', 'mandag'], ['Ti', 'tirsdag'], ['On', 'onsdag'], ['To', 'torsdag'], ['Fr', 'fredag'], ['Lø', 'lørdag'], ['Sø', 'søndag']];
+const february2024 = [
+  ...[29, 30, 31].map((n) => ({ n, month: 1 })),
+  ...Array.from({ length: 29 }, (_, i) => ({ n: i + 1, month: 2 })),
+  ...[1, 2, 3].map((n) => ({ n, month: 3 })),
+];
+
+function plainDatePicker(id: string, { native = false, selected = 15 } = {}) {
+  const day = ({ n, month }: { n: number; month: number }) => {
+    const outside = month !== 2;
+    const isSelected = !outside && n === selected;
+    const classes = ['rk-date-picker__day', outside && 'rk-date-picker__day--outside', isSelected && !native && 'rk-date-picker__day--selected'].filter(Boolean).join(' ');
+    const number = `<span class="rk-date-picker__day-number">${n}</span>`;
+    const content = native && !outside
+      ? `<label class="rk-date-picker__native-day"><input type="radio" name="${id}" value="2024-02-${String(n).padStart(2, '0')}" aria-label="${n}. februar 2024"${isSelected ? ' checked' : ''}>${number}</label>`
+      : number;
+    return `<td class="${classes}">${content}</td>`;
+  };
+  const weeks = Array.from({ length: 5 }, (_, w) => `<tr class="rk-date-picker__row">${february2024.slice(w * 7, w * 7 + 7).map(day).join('')}</tr>`);
+  const button = (label: string, d: string) =>
+    `<button class="ds-button" data-icon="true" data-variant="tertiary" type="button" aria-label="${label}">${chevron(d)}</button>`;
+  return `<div class="rk-date-picker"><div class="rk-date-picker__header"><span class="rk-date-picker__title" id="${id}-title">Februar 2024</span><div class="rk-date-picker__nav">${button('Forrige måned', chevronLeft)}${button('Neste måned', chevronRight)}</div></div><div class="rk-date-picker__viewport"><table class="rk-date-picker__grid" aria-labelledby="${id}-title"><thead><tr class="rk-date-picker__row">${weekdays.map(([short, full]) => `<th scope="col" aria-label="${full}" class="rk-date-picker__weekday">${short}</th>`).join('')}</tr></thead><tbody>${weeks.join('')}</tbody></table></div></div>`;
+}
+
+const PARTS = '.rk-date-picker__header, .rk-date-picker__title, .ds-button, .rk-date-picker__weekday, .rk-date-picker__day, .rk-date-picker__day-number';
+function datePickerLayout(root: Element) {
+  const origin = root.getBoundingClientRect();
+  return [root, ...root.querySelectorAll(PARTS)].map((el) => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return {
+      box: [rect.x - origin.x, rect.y - origin.y, rect.width, rect.height].map((v) => Math.round(v * 100) / 100),
+      style: [style.backgroundColor, style.color, style.fontWeight, style.fontSize, style.borderTopColor, style.borderTopWidth, style.cursor],
+    };
+  });
+}
+
+/** Plain HTML with the stable classes renders like React, in callback and native mode. */
+export const TestPlainHtmlMatchesReact: CalendarStory = {
+  name: 'Test: Plain HTML Matches React',
+  render: () => (
+    <div style={{ display: 'grid', gap: 32 }}>
+      <div data-case="callback" style={{ display: 'grid', gap: 16 }}>
+        <div data-react><DatePicker initialDate={new Date(2024, 1, 15)} selectedDate={new Date(2024, 1, 15)} /></div>
+        <div data-plain dangerouslySetInnerHTML={{ __html: plainDatePicker('plain-callback') }} />
+      </div>
+      <div data-case="native" style={{ display: 'grid', gap: 16 }}>
+        <div data-react><DatePicker serverCalendar={{ month: '2024-02', name: 'react-native', defaultValue: '2024-02-15', navigation: { action: '/choose' } }} /></div>
+        <div data-plain dangerouslySetInnerHTML={{ __html: plainDatePicker('plain-native', { native: true }) }} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-react] .rk-date-picker')).toHaveLength(2));
+    for (const id of ['callback', 'native']) {
+      const testCase = canvasElement.querySelector(`[data-case="${id}"]`)!;
+      const react = testCase.querySelector('[data-react] .rk-date-picker')!;
+      const plain = testCase.querySelector('[data-plain] .rk-date-picker')!;
+      expect(datePickerLayout(plain), id).toEqual(datePickerLayout(react));
+    }
+    const day = (id: string, n: number) => canvasElement.querySelectorAll(`[data-case="${id}"] [data-plain] .rk-date-picker__day`)[n + 2]!;
+    for (const id of ['callback', 'native']) {
+      expect(getComputedStyle(day(id, 15)).backgroundColor).not.toBe(getComputedStyle(day(id, 14)).backgroundColor);
+    }
+    expect(getComputedStyle(day('callback', -2)).backgroundColor).not.toBe(getComputedStyle(day('callback', 14)).backgroundColor);
+  },
+};
+
+/** Today's emphasis follows aria-current="date", with no class of its own. */
+export const TestTodayFromAriaCurrent: CalendarStory = {
+  name: 'Test: Today From aria-current',
+  render: () => (
+    <div
+      dangerouslySetInnerHTML={{
+        __html: '<table class="rk-date-picker__grid"><tbody><tr class="rk-date-picker__row"><td class="rk-date-picker__day" data-day="a"><span class="rk-date-picker__day-number">1</span></td><td class="rk-date-picker__day" data-day="b"><span class="rk-date-picker__day-number">2</span></td></tr></tbody></table>',
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const cell = (name: string) => canvasElement.querySelector<HTMLElement>(`[data-day="${name}"]`)!;
+    const weight = (name: string) => getComputedStyle(cell(name).querySelector('.rk-date-picker__day-number')!).fontWeight;
+    const normal = weight('a');
+    expect(normal).not.toBe('600');
+    // font-weight transitions, so wait for it to settle.
+    cell('a').setAttribute('aria-current', 'date');
+    await waitFor(() => expect(weight('a')).toBe('600'));
+    expect(weight('b')).toBe(normal);
+    cell('a').removeAttribute('aria-current');
+    await waitFor(() => expect(weight('a')).toBe(normal));
+  },
+};
+
+/** A selected day stays marked when the user browses to the next month. */
+export const TestSelectedDayOutsideMonth: CalendarStory = {
+  name: 'Test: Selected Day Outside The Month',
+  args: { initialDate: new Date(2024, 0, 31), selectedDate: new Date(2024, 0, 31) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: /neste/i }));
+    const outside = canvasElement.querySelector('[data-date="2024-01-31"]')!;
+    const plainOutside = canvasElement.querySelector('[data-date="2024-01-30"]')!;
+    expect(outside).toHaveClass('rk-date-picker__day--outside', 'rk-date-picker__day--selected');
+    const swatch = outside.ownerDocument.createElement('span');
+    swatch.style.backgroundColor = 'var(--ds-color-base-default)';
+    outside.closest('.rk-date-picker')!.append(swatch);
+    const selected = getComputedStyle(swatch).backgroundColor;
+    swatch.remove();
+    expect(selected).not.toBe(getComputedStyle(plainOutside).backgroundColor);
+    // The cell was selected in January too and transitions, so check the settled colour.
+    outside.getBoundingClientRect();
+    await Promise.all(outside.getAnimations().map((animation) => animation.finished));
+    expect(getComputedStyle(outside).backgroundColor).toBe(selected);
   },
 };

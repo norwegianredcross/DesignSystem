@@ -3,9 +3,10 @@
    scope, so under the library's own default (primary-color-red) every cell
    border came out #eeaba6 pink and every heading #57110c maroon — a calendar
    grid tinted by the brand. Brand colour belongs only on selection, today and
-   focus, which keep --ds-color-base-* below. */
+   focus, which keep --ds-color-base-* below.
+   Day states: --outside and --selected modifiers, or a checked native radio. */
 
-.calendarContainer {
+.rk-date-picker {
   display: inline-flex;
   padding: var(--ds-size-7, 28px);
   padding-inline: min(var(--ds-size-7, 28px), 6%);
@@ -23,7 +24,7 @@
   box-sizing: border-box;
 }
 
-.calendarHeader {
+.rk-date-picker__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -32,7 +33,7 @@
   gap: var(--ds-size-2, 8px);
 }
 
-.monthYear {
+.rk-date-picker__title {
   overflow-wrap: anywhere;
   min-width: 0;
   color: var(--ds-color-neutral-text-default, #2b2b2b);
@@ -45,30 +46,30 @@
   margin: 0;
 }
 
-.navigationButtons {
+.rk-date-picker__nav {
   display: flex;
   gap: var(--ds-size-1, 4px);
 }
 
-.navigationButtons > button:disabled svg {
+.rk-date-picker__nav > button:disabled svg {
   opacity: var(--ds-opacity-disabled, 0.3);
 }
 
 /* Scroll only the table when enlarged text cannot fit seven readable columns. */
-.calendarViewport {
+.rk-date-picker__viewport {
   width: 100%;
   overflow-x: auto;
 }
 
-.gridWrapper {
+.rk-date-picker__grid {
   width: 100%;
   table-layout: auto;
   border-collapse: collapse;
 }
 
-.gridRow { text-align: center; }
+.rk-date-picker__row { text-align: center; }
 
-.dayNameCell {
+.rk-date-picker__weekday {
   padding: var(--ds-size-2, 8px) 0.125em;
   width: calc(100% / 7);
   color: var(--ds-color-neutral-text-default, #2b2b2b);
@@ -83,7 +84,7 @@
   min-width: 0;
 }
 
-.dateCell {
+.rk-date-picker__day {
   padding: var(--ds-size-5, 20px) 0;
   position: relative;
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #bcbcbc);
@@ -104,14 +105,14 @@
   min-width: 0;
 }
 
-.dateCell:is(:focus-visible, :has(input:focus-visible)) {
+.rk-date-picker__day:is(:focus-visible, :has(input:focus-visible)) {
   outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer, #2b2b2b);
   outline-offset: calc(-1 * var(--ds-border-width-focus, 3px));
   position: relative;
   z-index: 2;
 }
 
-.dateNumberContainer {
+.rk-date-picker__day-number {
   margin-inline: auto;
   display: flex;
   justify-content: center;
@@ -127,18 +128,18 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-.dateCell:hover:not(.otherMonth):not(.selectedDate):not(:has(input:checked)) {
+.rk-date-picker__day:hover:not(.rk-date-picker__day--outside):not(.rk-date-picker__day--selected):not(:has(input:checked)) {
   background-color: var(--ds-color-neutral-surface-hover, #eee); /* Use global token */
   position: relative;
   z-index: 1;
 }
-.dateCell:hover:not(.otherMonth):not(.selectedDate):not(:has(input:checked)) .dateNumberContainer {
+.rk-date-picker__day:hover:not(.rk-date-picker__day--outside):not(.rk-date-picker__day--selected):not(:has(input:checked)) .rk-date-picker__day-number {
   background-color: transparent;
 }
 
 }
 
-.otherMonth {
+.rk-date-picker__day--outside {
   /* Neutral-scoped tokens on purpose: under the red color scope the
      scope-relative tints turn pink, which emphasized the outside days
      instead of muting them. */
@@ -148,7 +149,7 @@
   background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8);
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #bcbcbc);
 }
-.otherMonth .dateNumberContainer {
+.rk-date-picker__day--outside .rk-date-picker__day-number {
   color: var(--ds-color-neutral-text-subtle, #aaa);
   background-color: transparent;
   box-shadow: none;
@@ -157,14 +158,14 @@
 /* The "selected" state should use the "base" color for the active/selected state,
   which is what the global token file provides.
 */
-.dateCell:is(.selectedDate, :has(input:checked)) {
+.rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) {
   background-color: var(--ds-color-base-default, #C30000);
   border-color: var(--ds-color-base-default, #C30000);
   color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
   position: relative;
   z-index: 1;
 }
-.dateCell:is(.selectedDate, :has(input:checked)) .dateNumberContainer {
+.rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) .rk-date-picker__day-number {
   color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
   font-weight: var(--ds-font-weight-semibold, 600);
   background-color: transparent;
@@ -172,76 +173,74 @@
 }
 
 @media (max-width: 480px) {
-  .calendarContainer {
+  .rk-date-picker {
     padding: var(--ds-size-4, 16px);
     padding-inline: min(var(--ds-size-4, 16px), 6%);
     gap: var(--ds-size-2, 8px);
     width: 100%;
   }
 
-  .monthYear {
+  .rk-date-picker__title {
     font-size: var(--ds-heading-xs-font-size, 1.125rem);
   }
 
-  .dayNameCell {
+  .rk-date-picker__weekday {
     padding: var(--ds-size-1, 4px) 0.125em;
     font-size: var(--ds-font-size-1, 12px);
   }
 
-  .dateCell {
+  .rk-date-picker__day {
     padding: var(--ds-size-2, 8px) 0;
     font-size: var(--ds-font-size-1, 12px);
   }
 
-  .dateNumberContainer {
+  .rk-date-picker__day-number {
     width: 20px;
     height: 20px;
   }
 }
 
 @media (max-width: 360px) {
-  .calendarContainer {
+  .rk-date-picker {
     padding: var(--ds-size-2, 8px);
     padding-inline: min(var(--ds-size-2, 8px), 6%);
   }
 
-  .dayNameCell {
+  .rk-date-picker__weekday {
     padding: 2px 0.125em;
     font-size: 0.625rem;
   }
 
-  .dateCell {
+  .rk-date-picker__day {
     padding: var(--ds-size-1, 4px) 0;
     font-size: 0.6875rem;
   }
 
-  .dateNumberContainer {
+  .rk-date-picker__day-number {
     width: 16px;
     height: 16px;
   }
 }
 
-/* Today's date. This lived only in the runtime fallback in index.tsx, so the
-   stylesheet — the copy that is supposed to be authoritative — said nothing
-   about it, and the emphasis survived purely because nothing competed. */
-.todayDate .dateNumberContainer {
+/* Today: aria-current='date' on the day cell. */
+[aria-current='date'] .rk-date-picker__day-number {
   font-weight: var(--ds-font-weight-semibold, 600);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dateCell { transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out; }
-  .dateNumberContainer { transition: color 0.15s ease-in-out, font-weight 0.15s ease-in-out; }
+  .rk-date-picker__day { transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out; }
+  .rk-date-picker__day-number { transition: color 0.15s ease-in-out, font-weight 0.15s ease-in-out; }
 }
 
 @media (forced-colors: active) {
-  .dateCell:is(.selectedDate, :has(input:checked)) { outline: calc(2 * var(--ds-border-width-default, 1px)) solid Highlight; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
-  .dateCell:is(:focus-visible, :has(input:focus-visible)) { outline: var(--ds-border-width-focus, 3px) dashed CanvasText; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
+  .rk-date-picker__day:is(.rk-date-picker__day--selected, :has(input:checked)) { outline: calc(2 * var(--ds-border-width-default, 1px)) solid Highlight; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
+  .rk-date-picker__day:is(:focus-visible, :has(input:focus-visible)) { outline: var(--ds-border-width-focus, 3px) dashed CanvasText; outline-offset: calc(-1 * var(--ds-border-width-focus, 3px)); }
 }
 
 /* The same native radio remains in the document before and after hydration. */
-.nativeDay { cursor: pointer; }
+.rk-date-picker__native-day { cursor: pointer; }
 @supports selector(:has(input:checked)) {
-.nativeDay input {
+.rk-date-picker__native-day input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -252,5 +251,5 @@
 }
 }
 
-.nativeDay input:disabled { cursor: default; }
-.nativeDay input:disabled + .dateNumberContainer { opacity: var(--ds-opacity-disabled, 0.3); }
+.rk-date-picker__native-day input:disabled { cursor: default; }
+.rk-date-picker__native-day input:disabled + .rk-date-picker__day-number { opacity: var(--ds-opacity-disabled, 0.3); }

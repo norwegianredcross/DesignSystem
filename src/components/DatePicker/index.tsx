@@ -10,7 +10,7 @@ import type { Locale } from 'date-fns';
 import { ChevronLeftIcon } from '../../assets/images/ChevronLeftIcon';
 import { ChevronRightIcon } from '../../assets/images/ChevronRightIcon';
 
-import styles from './styles.module.css';
+import './datepicker.css';
 import { nativeCalendar, type CalendarDay } from './nativeCalendar';
 import type { DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';
@@ -258,15 +258,15 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
     <div
       {...rest}
       ref={ref}
-      className={[styles.calendarContainer, className].filter(Boolean).join(' ')}
+      className={['rk-date-picker', className].filter(Boolean).join(' ')}
       data-color={dataColor}
       data-size={dataSize}
     >
-      <div className={styles.calendarHeader}>
-        <span className={styles.monthYear} id={headerId} aria-live="polite">
+      <div className="rk-date-picker__header">
+        <span className="rk-date-picker__title" id={headerId} aria-live="polite">
           {monthYearHeader}
         </span>
-        {(!serverCalendar || serverCalendar.navigation) && <div className={styles.navigationButtons}>
+        {(!serverCalendar || serverCalendar.navigation) && <div className="rk-date-picker__nav">
           {([-1, 1] as const).map(direction => (
             <DigDirButton key={direction} variant="tertiary" icon
               type={serverCalendar ? 'submit' : 'button'}
@@ -286,18 +286,18 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
         </div>}
       </div>
 
-      <div className={styles.calendarViewport}>
-      <table role={serverCalendar ? undefined : "grid"} aria-labelledby={headerId} className={styles.gridWrapper} ref={gridRef}>
-        <thead><tr className={styles.gridRow}>
+      <div className="rk-date-picker__viewport">
+      <table role={serverCalendar ? undefined : "grid"} aria-labelledby={headerId} className="rk-date-picker__grid" ref={gridRef}>
+        <thead><tr className="rk-date-picker__row">
           {dayNames.map((dayName) => (
-            <th key={dayName.full} scope="col" aria-label={dayName.full} className={styles.dayNameCell}>
+            <th key={dayName.full} scope="col" aria-label={dayName.full} className="rk-date-picker__weekday">
               {dayName.short}
             </th>
           ))}
         </tr></thead>
 
         <tbody>{calendarWeeks.map((week, weekIndex) => (
-          <tr className={styles.gridRow} key={week[0]?.value ?? weekIndex}>
+          <tr className="rk-date-picker__row" key={week[0]?.value ?? weekIndex}>
             {week.map((day) => {
               const isCurrentMonth = day.inMonth;
               const date = day.date;
@@ -307,10 +307,9 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
               const isFocusable = date && isCurrentMonth && isSameDay(date, focusableDate);
 
               const cellClasses = [
-                styles.dateCell,
-                !isCurrentMonth ? styles.otherMonth : '',
-                isSelectedDay ? styles.selectedDate : '',
-                isTodayDate && !isSelectedDay ? styles.todayDate : '',
+                'rk-date-picker__day',
+                !isCurrentMonth ? 'rk-date-picker__day--outside' : '',
+                isSelectedDay ? 'rk-date-picker__day--selected' : '',
               ]
                 .filter(Boolean)
                 .join(' ');
@@ -330,13 +329,13 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
                   aria-current={isTodayDate ? 'date' : undefined}
                   aria-label={serverCalendar ? undefined : day.label}
                 >
-                  {serverCalendar && isCurrentMonth ? <label className={styles.nativeDay}>
+                  {serverCalendar && isCurrentMonth ? <label className="rk-date-picker__native-day">
                     <input type="radio" {...fieldProps}
                       value={day.value}
                       defaultChecked={native?.selection?.value === day.value}
                       aria-label={day.label} />
-                    <span className={styles.dateNumberContainer}>{day.number}</span>
-                  </label> : <span className={styles.dateNumberContainer}>{day.number}</span>}
+                    <span className="rk-date-picker__day-number">{day.number}</span>
+                  </label> : <span className="rk-date-picker__day-number">{day.number}</span>}
                 </td>
               );
             })}
