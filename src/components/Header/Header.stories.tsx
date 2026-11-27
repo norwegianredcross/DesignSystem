@@ -420,6 +420,30 @@ export const TestMobileMenuFlow: Story = {
       expect(canvas.getByText('Språk')).toBeVisible();
     });
 
+    // The menu is light, so the language label and link use the neutral text colour, not the header's contrast
+    // colour, also on a page without data-color-scheme (Storybook always sets one, which hid this).
+    const utilities = canvasElement.ownerDocument.querySelector('.rk-header__menu-utilities') as HTMLElement;
+    const schemed: [Element, string][] = [];
+    for (let el = utilities.parentElement; el; el = el.parentElement) {
+      const value = el.getAttribute('data-color-scheme');
+      if (value) {
+        schemed.push([el, value]);
+        el.removeAttribute('data-color-scheme');
+      }
+    }
+    try {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--ds-color-neutral-text-default)';
+      utilities.append(probe);
+      const neutralText = getComputedStyle(probe).color;
+      probe.remove();
+      for (const selector of ['.rk-header__language-label', '.rk-header__language-link']) {
+        expect(getComputedStyle(utilities.querySelector(selector)!).color).toBe(neutralText);
+      }
+    } finally {
+      for (const [el, value] of schemed) el.setAttribute('data-color-scheme', value);
+    }
+
     // Close via the same native toggle.
     await userEvent.click(menuButton);
     await waitFor(() => {
