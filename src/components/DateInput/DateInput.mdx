@@ -54,6 +54,8 @@ DateInput formaterer fortløpende sifferinntasting og innliming av åtte sifre t
 `onChange` mottar den ekte input-hendelsen og feltets nåværende verdi, som kan være ufullstendig. `onValidationChange` rapporterer kalendergyldighet; servervalidering er fortsatt konsumentens ansvar.
 
 Importer `@norwegianredcross/designsystem/styles` i konsumentens layout. Feltet injiserer ikke CSS.
+Feilmeldingen (`<p class="rk-date-input__error">`) må ligge direkte i `.rk-date-input`. Ellers får feltet ikke rød ramme.
+
 Manuell inntasting i formatet `dd.mm.åååå` og vanlig skjemainnsending fungerer uten
 JavaScript. Standard tastaturmodus er tekst, slik at punktum er tilgjengelig.
 En interaktiv kalenderknapp vises først etter initialisering.
