@@ -312,6 +312,25 @@ export const Compact: Story = {
   },
 };
 
+export const WithoutJavaScriptLinks: Story = {
+  name: 'Links That Work Without JavaScript',
+  args: {
+    showSearch: true,
+    searchHref: '/sok',
+    searchItems: searchItemsFixture,
+    showCta: true,
+    ctaHref: '/gi-gave',
+    languageHrefs: { NO: '/', EN: '/en' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'With `searchHref`, `ctaHref` and `languageHrefs`, search, the CTA and the language switch are real links and forms, so they work before JavaScript has loaded.',
+      },
+    },
+  },
+};
+
 // --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {

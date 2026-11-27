@@ -182,9 +182,10 @@ and open state survive without hydration errors. Run with:
 npx vitest run --project unit src/components/Header/progressiveEnhancement.test.ts
 ```
 
-Search, theme/language switches and callback-only actions are client enhancements.
-Applications need real navigation URLs and a separate search-page link when search
-must also be available without JavaScript. The packaged Header remains a Client
+Search, the language switch and the CTA work without JavaScript when the
+application passes `searchHref`, `languageHrefs` and `ctaHref`; the tests above
+cover all three. The theme switch and callback-only actions are client enhancements.
+Applications need real navigation URLs. The packaged Header remains a Client
 Component; these tests establish its HTML baseline, not a server-only implementation.
 
 `npm run test:packaging` also builds the packed library in the Next.js App Router
