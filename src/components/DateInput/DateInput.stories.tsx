@@ -652,6 +652,7 @@ export const TestValidityWhileEditing: Story = {
 const calendarSvg =
   '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" stroke="currentColor"/></svg>';
 
+// Mirrors React after hydration. Without JavaScript, leave out the "action" button: it is only added once JS has loaded.
 const plainDateInput = ({ id, label, description, error, disabled, suffix }: {
   id: string; label: string; description?: string; error?: string; disabled?: boolean; suffix?: 'action' | 'icon';
 }) => `
