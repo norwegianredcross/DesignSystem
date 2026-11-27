@@ -214,6 +214,10 @@ export const TestPlainHtmlTitleSpacing: Story = {
       <Alert data-color="info" title="react-heading-title" titleLevel={3}>
         React body.
       </Alert>
+      <div className="ds-alert" data-color="info">
+        <p className="ds-heading" data-size="xs">plain-title-only</p>
+      </div>
+      <Alert data-color="info" title="react-title-only" />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -230,5 +234,9 @@ export const TestPlainHtmlTitleSpacing: Story = {
       await expect(c.getByText(text)).toHaveAttribute('data-size', 'xs');
     }
     await expect(getComputedStyle(c.getByText('not-first-heading')).marginBottom).toBe('0px');
+    // A title with nothing under it adds no space at the bottom.
+    for (const text of ['plain-title-only', 'react-title-only']) {
+      await expect(getComputedStyle(c.getByText(text)).marginBottom).toBe('0px');
+    }
   },
 };

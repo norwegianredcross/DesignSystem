@@ -104,7 +104,7 @@
   --dsc-tag-border-radius: var(--ds-border-radius-default);
 }
 
-.ds-alert > .ds-heading:first-child {
+.ds-alert > .ds-heading:first-child:not(:last-child) {
   margin-bottom: var(--ds-size-2);
 }
 

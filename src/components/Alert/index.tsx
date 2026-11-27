@@ -26,6 +26,9 @@ export interface AlertProps extends DigDirAlertProps {
 
 export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
   const { title, titleLevel, children, ...rest } = props;
+  // A bare text body is wrapped so the title is not the last child, which is what gives it its spacing.
+  const body =
+    title && (typeof children === 'string' || typeof children === 'number') ? <span>{children}</span> : children;
 
   return (
     <DigDirAlert ref={ref} {...rest}>
@@ -39,7 +42,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
             {title}
           </p>
         ))}
-      {children}
+      {body}
     </DigDirAlert>
   );
 });
