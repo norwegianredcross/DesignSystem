@@ -565,6 +565,9 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('.ds-paragraph.ds-paragraph[data-weight')) {
     fail('Paragraph sine data-weight-regler mangler i konsumentens CSS-bundle.');
   }
+  if (!cssBundle.includes('.rk-header__') || /\._header_/.test(cssBundle)) {
+    fail('Header skal ha stabile klasser (rk-header__*) i konsumentens CSS-bundle, ikke hashede.');
+  }
   // Fonten: bundleren skal ha kopiert woff2-filene fra dist/fonts inn i
   // konsumentens build og skrevet om @font-face-URL-ene til dem.
   const fontAssets = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.woff2'));
