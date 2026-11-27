@@ -342,7 +342,7 @@ export const Header = ({
             )}
 
             {showLanguages && (
-              <LanguageSwitch context={languageContext} theme={theme} placement="bottom-end" hrefs={languageHrefs} />
+              <LanguageSwitch context={languageContext} theme={theme} placement="bottom-end" hrefs={languageHrefs} enhanced={isEnhanced} />
             )}
           </div>
         </div>
@@ -556,7 +556,7 @@ export const Header = ({
               {(showLanguages || (showModeToggle && isEnhanced)) && (
                 <div className="rk-header__menu-utilities">
                   {showLanguages && (
-                    <LanguageSwitch context={languageContext} theme={theme} placement="bottom-start" hrefs={languageHrefs} />
+                    <LanguageSwitch context={languageContext} theme={theme} placement="bottom-start" hrefs={languageHrefs} enhanced={isEnhanced} />
                   )}
                   {showModeToggle && isEnhanced && (
                     <ModeToggle checked={theme === 'dark'} onChange={toggleTheme} label={t('header.darkMode')} />

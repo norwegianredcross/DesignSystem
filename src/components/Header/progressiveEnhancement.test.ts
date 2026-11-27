@@ -239,6 +239,21 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     await browserExpect(page).toHaveURL(/#en$/);
   });
 
+  it('closes the language menu with Escape and a click outside without JavaScript', async () => {
+    await render({ width: 1280, props: { showHeaderExtension: true, showLanguageSwitch: true,
+      languageHrefs: { NO: '#no', EN: '#en' } } });
+    const trigger = page.getByRole('button', { name: 'Velg språk' }).first();
+    const english = page.getByRole('link', { name: 'English (EN)' }).first();
+    await trigger.click();
+    await browserExpect(english).toBeVisible();
+    await page.keyboard.press('Escape');
+    await browserExpect(english).toBeHidden();
+    await trigger.click();
+    await browserExpect(english).toBeVisible();
+    await page.mouse.click(5, 700);
+    await browserExpect(english).toBeHidden();
+  });
+
   it('links to the search page before JavaScript when searchHref is set', async () => {
     await render({ props: { showSearch: true, searchHref: '/sok' } });
     const search = page.getByRole('link', { name: 'Søk', exact: true });

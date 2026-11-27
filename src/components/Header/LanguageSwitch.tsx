@@ -16,11 +16,13 @@ export function LanguageSwitch({
   theme,
   placement,
   hrefs,
+  enhanced,
 }: {
   context: LanguageContext;
   theme: 'light' | 'dark';
   placement: 'bottom-start' | 'bottom-end';
   hrefs?: Partial<Record<Language, string>>;
+  enhanced: boolean;
 }) {
   // Unique per switch; header.css positions the dropdown with it before hydration.
   const anchor = `--rk-language-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -31,7 +33,12 @@ export function LanguageSwitch({
         <Dropdown.Trigger className="rk-header__language-link" aria-label={t('header.selectLanguage')}>
           {language} <ChevronDownIcon aria-hidden />
         </Dropdown.Trigger>
-        <Dropdown data-color-scheme={theme} placement={placement}>
+        <Dropdown
+          data-color-scheme={theme}
+          placement={placement}
+          // Before hydration the browser light-dismisses an auto popover (Escape, click outside); Digdir does it after.
+          popover={enhanced ? 'manual' : 'auto'}
+        >
           <Dropdown.List>
             {LANGUAGES.map(({ code, label, lang }) => (
               <Dropdown.Item key={code}>
