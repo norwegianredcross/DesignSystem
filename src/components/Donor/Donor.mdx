@@ -19,6 +19,8 @@ Donor er en selvstendig modul som eier hele beløps- og frekvensvalget. Appen
 trenger bare å reagere på callbacks — komponenten garanterer at beløpet aldri
 er 0 når en callback fyres.
 
+Importer `@norwegianredcross/designsystem/styles` i konsumentens layout. Donor injiserer ikke CSS.
+
 ```tsx
 import { Donor } from '@norwegianredcross/designsystem';
 
