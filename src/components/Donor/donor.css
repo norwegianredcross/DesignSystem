@@ -18,15 +18,15 @@
 }
 
 .rk-donor__tabs-wrapper [role="tablist"] {
-  display: flex !important;
-  width: 100% !important;
+  display: flex;
+  width: 100%;
 }
 
 .rk-donor__tabs-wrapper [role="tab"] {
-  flex: 1 1 50% !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  flex: 1 1 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   white-space: nowrap;
 }
