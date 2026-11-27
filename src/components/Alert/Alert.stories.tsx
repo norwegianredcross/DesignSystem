@@ -199,11 +199,11 @@ export const TestPlainHtmlTitleSpacing: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: '16px' }}>
       <div className="ds-alert" data-color="info">
-        <h2 className="ds-heading" data-size="xs">plain-heading-title</h2>
+        <h2 className="ds-heading">plain-heading-title</h2>
         <p className="ds-paragraph">Plain HTML body.</p>
       </div>
       <div className="ds-alert" data-color="info">
-        <p className="ds-heading" data-size="xs">plain-p-title</p>
+        <p className="ds-heading">plain-p-title</p>
         <p className="ds-paragraph">Plain HTML body.</p>
       </div>
       <div className="ds-alert" data-color="info">
@@ -215,7 +215,7 @@ export const TestPlainHtmlTitleSpacing: Story = {
         React body.
       </Alert>
       <div className="ds-alert" data-color="info">
-        <p className="ds-heading" data-size="xs">plain-title-only</p>
+        <p className="ds-heading">plain-title-only</p>
       </div>
       <Alert data-color="info" title="react-title-only" />
     </div>
@@ -238,12 +238,38 @@ export const TestPlainHtmlTitleSpacing: Story = {
       await expect(`${Math.round(gap)}px`).toBe(expected);
     }
     for (const text of ['react-title', 'react-heading-title']) {
-      await expect(c.getByText(text)).toHaveAttribute('data-size', 'xs');
+      await expect(c.getByText(text)).not.toHaveAttribute('data-size');
     }
     await expect(getComputedStyle(c.getByText('not-first-heading')).marginBottom).toBe('0px');
     // A title with nothing under it adds no space at the bottom.
     for (const text of ['plain-title-only', 'react-title-only']) {
       await expect(getComputedStyle(c.getByText(text)).marginBottom).toBe('0px');
+    }
+  },
+};
+
+export const TestTitleFollowsAlertSize: Story = {
+  name: 'Test: Title Follows Alert Size',
+  tags: ['!autodocs'],
+  render: () => (
+    <div style={{ display: 'grid', gap: '16px' }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <Alert key={size} data-color="info" data-size={size} title={`title-${size}`}>
+          <p className="ds-paragraph">Body.</p>
+        </Alert>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const fontSize = (size: string) => parseFloat(getComputedStyle(c.getByText(`title-${size}`)).fontSize);
+    // Figma: 18/7, 21/8 and 24/9 px. The title scales with the Alert, and the gap is the Alert's --ds-size-2.
+    await expect(fontSize('sm')).toBeLessThan(fontSize('md'));
+    await expect(fontSize('md')).toBeLessThan(fontSize('lg'));
+    for (const size of ['sm', 'md', 'lg']) {
+      const title = c.getByText(`title-${size}`);
+      const gap = title.nextElementSibling!.getBoundingClientRect().top - title.getBoundingClientRect().bottom;
+      await expect(`${Math.round(gap)}px`).toBe(size2(title.parentElement!));
     }
   },
 };
