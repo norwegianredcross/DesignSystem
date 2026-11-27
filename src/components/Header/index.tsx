@@ -316,9 +316,8 @@ export const Header = ({
     </>
   );
 
+  // Legacy 'primary' aliases to the scope it always meant.
   return (
-    <>
-    {/* Legacy 'primary' aliases to the scope it always meant. */}
     <header
       className="rk-header"
       data-enhanced={isEnhanced || undefined}
@@ -692,6 +691,5 @@ export const Header = ({
         </div>
       )}
     </header>
-    </>
   );
 };
