@@ -9,6 +9,7 @@ import { defineConfig } from '@playwright/test';
  *  - animasjoner deaktiveres og caret skjules i selve sammenligningen
  *  - reducedMotion for komponenter som respekterer det
  *  - liten diff-toleranse (0.2 %) absorberer antialiasing-støy
+ *  - lav fargeterskel per piksel, så små tokenendringer (f.eks. #f7f3ef → #f5f5f5) gir utslag
  *
  * NB: Baselines genereres i CI (Linux) — skjermbilder fra macOS/Windows har
  * annen font-rendering og vil aldri matche. Bruk workflowen
@@ -31,6 +32,7 @@ export default defineConfig({
       animations: 'disabled',
       caret: 'hide',
       maxDiffPixelRatio: 0.002,
+      threshold: 0.01,
     },
   },
   webServer: {
