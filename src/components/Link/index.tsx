@@ -4,9 +4,6 @@ import {
   type LinkProps as DigDirLinkProps,
 } from '@digdir/designsystemet-react';
 
-/**
- * Link-komponent for hyperkoblinger.
- */
 export interface LinkProps extends DigDirLinkProps {
   /**
    * `'inline'` holder lenken i teksten rundt (Digdirs vanlige oppførsel). `'row'` legger ikon og
@@ -17,6 +14,9 @@ export interface LinkProps extends DigDirLinkProps {
   layout?: 'inline' | 'row';
 }
 
+/**
+ * Link-komponent for hyperkoblinger.
+ */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   ({ layout = 'inline', ...props }, ref) => (
     <DigDirLink {...props} ref={ref} data-layout={layout} />

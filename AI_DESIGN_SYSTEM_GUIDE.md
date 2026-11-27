@@ -1061,10 +1061,21 @@ import { FieldsetLegend } from '@norwegianredcross/designsystem';
 ```
 
 #### Form
-```tsx
-import { Form } from '@norwegianredcross/designsystem';
 
-<Form />
+The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag has the tag at its right edge.
+
+```tsx
+import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/designsystem';
+
+<Form action="/send" method="post">
+  <Field>
+    <Label>
+      Navn <Tag data-size="sm">Valgfritt</Tag>
+    </Label>
+    <Input name="navn" />
+  </Field>
+  <Button type="submit">Send</Button>
+</Form>
 ```
 
 #### Heading

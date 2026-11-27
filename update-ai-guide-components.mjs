@@ -152,6 +152,27 @@ import { AvatarStack, Avatar } from '@norwegianredcross/designsystem';
 \`\`\`
 `;
   }
+  // Form wraps fields and buttons; a self-closing example says nothing about how to use it.
+  if (component.componentName === 'Form') {
+    return `#### Form
+
+The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag has the tag at its right edge.
+
+\`\`\`tsx
+import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/designsystem';
+
+<Form action="/send" method="post">
+  <Field>
+    <Label>
+      Navn <Tag data-size="sm">Valgfritt</Tag>
+    </Label>
+    <Input name="navn" />
+  </Field>
+  <Button type="submit">Send</Button>
+</Form>
+\`\`\`
+`;
+  }
   // FileUpload needs a labelled native input, not a self-closing container.
   const experimentalExamples = {
     EXPERIMENTAL_FileUpload: `import { EXPERIMENTAL_FileUpload, Field, FieldDescription, Label, Button } from '@norwegianredcross/designsystem';

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
+import { ArrowLeftIcon } from '@navikt/aksel-icons';
 import { Form } from './index';
 import { Button } from '../Button';
 import { Field } from '../Field';
@@ -32,7 +33,8 @@ type Story = StoryObj<typeof Form>;
 export const Default: Story = {
   render: () => (
     <Form aria-label="Eksempel" style={{ maxWidth: '36rem' }} noValidate>
-      <Button variant="tertiary" back type="button">
+      <Button variant="tertiary" data-color="neutral" back type="button">
+        <ArrowLeftIcon aria-hidden />
         Tilbake
       </Button>
       <Heading level={1} data-size="md">
