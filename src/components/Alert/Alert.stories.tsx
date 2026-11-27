@@ -200,11 +200,11 @@ export const TestPlainHtmlTitleSpacing: Story = {
     <div style={{ display: 'grid', gap: '16px' }}>
       <div className="ds-alert" data-color="info">
         <h2 className="ds-heading" data-size="xs">plain-heading-title</h2>
-        <p>Plain HTML body.</p>
+        <p className="ds-paragraph">Plain HTML body.</p>
       </div>
       <div className="ds-alert" data-color="info">
         <p className="ds-heading" data-size="xs">plain-p-title</p>
-        <p>Plain HTML body.</p>
+        <p className="ds-paragraph">Plain HTML body.</p>
       </div>
       <div className="ds-alert" data-color="info">
         <p>Body first.</p>
@@ -229,6 +229,13 @@ export const TestPlainHtmlTitleSpacing: Story = {
       const el = c.getByText(text);
       await expect(el.style.marginBottom).toBe('');
       await expect(getComputedStyle(el).marginBottom).toBe(expected);
+    }
+    // The visible gap between title and body, not only the margin: a plain <p> would add its own.
+    for (const text of ['plain-heading-title', 'plain-p-title']) {
+      const title = c.getByText(text);
+      const body = title.nextElementSibling as HTMLElement;
+      const gap = body.getBoundingClientRect().top - title.getBoundingClientRect().bottom;
+      await expect(`${Math.round(gap)}px`).toBe(expected);
     }
     for (const text of ['react-title', 'react-heading-title']) {
       await expect(c.getByText(text)).toHaveAttribute('data-size', 'xs');
