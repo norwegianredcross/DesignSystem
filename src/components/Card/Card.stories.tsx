@@ -462,3 +462,39 @@ export const WithHeadingNotClickable: Story = {
     await expect(canvasElement.querySelector('.ds-card')).not.toHaveAttribute('data-clickdelegatefor');
   },
 };
+
+// --- Heading size in a card ---
+export const TestHeadingSize: Story = {
+  name: 'Test: Heading Size In Card',
+  tags: ['!autodocs'],
+  render: (args) => (
+    <div style={{ display: 'grid', gap: '1rem', maxWidth: '360px' }}>
+      <Card {...args}>
+        <CardBlock>
+          <Heading level={3}>Uten størrelse</Heading>
+        </CardBlock>
+      </Card>
+      <Card {...args}>
+        <CardBlock>
+          <Heading level={3} data-size="xs">
+            Størrelse xs
+          </Heading>
+        </CardBlock>
+      </Card>
+      <Heading level={3} data-size="sm">
+        Referanse sm
+      </Heading>
+      <Heading level={3} data-size="xs">
+        Referanse xs
+      </Heading>
+    </div>
+  ),
+  args: { 'data-color': 'neutral', variant: 'tinted' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const size = (text: string) => getComputedStyle(canvas.getByText(text)).fontSize;
+    // A heading without data-size gets heading-sm in a card; one with data-size keeps its own size.
+    await expect(size('Uten størrelse')).toBe(size('Referanse sm'));
+    await expect(size('Størrelse xs')).toBe(size('Referanse xs'));
+  },
+};

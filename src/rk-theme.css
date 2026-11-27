@@ -164,10 +164,13 @@
 .ds-card .ds-heading {
   --flow-space: 0;
 
+  text-decoration: none;
+}
+/* heading-sm only when the heading has no size of its own, so data-size="xs" or "lg" still wins */
+.ds-card .ds-heading:not([data-size]) {
   font-size: var(--ds-heading-sm-font-size);
   line-height: var(--ds-heading-sm-line-height);
   letter-spacing: var(--ds-heading-sm-letter-spacing);
-  text-decoration: none;
 }
 .ds-card .ds-heading a {
   color: inherit;
