@@ -3,10 +3,6 @@
    all carousel content rendered maroon. */
 
 .rk-carousel {
-  /* Set inline by React from slidesPerView, slideSpacing and cornerRadius. */
-  --rk-carousel-slides-per-view: 1;
-  --rk-carousel-slide-spacing: 16px;
-  --rk-carousel-corner-radius: 0px;
   position: relative;
   display: block;
   width: 100%;
@@ -49,7 +45,7 @@
 
 .rk-carousel__slides {
   display: flex;
-  margin-inline: calc(max(0px, var(--rk-carousel-slide-spacing)) / -2);
+  margin-inline: calc(max(0px, var(--rk-carousel-slide-spacing, 16px)) / -2);
   height: 100%;
   user-select: none;
   -webkit-touch-callout: none;
@@ -59,9 +55,9 @@
 }
 
 .rk-carousel__slide {
-  flex: 0 0 calc(100% / var(--rk-carousel-slides-per-view));
-  padding-inline: calc(max(0px, var(--rk-carousel-slide-spacing)) / 2);
-  border-radius: var(--rk-carousel-corner-radius);
+  flex: 0 0 calc(100% / var(--rk-carousel-slides-per-view, 1));
+  padding-inline: calc(max(0px, var(--rk-carousel-slide-spacing, 16px)) / 2);
+  border-radius: var(--rk-carousel-corner-radius, 0px);
   position: relative;
   min-width: 0;
   height: 100%;
@@ -72,7 +68,7 @@
 }
 
 .rk-carousel__slide-inner {
-  border-radius: var(--rk-carousel-corner-radius);
+  border-radius: var(--rk-carousel-corner-radius, 0px);
   position: relative;
   width: 100%;
   height: 100%;

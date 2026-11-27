@@ -929,7 +929,7 @@ const layoutOf = (root: Element) =>
 /**
  * Tests that plain HTML with the stable classes lays out like the React
  * gallery (without controls), for the defaults and for custom layout values
- * set through the --rk-carousel-* properties.
+ * set through the --rk-carousel-* properties, on the carousel or on a parent.
  */
 export const TestPlainHtmlMatchesReact: Story = {
   name: 'Test: Plain HTML Matches React',
@@ -941,19 +941,29 @@ export const TestPlainHtmlMatchesReact: Story = {
           props: { slidesPerView: 2, slideSpacing: 24, cornerRadius: 12 },
           style: '--rk-carousel-slides-per-view: 2; --rk-carousel-slide-spacing: 24px; --rk-carousel-corner-radius: 12px',
         },
-      ].map(({ props, style }, index) => (
+        {
+          props: { slidesPerView: 2, slideSpacing: 24, cornerRadius: 12 },
+          style: '',
+          parentStyle: 'height: 100%; --rk-carousel-slides-per-view: 2; --rk-carousel-slide-spacing: 24px; --rk-carousel-corner-radius: 12px',
+        },
+      ].map(({ props, style, parentStyle }, index) => (
         <div key={index} data-case={index} style={{ display: 'grid', gap: 16 }}>
           <div data-react style={{ height: 200 }}>
             <Carousel images={localImages} showArrows={false} showDots={false} aria-label={`React ${index + 1}`} {...props} />
           </div>
-          <div data-plain style={{ height: 200 }} dangerouslySetInnerHTML={{ __html: plainHtml(`HTML ${index + 1}`, style) }} />
+          <div data-plain style={{ height: 200 }} dangerouslySetInnerHTML={{
+              __html: parentStyle
+                ? `<div style="${parentStyle}">${plainHtml(`HTML ${index + 1}`, style)}</div>`
+                : plainHtml(`HTML ${index + 1}`, style),
+            }}
+          />
         </div>
       ))}
     </div>
   ),
   play: async ({ canvasElement }) => {
     const cases = canvasElement.querySelectorAll('[data-case]');
-    expect(cases.length).toBe(2);
+    expect(cases.length).toBe(3);
     await waitFor(() => {
       canvasElement.querySelectorAll('img').forEach((img) => expect(img.complete).toBe(true));
     });
@@ -962,9 +972,11 @@ export const TestPlainHtmlMatchesReact: Story = {
       const plain = testCase.querySelector('[data-plain] .rk-carousel')!;
       expect(layoutOf(plain)).toEqual(layoutOf(react));
     });
-    const custom = canvasElement.querySelector('[data-case="1"] [data-plain] .rk-carousel__slide')!;
-    expect(getComputedStyle(custom).paddingLeft).toBe('12px');
-    expect(getComputedStyle(custom.firstElementChild!).borderRadius).toBe('12px');
+    ['1', '2'].forEach((index) => {
+      const custom = canvasElement.querySelector(`[data-case="${index}"] [data-plain] .rk-carousel__slide`)!;
+      expect(getComputedStyle(custom).paddingLeft).toBe('12px');
+      expect(getComputedStyle(custom.firstElementChild!).borderRadius).toBe('12px');
+    });
   },
 };
 
