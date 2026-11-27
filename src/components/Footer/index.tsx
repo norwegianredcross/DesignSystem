@@ -565,7 +565,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
                 <ul className="rk-footer__links-list">
                   {shortcuts.map((link, index) => (
                     <li key={index}>
-                      <Link href={link.href} className="rk-footer__footer-link">
+                      <Link href={link.href} className="rk-footer__links-link">
                         {link.label}
                       </Link>
                     </li>
@@ -579,7 +579,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
                 <ul className="rk-footer__links-list">
                   {links.map((link, index) => (
                     <li key={index}>
-                      <Link href={link.href} className="rk-footer__footer-link">
+                      <Link href={link.href} className="rk-footer__links-link">
                         {link.label}
                       </Link>
                     </li>

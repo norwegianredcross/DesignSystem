@@ -130,7 +130,7 @@
   gap: var(--ds-size-2, 8px);
 }
 
-.rk-footer__footer-link {
+.rk-footer__links-link {
   font-size: var(--ds-font-size-4, 18px);
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
@@ -141,12 +141,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .rk-footer__footer-link:hover {
+  .rk-footer__links-link:hover {
     opacity: 0.8;
   }
 }
 
-.rk-footer__footer-link:focus {
+.rk-footer__links-link:focus {
   outline: 2px solid var(--ds-color-neutral-border-default, #797979);
   outline-offset: 2px;
   border-radius: var(--ds-border-radius-sm);
@@ -752,7 +752,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .rk-footer__footer-link,
+  .rk-footer__links-link,
   .rk-footer__social-link,
   .rk-footer__legal-link,
   .rk-footer__columns-link,
