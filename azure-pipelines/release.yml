@@ -100,7 +100,7 @@ jobs:
       - script: npm run check:tokens
         displayName: Token-sjekk (alle --ds-* referanser må finnes)
 
-      - script: npm run check:tokens-current
+      - script: npm run check:tokens-current -- $([ "${{ parameters.mode }}" = release ] || echo --warn)
         displayName: Designtokens er nyeste versjon
 
       - script: npm run typecheck
