@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DateInput } from './index';
+import { Form } from '../Form';
+import { Field } from '../Field';
+import { Label } from '../Label';
+import { Input } from '../Input';
 import { CalendarIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
 import { expect, within, userEvent, fn, waitFor } from 'storybook/test';
@@ -764,5 +768,29 @@ export const TestConsumerOverridesStateStyles: Story = {
     });
     expect(getComputedStyle(button).cursor).toBe('crosshair');
     expect(border('invalid-false')).not.toBe(border('no-error'));
+  },
+};
+
+export const TestInsideForm: Story = {
+  name: 'Test: Fills The Form Column And Uses The Form Gap',
+  render: () => (
+    <Form aria-label="Skjema" style={{ maxWidth: '36rem' }}>
+      <Field>
+        <Label>Navn</Label>
+        <Input name="navn" />
+      </Field>
+      <DateInput label="Fødselsdato" name="dato" />
+      <Field>
+        <Label>E-post</Label>
+        <Input name="epost" />
+      </Field>
+    </Form>
+  ),
+  play: async ({ canvasElement }) => {
+    const [before, after] = canvasElement.querySelectorAll<HTMLElement>('.ds-field');
+    const date = canvasElement.querySelector<HTMLElement>('.rk-date-input')!;
+    const b = before.getBoundingClientRect(), d = date.getBoundingClientRect(), a = after.getBoundingClientRect();
+    expect(d.width).toBe(b.width);
+    expect(Math.round(d.top - b.bottom)).toBe(Math.round(a.top - d.bottom));
   },
 };

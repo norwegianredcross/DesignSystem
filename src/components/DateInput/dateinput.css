@@ -9,6 +9,12 @@
   margin-bottom: var(--ds-size-4, 16px);
 }
 
+/* In a Form it fills the column like .ds-field, and the form's gap is the spacing */
+.rk-form > .rk-date-input {
+  justify-self: stretch;
+  margin-bottom: 0;
+}
+
 /* Use global semantic tokens directly */
 .rk-date-input label {
   display: block;
