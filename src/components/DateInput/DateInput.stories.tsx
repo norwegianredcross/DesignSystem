@@ -787,7 +787,7 @@ export const TestInsideForm: Story = {
     </Form>
   ),
   play: async ({ canvasElement }) => {
-    const [before, after] = canvasElement.querySelectorAll<HTMLElement>('.ds-field');
+    const [before, after] = [...canvasElement.querySelectorAll<HTMLElement>('.ds-field')] as [HTMLElement, HTMLElement];
     const date = canvasElement.querySelector<HTMLElement>('.rk-date-input')!;
     const b = before.getBoundingClientRect(), d = date.getBoundingClientRect(), a = after.getBoundingClientRect();
     expect(d.width).toBe(b.width);
