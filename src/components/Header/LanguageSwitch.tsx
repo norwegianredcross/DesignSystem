@@ -27,9 +27,9 @@ export function LanguageSwitch({
 }) {
   const id = useId();
   // Must stay unique and identical on server and client.
-  const anchor = `--rk-language-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const anchor = `--rk-header-language-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
-    <div className="rk-header__language-switch" style={{ '--rk-language-anchor': anchor } as CSSProperties}>
+    <div className="rk-header__language-switch" style={{ '--rk-header-language-anchor': anchor } as CSSProperties}>
       <span className="rk-header__language-label">{t('header.language')}</span>
       <Button className="rk-header__language-link" popovertarget={id} aria-label={t('header.selectLanguage')}>
         {language} <ChevronDownIcon aria-hidden />

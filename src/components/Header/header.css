@@ -196,11 +196,11 @@
 
 /* Places the language dropdown before hydration, when Floating UI isn't running. */
 .rk-header__language-link {
-  anchor-name: var(--rk-language-anchor);
+  anchor-name: var(--rk-header-language-anchor);
 }
 @supports (position-anchor: --a) {
   .rk-header:not([data-enhanced]) .rk-header__language-switch [popover] {
-    position-anchor: var(--rk-language-anchor);
+    position-anchor: var(--rk-header-language-anchor);
     inset: auto;
     top: anchor(bottom);
     right: anchor(right);

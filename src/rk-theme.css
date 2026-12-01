@@ -184,8 +184,6 @@
 
 /* Card: a small heading, no underline, its link keeps the text colour */
 .ds-card .ds-heading {
-  --flow-space: 0;
-
   text-decoration: none;
 }
 /* heading-sm only when the heading has no size of its own, so data-size="xs" or "lg" still wins */
@@ -197,9 +195,6 @@
 .ds-card .ds-heading a {
   color: inherit;
   text-decoration: none;
-}
-.ds-card .ds-paragraph {
-  --flow-space: var(--ds-size-1);
 }
 /* Only a card that can be clicked underlines its heading: Digdir marks one with data-clickdelegatefor, and a card rendered as a link is an a.ds-card */
 @media (hover: hover) and (pointer: fine) {
