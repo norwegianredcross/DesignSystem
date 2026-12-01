@@ -104,8 +104,8 @@
   --dsc-tag-border-radius: var(--ds-border-radius-default);
 }
 
-/* No data-size on the title: Digdir resets a heading with its own data-size to md, so it would not follow the Alert's size. */
-.ds-alert > .ds-heading:first-child {
+/* A title without its own data-size follows the Alert's size. */
+.ds-alert > .ds-heading:first-child:not([data-size]) {
   font-size: var(--ds-heading-xs-font-size);
   font-weight: var(--ds-heading-xs-font-weight);
   line-height: var(--ds-heading-xs-line-height);

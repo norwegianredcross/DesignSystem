@@ -218,6 +218,14 @@ export const TestPlainHtmlTitleSpacing: Story = {
         <p className="ds-heading">plain-title-only</p>
       </div>
       <Alert data-color="info" title="react-title-only" />
+      <Alert data-color="info" title="react-interpolated-title">
+        Du har {3} ulagrede endringer.
+      </Alert>
+      <div className="ds-alert" data-color="info">
+        <h2 className="ds-heading" data-size="lg">own-size-title</h2>
+        <p className="ds-paragraph">Plain HTML body.</p>
+      </div>
+      <h2 className="ds-heading" data-size="lg">own-size-reference</h2>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -225,7 +233,7 @@ export const TestPlainHtmlTitleSpacing: Story = {
     const expected = size2(canvasElement);
     await expect(expected).not.toBe('0px');
 
-    for (const text of ['plain-heading-title', 'plain-p-title', 'react-title', 'react-heading-title']) {
+    for (const text of ['plain-heading-title', 'plain-p-title', 'react-title', 'react-heading-title', 'react-interpolated-title']) {
       const el = c.getByText(text);
       await expect(el.style.marginBottom).toBe('');
       await expect(getComputedStyle(el).marginBottom).toBe(expected);
@@ -241,6 +249,10 @@ export const TestPlainHtmlTitleSpacing: Story = {
       await expect(c.getByText(text)).not.toHaveAttribute('data-size');
     }
     await expect(getComputedStyle(c.getByText('not-first-heading')).marginBottom).toBe('0px');
+    // A title with its own data-size keeps that size.
+    await expect(getComputedStyle(c.getByText('own-size-title')).fontSize).toBe(
+      getComputedStyle(c.getByText('own-size-reference')).fontSize,
+    );
     // A title with nothing under it adds no space at the bottom.
     for (const text of ['plain-title-only', 'react-title-only']) {
       await expect(getComputedStyle(c.getByText(text)).marginBottom).toBe('0px');

@@ -1,4 +1,4 @@
-import { forwardRef, ReactNode } from 'react';
+import { Children, forwardRef, ReactNode } from 'react';
 import {
   Alert as DigDirAlert,
   type AlertProps as DigDirAlertProps,
@@ -26,9 +26,10 @@ export interface AlertProps extends DigDirAlertProps {
 
 export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
   const { title, titleLevel, children, ...rest } = props;
-  // A bare text body is wrapped so the title is not the last child, which is what gives it its spacing.
-  const body =
-    title && (typeof children === 'string' || typeof children === 'number') ? <span>{children}</span> : children;
+  // A text-only body is wrapped so the title is not the last child, which is what gives it its spacing.
+  const parts = Children.toArray(children);
+  const textOnly = parts.length > 0 && parts.every((part) => typeof part === 'string' || typeof part === 'number');
+  const body = title && textOnly ? <span>{children}</span> : children;
 
   return (
     <DigDirAlert ref={ref} {...rest}>
