@@ -320,7 +320,9 @@ export const WithoutJavaScriptLinks: Story = {
     searchItems: searchItemsFixture,
     showCta: true,
     ctaHref: '/gi-gave',
+    showLanguageSwitch: true,
     languageHrefs: { NO: '/', EN: '/en' },
+    showHeaderExtension: true,
   },
   parameters: {
     docs: {
@@ -443,6 +445,21 @@ export const TestMobileMenuFlow: Story = {
     } finally {
       for (const [el, value] of schemed) el.setAttribute('data-color-scheme', value);
     }
+    // Not behind prefers-color-scheme: with a dark OS the menu is still neutral.
+    const inColorSchemeQuery = (rule: CSSRule): boolean =>
+      [...((rule as CSSGroupingRule).cssRules ?? [])].some((child) =>
+        child instanceof CSSStyleRule && child.selectorText.includes('.rk-header__menu-utilities .rk-header__language-')
+          ? rule instanceof CSSMediaRule && rule.conditionText.includes('prefers-color-scheme')
+          : inColorSchemeQuery(child),
+      );
+    const sheets = [...canvasElement.ownerDocument.styleSheets].flatMap((sheet) => {
+      try {
+        return [...sheet.cssRules];
+      } catch {
+        return [];
+      }
+    });
+    expect(sheets.some(inColorSchemeQuery)).toBe(false);
 
     // Close via the same native toggle.
     await userEvent.click(menuButton);

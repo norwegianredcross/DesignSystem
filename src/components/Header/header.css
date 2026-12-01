@@ -820,24 +820,13 @@ button.rk-header__view-all-link {
     z-index: 20000 !important;
   }
 
-  /* Override language selector colors in mobile menu for light mode only */
-  @media (prefers-color-scheme: light) {
-    .rk-header .rk-header__menu-utilities .rk-header__language-label {
-      color: var(--ds-color-neutral-text-default, #2B2B2B);
-    }
-
-    .rk-header .rk-header__menu-utilities .rk-header__language-link {
-      color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
-    }
+  /* The menu is always neutral, also when the OS is dark and the page has no data-color-scheme */
+  .rk-header .rk-header__menu-utilities .rk-header__language-label {
+    color: var(--ds-color-neutral-text-default);
   }
 
-  /* Also check for data-color-scheme attribute on root */
-  [data-color-scheme="light"] .rk-header .rk-header__menu-utilities .rk-header__language-label {
-    color: var(--ds-color-neutral-text-default, #2B2B2B);
-  }
-
-  [data-color-scheme="light"] .rk-header .rk-header__menu-utilities .rk-header__language-link {
-    color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
+  .rk-header .rk-header__menu-utilities .rk-header__language-link {
+    color: var(--ds-color-neutral-text-default) !important;
   }
 }
 
