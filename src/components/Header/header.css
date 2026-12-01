@@ -171,7 +171,7 @@
 
 .rk-header__language-link {
   /* Default for primary (red background) */
-  color: white;
+  color: var(--ds-color-primary-color-red-base-contrast-default);
     background: transparent;
   border: none;
   padding: 0;
@@ -322,9 +322,9 @@
   height: auto;
   display: block;
   /* The wordmark paths are currentColor. Default and mobile-menu placements sit
-     on a hardcoded white panel, so the wordmark is hardcoded dark to match it —
-     the pair has to stay in step, and neither follows the colour scheme. The
-     red cross keeps its brand red in every theme. */
+     on a white panel that does not follow the colour scheme, so the wordmark
+     takes --ds-color-logo-wordmark, which is dark in every scheme. The red
+     cross keeps its brand red in every theme. */
   color: var(--ds-color-logo-wordmark);
 }
 
