@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
  * a useEffect injects into <head> on every mount.
  *
  * The injected copy is now prepended, so the bundled stylesheet wins wherever
- * it declares something (see src/components/injectedCss.test.ts for why). It
+ * it declares something. It
  * still has to be FAITHFUL: it is the only stylesheet a consumer who never
  * imports '@norwegianredcross/designsystem/styles' ever gets, so wherever the two disagree,
  * that consumer is shown a design the library does not actually specify.

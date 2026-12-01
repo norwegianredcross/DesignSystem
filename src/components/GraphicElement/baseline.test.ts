@@ -10,10 +10,10 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-const RED = 'rgb(218, 66, 54)';
-const SHEET = '<link rel="stylesheet" href="/src/components/GraphicElement/graphic-element.css?direct">';
-const FACE_FRONT = 'rgb(238, 171, 166)';
-const FACE_TOP = 'rgb(229, 119, 111)';
+// The stylesheet has no hex fallbacks, so the tokens are loaded with it.
+const SHEET =
+  '<link rel="stylesheet" href="/node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css">' +
+  '<link rel="stylesheet" href="/src/components/GraphicElement/graphic-element.css?direct">';
 
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))(
   'GraphicElement baseline: $name',
@@ -63,15 +63,26 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
 
     const style = (selector: string, property: 'fill' | 'stroke') =>
       page.locator(selector).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+    const token = (name: string) =>
+      page.locator('#root').evaluate((root, n) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${n})`;
+        root.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      }, name);
 
     it('is styled from the stylesheet without JavaScript', async () => {
       await open(SHEET);
-      expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(RED);
+      const red = await token('--ds-color-base-default');
+      expect(red).not.toBe('rgb(0, 0, 0)');
+      expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(red);
       expect(await style('#outline .rk-graphic-element__shape', 'fill')).toBe('none');
-      expect(await style('#outline .rk-graphic-element__shape', 'stroke')).toBe(RED);
-      expect(await style('#iso [data-face="front"]', 'fill')).toBe(FACE_FRONT);
-      expect(await style('#iso [data-face="top"]', 'fill')).toBe(FACE_TOP);
-      expect(await style('#iso [data-face="right"]', 'fill')).toBe(RED);
+      expect(await style('#outline .rk-graphic-element__shape', 'stroke')).toBe(red);
+      expect(await style('#iso [data-face="front"]', 'fill')).toBe(await token('--ds-color-border-subtle'));
+      expect(await style('#iso [data-face="top"]', 'fill')).toBe(await token('--ds-color-surface-active'));
+      expect(await style('#iso [data-face="right"]', 'fill')).toBe(red);
     });
 
     it('hydrates without errors', async () => {
@@ -105,7 +116,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
           '<style>@layer ds.theme, ds.base, ds.components, ds.utils;' +
           '@layer ds.utils { .rk-graphic-element__shape { fill: rgb(0, 0, 255); } }</style>';
         await open(order === 'before' ? digdir + SHEET : SHEET, false, order === 'after' ? digdir : '');
-        expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(RED);
+        expect(await style('#solid .rk-graphic-element__shape', 'fill')).toBe(await token('--ds-color-base-default'));
       }
     );
 

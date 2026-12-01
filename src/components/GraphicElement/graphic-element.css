@@ -1,9 +1,9 @@
 .rk-graphic-element {
   display: inline-block;
   flex-shrink: 0;
-  --rk-graphic-element-color: var(--ds-color-base-default, #DA4236);
-  --rk-graphic-element-face-front: var(--ds-color-border-subtle, #EEABA6);
-  --rk-graphic-element-face-top: var(--ds-color-surface-active, #E5776F);
+  --rk-graphic-element-color: var(--ds-color-base-default);
+  --rk-graphic-element-face-front: var(--ds-color-border-subtle);
+  --rk-graphic-element-face-top: var(--ds-color-surface-active);
 }
 
 .rk-graphic-element__shape {
