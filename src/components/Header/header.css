@@ -40,7 +40,7 @@
   top: 0;
   bottom: 0;
   width: max(241px, calc((100vw - 1364px) / 2 + 242px));
-  background-color: white;
+  background-color: var(--ds-color-logo-background);
   z-index: 0;
   pointer-events: none;
 }
@@ -75,7 +75,7 @@
   justify-content: center; /* Center the content wrapper */
   align-items: center;
   box-sizing: border-box;
-  color: white;
+  color: var(--ds-color-primary-color-red-base-contrast-default);
   position: relative;
   overflow: visible;
   /* FIX: Higher index than headerInner ensures dropdowns float over the logo area */
@@ -245,7 +245,7 @@
   align-items: center;
   height: 119px; /* Fill full height */
   flex-shrink: 0;
-  background-color: white; /* Ensure white background for logo area */
+  background-color: var(--ds-color-logo-background); /* White in every scheme, behind the logo */
   margin-left: calc(-1 * var(--ds-size-6)); /* Extend to left edge by counteracting headerInner padding */
   padding-left: var(--ds-size-6); /* Restore padding for content */
   position: relative;
@@ -805,7 +805,7 @@ button.rk-header__view-all-link {
     margin-left: calc(-1 * var(--ds-size-6));
     margin-right: calc(-1 * var(--ds-size-6));
     margin-bottom: calc(-1 * var(--ds-size-6));
-    background-color: white; /* Always white background for logo section */
+    background-color: var(--ds-color-logo-background); /* White in every scheme, behind the logo */
   }
 
   /* Ensure dropdown matches white background */

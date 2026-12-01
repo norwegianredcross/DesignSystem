@@ -215,7 +215,7 @@
 
 /* White Background Section */
 .rk-footer__white-section {
-  background-color: white;
+  background-color: var(--ds-color-logo-background);
   width: 100%;
 }
 
