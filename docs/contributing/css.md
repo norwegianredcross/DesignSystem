@@ -56,7 +56,7 @@ Variants and options are `data-*` attributes, not modifier classes.
 - On Digdir components, set Digdir's public `--dsc-*` properties.
 - RK-only components name theirs `--rk-<block>-<name>`, internal ones too.
 - Values come from `--ds-*` tokens. No hex codes, also not as a fallback in
-  `var(--ds-…, #…)`. Existing fallbacks are known debt.
+  `var(--ds-…, #…)`.
 - A third party's brand colour is the exception: set it once in a named
   property, such as `--rk-donor-vipps-color: #ff5b24`.
 
