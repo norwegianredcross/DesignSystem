@@ -41,7 +41,7 @@ describe.each([chromium, firefox, webkit].map(engine => ({ engine, name: engine.
   async function render(options: { js?: boolean; styled?: boolean; zone?: string; width?: number; forcedColors?: 'active' | 'none'; month?: string; appointment?: string } = {}) {
     css = options.styled ?? true;
     fixtureMonth = options.month; fixtureAppointment = options.appointment;
-    html = `<!doctype html><html lang="nb"><head><title>Date baseline</title>${css ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/DateInput/dateinput.css?direct"><link rel="stylesheet" href="/src/components/DatePicker/datepicker.css?direct">' : ''}</head><body><div id="root">${renderToString(renderDates(fixtureMonth, fixtureAppointment))}</div></body></html>`;
+    html = `<!doctype html><html lang="nb"><head><title>Date baseline</title>${css ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/DateInput/date-input.css?direct"><link rel="stylesheet" href="/src/components/DatePicker/date-picker.css?direct">' : ''}</head><body><div id="root">${renderToString(renderDates(fixtureMonth, fixtureAppointment))}</div></body></html>`;
     context = await browser.newContext({ javaScriptEnabled: options.js ?? false, timezoneId: options.zone ?? 'UTC', viewport: { width: options.width ?? 1280, height: 900 }, reducedMotion: 'reduce', forcedColors: options.forcedColors ?? 'none' });
     page = await context.newPage();
     await page.goto(`${server.resolvedUrls!.local[0]}dates.html`);

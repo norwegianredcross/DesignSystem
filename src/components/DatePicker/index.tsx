@@ -10,7 +10,7 @@ import type { Locale } from 'date-fns';
 import { ChevronLeftIcon } from '../../assets/images/ChevronLeftIcon';
 import { ChevronRightIcon } from '../../assets/images/ChevronRightIcon';
 
-import './datepicker.css';
+import './date-picker.css';
 import { nativeCalendar, type CalendarDay } from './nativeCalendar';
 import type { DefaultProps } from '../../types';
 import type { MergeRight } from '../../utilities';

@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from "react";
 import { isValid, parse } from "date-fns";
-import "./dateinput.css";
+import "./date-input.css";
 import type { DefaultProps, LabelRequired } from "../../types";
 import type { MergeRight } from "../../utilities";
 import { useLanguageOptional } from "../../context/LanguageContext";
