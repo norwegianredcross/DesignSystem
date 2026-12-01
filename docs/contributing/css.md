@@ -66,8 +66,7 @@ Variants and options are `data-*` attributes, not modifier classes.
 - Name the file after the block: `rk-date-input` → `date-input.css`.
 - Everything ships in `@norwegianredcross/designsystem/styles`.
 - Don't put RK rules in `@layer` and don't use `!important`. Digdir's rules
-  are layered, so our unlayered rules win without either. The exception is
-  `!important` to override inline styles set by JavaScript, such as Floating
-  UI's popover position; say so in a comment.
+  are layered, so our unlayered rules win without either, and `!important`
+  would stop apps from overriding ours.
 - Keep specificity low: one class plus attributes. Use `:where()` for
   context, and explain in a comment when it has to be higher.
