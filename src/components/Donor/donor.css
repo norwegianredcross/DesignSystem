@@ -1,7 +1,7 @@
 .rk-donor {
   border-radius: 16px;
   overflow: hidden;
-  background-color: var(--ds-color-primary-color-red-surface-default, #ffffff);
+  background-color: var(--ds-color-primary-color-red-surface-default);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -57,7 +57,7 @@
   font-size: var(--ds-font-size-3, 16px);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #333333);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -105,7 +105,7 @@
   font-size: var(--ds-font-size-3, 16px);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #333333);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -124,7 +124,11 @@
 }
 
 /* Vipps button */
+/* Vipps' brand colours, which have no token */
 .rk-donor__vipps-button {
+  --rk-donor-vipps-color: #ff5b24;
+  --rk-donor-vipps-text-color: #ffffff;
+
   display: flex;
   gap: 6px;
   align-items: center;
@@ -132,7 +136,7 @@
   width: 300px;
   height: 44px;
   padding: var(--ds-size-3, 12px) var(--ds-size-4, 16px);
-  background-color: #ff5b24;
+  background-color: var(--rk-donor-vipps-color);
   border: none;
   border-radius: var(--ds-border-radius-xl, 12px);
   overflow: hidden;
@@ -150,7 +154,7 @@
 }
 
 .rk-donor__vipps-button:focus-visible {
-  outline: 2px solid var(--ds-color-neutral-border-default, #797979);
+  outline: 2px solid var(--ds-color-neutral-border-default);
   outline-offset: 2px;
 }
 
@@ -159,7 +163,7 @@
   font-weight: 700;
   font-size: 18.5px;
   line-height: 1;
-  color: #ffffff;
+  color: var(--rk-donor-vipps-text-color);
   white-space: nowrap;
 }
 

@@ -5,7 +5,7 @@
 
 /* Main Section */
 .rk-footer__main-section {
-  background-color: var(--ds-color-neutral-background-default, #ffffff);
+  background-color: var(--ds-color-neutral-background-default);
   width: 100%;
 }
 
@@ -15,7 +15,7 @@
    The old per-value rules pointed at exactly these scopes' tinted tokens
    (primary→red, additional→ocean, neutral→neutral) — same visuals. */
 .rk-footer[data-color] .rk-footer__main-section {
-  background-color: var(--ds-color-background-tinted, #f5f5f5);
+  background-color: var(--ds-color-background-tinted);
 }
 
 .rk-footer__main-container {
@@ -65,7 +65,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.105px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -92,7 +92,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.3;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -115,7 +115,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.3;
   letter-spacing: -0.075px;
-  color: var(--ds-color-primary-color-red-text-subtle, #b42419);
+  color: var(--ds-color-primary-color-red-text-subtle);
   margin: 0;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -135,7 +135,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.09px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -147,7 +147,7 @@
 }
 
 .rk-footer__links-link:focus {
-  outline: 2px solid var(--ds-color-neutral-border-default, #797979);
+  outline: 2px solid var(--ds-color-neutral-border-default);
   outline-offset: 2px;
   border-radius: var(--ds-border-radius-sm);
 }
@@ -156,7 +156,7 @@
 .rk-footer__divider {
   width: 100%;
   height: 1px;
-  background-color: var(--ds-color-neutral-border-subtle, #bcbcbc);
+  background-color: var(--ds-color-neutral-border-subtle);
   margin: var(--ds-size-6, 24px) 0;
 }
 
@@ -181,7 +181,7 @@
   font-weight: var(--ds-font-weight-semibold);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -190,7 +190,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -209,7 +209,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.3;
   letter-spacing: 0.021px;
-  color: var(--ds-color-neutral-text-subtle, #5d5d5d);
+  color: var(--ds-color-neutral-text-subtle);
   margin: 0;
 }
 
@@ -256,12 +256,12 @@
   /* The wordmark is currentColor. This logo sits in .rk-footer__white-container, a
      hardcoded white band, so it is pinned dark to match — the pair has to stay
      in step and neither follows the colour scheme. */
-  color: #1e1e1e;
+  color: var(--ds-color-logo-wordmark);
 }
 
 .rk-footer__slot-large {
-  background-color: var(--ds-color-neutral-surface-default, #ffffff);
-  border: 2px dashed var(--ds-color-neutral-border-default, #797979);
+  background-color: var(--ds-color-neutral-surface-default);
+  border: 2px dashed var(--ds-color-neutral-border-default);
   border-radius: var(--ds-border-radius-lg, 8px);
   padding: var(--ds-size-6, 24px) var(--ds-size-3, 12px);
   display: flex;
@@ -336,7 +336,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.3;
   letter-spacing: -0.075px;
-  color: var(--ds-color-primary-color-red-text-subtle, #b42419);
+  color: var(--ds-color-primary-color-red-text-subtle);
   margin: 0;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -359,7 +359,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.09px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -371,7 +371,7 @@
 }
 
 .rk-footer__social-link:focus {
-  outline: 2px solid var(--ds-color-neutral-border-default, #797979);
+  outline: 2px solid var(--ds-color-neutral-border-default);
   outline-offset: 2px;
   border-radius: var(--ds-border-radius-sm);
 }
@@ -403,7 +403,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.3;
   letter-spacing: -0.075px;
-  color: var(--ds-color-primary-color-red-text-subtle, #b42419);
+  color: var(--ds-color-primary-color-red-text-subtle);
   margin: 0;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -427,7 +427,7 @@
   font-weight: var(--ds-font-weight-semibold);
   line-height: 1.5;
   letter-spacing: 0.09px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
 }
 
@@ -436,7 +436,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-subtle, #5d5d5d);
+  color: var(--ds-color-neutral-text-subtle);
   margin: 0;
 }
 
@@ -458,13 +458,13 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   margin: 0;
   word-break: break-word;
 }
 
 .rk-footer__contact-person-email a {
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -499,7 +499,7 @@
   font-weight: var(--ds-font-weight-regular);
   line-height: 1.5;
   letter-spacing: 0.04px;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -511,7 +511,7 @@
 }
 
 .rk-footer__legal-link:focus {
-  outline: 2px solid var(--ds-color-neutral-border-default, #797979);
+  outline: 2px solid var(--ds-color-neutral-border-default);
   outline-offset: 2px;
   border-radius: var(--ds-border-radius-sm);
 }

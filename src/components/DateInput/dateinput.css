@@ -20,12 +20,12 @@
   display: block;
   margin-bottom: var(--ds-size-1, 4px);
   font-weight: var(--ds-font-weight-medium, 500);
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
 }
 
 .rk-date-input__description {
   font-size: var(--ds-font-size-2, 14px);
-  color: var(--ds-color-neutral-text-subtle, #5d5d5d);
+  color: var(--ds-color-neutral-text-subtle);
   margin-top: var(--ds-size-1, 4px);
   margin-bottom: var(--ds-size-2, 8px);
 }
@@ -33,7 +33,7 @@
 .rk-date-input__error {
   font-size: var(--ds-font-size-2, 14px);
   /* Error colors are already semantic */
-  color: var(--ds-color-danger-text-default, #c30000);
+  color: var(--ds-color-danger-text-default);
   margin-top: var(--ds-size-1, 4px);
 }
 
@@ -45,19 +45,19 @@
   width: 100%;
   position: relative;
   /* Use global semantic token */
-  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default, #797979);
+  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default);
   border-radius: var(--ds-border-radius-md, 4px);
   overflow: hidden;
 }
 
 .rk-date-input__input-wrapper:where(.rk-date-input:has(> .rk-date-input__error) > *) {
   /* Use global danger token */
-  border-color: var(--ds-color-danger-border-default, #c30000);
+  border-color: var(--ds-color-danger-border-default);
 }
 
 .rk-date-input__input-wrapper:focus-within {
   /* Use global focus token */
-  outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer, #2B2B2B);
+  outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer);
   outline-offset: var(--ds-border-width-focus, 2px);
 }
 
@@ -66,8 +66,8 @@
   flex-grow: 1;
   width: auto;
   min-width: 0;
-  background-color: var(--ds-color-neutral-background-default, #fff); /* Use global token */
-  color: var(--ds-color-neutral-text-default, #2b2b2b); /* Use global token */
+  background-color: var(--ds-color-neutral-background-default); /* Use global token */
+  color: var(--ds-color-neutral-text-default); /* Use global token */
   border: none;
   border-radius: 0;
   outline: none;
@@ -82,8 +82,8 @@
 .rk-date-input__input-wrapper input:disabled {
     opacity: var(--ds-opacity-disabled, 0.5);
     cursor: not-allowed;
-    background-color: var(--ds-color-neutral-surface-tinted, #f0f0f0);
-    color: var(--ds-color-neutral-text-subtle, #5d5d5d);
+    background-color: var(--ds-color-neutral-surface-tinted);
+    color: var(--ds-color-neutral-text-subtle);
 }
 
 
@@ -97,9 +97,9 @@
   margin: 0;
   border: none;
   border-radius: 0;
-  border-left: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default, #797979); /* Use global token */
-  background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8); /* Use global token */
-  color: var(--ds-color-neutral-text-subtle, #5d5d5d); /* Use global token */
+  border-left: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default); /* Use global token */
+  background-color: var(--ds-color-neutral-surface-tinted); /* Use global token */
+  color: var(--ds-color-neutral-text-subtle); /* Use global token */
   font-size: 1.25rem;
   box-sizing: border-box;
   cursor: default;
@@ -113,8 +113,8 @@
 
 @media (hover: hover) and (pointer: fine) {
 .rk-date-input__suffix-button:where(:not([aria-hidden='true'])):hover:not(:disabled) {
-  color: var(--ds-color-neutral-text-default, #2b2b2b); /* Use global token */
-  background-color: var(--ds-color-neutral-surface-hover, #dadada); /* Use global token */
+  color: var(--ds-color-neutral-text-default); /* Use global token */
+  background-color: var(--ds-color-neutral-surface-hover); /* Use global token */
 }
 }
 
@@ -122,8 +122,8 @@
 .rk-date-input__suffix-button:disabled {
   opacity: var(--ds-opacity-disabled, 0.3);
   cursor: not-allowed;
-  background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8);
-  border-left-color: var(--ds-color-neutral-border-default, #797979);
+  background-color: var(--ds-color-neutral-surface-tinted);
+  border-left-color: var(--ds-color-neutral-border-default);
 }
 @media (prefers-reduced-motion: no-preference) {
   .rk-date-input__input-wrapper { transition: border-color 0.1s ease-out, outline 0.1s ease-out; }

@@ -27,7 +27,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  color: var(--ds-color-neutral-text-subtle, #5d5d5d);
+  color: var(--ds-color-neutral-text-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,7 @@
 }
 
 .calendarIconButton:hover {
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
 }
 
 /* Popover - same positioning */

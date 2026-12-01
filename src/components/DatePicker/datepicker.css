@@ -16,9 +16,9 @@
   /* No outer card: the design frames the calendar with the cell grid alone,
      so a container border would draw a box Figma does not have. The grid's own
      1px cell borders are the only chrome. */
-  background-color: var(--ds-color-neutral-background-default, #fff);
+  background-color: var(--ds-color-neutral-background-default);
   font-family: var(--ds-font-family, sans-serif);
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   width: calc(7 * var(--rk-calendar-cell, 64px) + 2 * var(--ds-size-7, 28px) + 1px);
   max-width: 100%;
   box-sizing: border-box;
@@ -36,7 +36,7 @@
 .rk-date-picker__title {
   overflow-wrap: anywhere;
   min-width: 0;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   font-family: var(--ds-font-family, 'Myriad VF', sans-serif);
   font-size: var(--ds-heading-sm-font-size, 1.5rem);
   font-style: normal;
@@ -72,7 +72,7 @@
 .rk-date-picker__weekday {
   padding: var(--ds-size-2, 8px) 0.125em;
   width: calc(100% / 7);
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-align: center;
   font-family: var(--ds-font-family, 'Myriad VF', sans-serif);
   font-size: var(--ds-body-xs-font-size, 14px);
@@ -87,10 +87,10 @@
 .rk-date-picker__day {
   padding: var(--ds-size-5, 20px) 0;
   position: relative;
-  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #bcbcbc);
+  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle);
   box-sizing: border-box;
   font-family: var(--ds-font-family, 'Myriad VF', sans-serif);
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  color: var(--ds-color-neutral-text-default);
   text-align: center;
   font-size: var(--ds-body-xs-font-size, 14px);
   font-style: normal;
@@ -106,7 +106,7 @@
 }
 
 .rk-date-picker__day:is(:focus-visible, :has(input:focus-visible)) {
-  outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer, #2b2b2b);
+  outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer);
   outline-offset: calc(-1 * var(--ds-border-width-focus, 3px));
   position: relative;
   z-index: 2;
@@ -129,7 +129,7 @@
 
 @media (hover: hover) and (pointer: fine) {
 .rk-date-picker__day:hover:not([data-outside]):not([data-selected]):not(:has(input:checked)) {
-  background-color: var(--ds-color-neutral-surface-hover, #eee); /* Use global token */
+  background-color: var(--ds-color-neutral-surface-hover); /* Use global token */
   position: relative;
   z-index: 1;
 }
@@ -143,14 +143,14 @@
   /* Neutral-scoped tokens on purpose: under the red color scope the
      scope-relative tints turn pink, which emphasized the outside days
      instead of muting them. */
-  color: var(--ds-color-neutral-text-subtle, #aaa);
+  color: var(--ds-color-neutral-text-subtle);
   cursor: default;
   pointer-events: none;
-  background-color: var(--ds-color-neutral-surface-tinted, #e8e8e8);
-  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle, #bcbcbc);
+  background-color: var(--ds-color-neutral-surface-tinted);
+  border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle);
 }
 .rk-date-picker__day:where([data-outside]) .rk-date-picker__day-number {
-  color: var(--ds-color-neutral-text-subtle, #aaa);
+  color: var(--ds-color-neutral-text-subtle);
   background-color: transparent;
   box-shadow: none;
 }
@@ -159,14 +159,14 @@
   which is what the global token file provides.
 */
 .rk-date-picker__day:is([data-selected], :has(input:checked)) {
-  background-color: var(--ds-color-base-default, #C30000);
-  border-color: var(--ds-color-base-default, #C30000);
-  color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
+  background-color: var(--ds-color-base-default);
+  border-color: var(--ds-color-base-default);
+  color: var(--ds-color-base-contrast-default); /* Text on top of base */
   position: relative;
   z-index: 1;
 }
 .rk-date-picker__day:is([data-selected], :has(input:checked)) .rk-date-picker__day-number {
-  color: var(--ds-color-base-contrast-default, #fff); /* Text on top of base */
+  color: var(--ds-color-base-contrast-default); /* Text on top of base */
   font-weight: var(--ds-font-weight-semibold, 600);
   background-color: transparent;
   box-shadow: none;

@@ -67,7 +67,7 @@
 
 .rk-header__extension {
   /* Default fallback */
-  background-color: var(--ds-color-primary-color-red-base-default, #D52B1E);
+  background-color: var(--ds-color-primary-color-red-base-default);
   width: 100%;
   height: var(--rk-header-extension-height);
   padding: 0 var(--ds-size-6);
@@ -94,26 +94,26 @@
 
 /* Tinted variant for header extension */
 .rk-header__extension[data-variant='tinted'] {
-  background: var(--ds-color-primary-color-red-surface-tinted, #FAE4E2) !important;
-  color: var(--ds-color-neutral-text-default, #2b2b2b);
+  background: var(--ds-color-primary-color-red-surface-tinted) !important;
+  color: var(--ds-color-neutral-text-default);
 }
 
 /* Force all text/elements inside tinted extension to dark for WCAG contrast.
    Uses .rk-header parent to ensure higher specificity than data-color="primary" rules (0,4,0 > 0,3,0). */
 .rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-label {
-  color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
+  color: var(--ds-color-neutral-text-default) !important;
 }
 
 .rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-link {
-  color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
+  color: var(--ds-color-neutral-text-default) !important;
 }
 
 .rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-content .ds-label {
-  color: var(--ds-color-neutral-text-default, #2B2B2B) !important;
+  color: var(--ds-color-neutral-text-default) !important;
 }
 
 .rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-divider {
-  background-color: var(--ds-color-neutral-border-subtle, #bcbcbc);
+  background-color: var(--ds-color-neutral-border-subtle);
 }
 
 .rk-header__extension-content-wrapper {
@@ -157,7 +157,7 @@
 .rk-header__language-label {
   font-size: var(--ds-font-size-3);
   /* Default for primary (red background) */
-  color: #ECECEC;
+  color: var(--ds-color-primary-color-red-base-contrast-subtle);
 }
 
 /* Language label follows the scope's contrast colors */
@@ -321,7 +321,7 @@
      on a hardcoded white panel, so the wordmark is hardcoded dark to match it —
      the pair has to stay in step, and neither follows the colour scheme. The
      red cross keeps its brand red in every theme. */
-  color: #1e1e1e;
+  color: var(--ds-color-logo-wordmark);
 }
 
 .rk-header__primary-logo {
