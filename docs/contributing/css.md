@@ -24,7 +24,7 @@ component and `rk-<block>__<part>` for its parts. Kebab-case, one level deep.
 
 ```html
 <header class="rk-header">
-  <nav class="rk-header__nav">…</nav>
+  <nav class="rk-header__nav-items">…</nav>
 </header>
 ```
 
@@ -41,8 +41,8 @@ Variants and options are `data-*` attributes, not modifier classes.
 
 - Reuse Digdir's attribute names (`data-variant`, `data-size`, `data-color`)
   when the meaning is the same. Never give them a different meaning.
-- Scope selectors to the component class: `.ds-tag[data-shape]`, not
-  `[data-shape]`.
+- Scope selectors to the component class: `.rk-graphic-element[data-variant]`,
+  not `[data-variant]`.
 - On/off options are present or absent. Never write `"false"`, because
   `[data-italic]` matches `data-italic="false"` too.
 - For state, use native attributes where they exist: `[open]`,
@@ -54,12 +54,20 @@ Variants and options are `data-*` attributes, not modifier classes.
 ## Custom properties
 
 - On Digdir components, set Digdir's public `--dsc-*` properties.
-- RK-only components name theirs `--rk-<block>-<name>`.
-- Values come from `--ds-*` tokens. No hex codes.
+- RK-only components name theirs `--rk-<block>-<name>`, internal ones too.
+- Values come from `--ds-*` tokens. No hex codes, also not as a fallback in
+  `var(--ds-…, #…)`. Existing fallbacks are known debt.
+- A third party's brand colour is the exception: set it once in a named
+  property, such as `--rk-donor-vipps-color: #ff5b24`.
 
 ## Files
 
 - Plain `.css`, no CSS Modules. Their hashed names change whenever the CSS does.
+- Name the file after the block: `rk-date-input` → `date-input.css`.
 - Everything ships in `@norwegianredcross/designsystem/styles`.
 - Don't put RK rules in `@layer` and don't use `!important`. Digdir's rules
-  are layered, so our unlayered rules win without either.
+  are layered, so our unlayered rules win without either. The exception is
+  `!important` to override inline styles set by JavaScript, such as Floating
+  UI's popover position; say so in a comment.
+- Keep specificity low: one class plus attributes. Use `:where()` for
+  context, and explain in a comment when it has to be higher.

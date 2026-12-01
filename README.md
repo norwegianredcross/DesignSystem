@@ -440,7 +440,7 @@ src/
         ├── index.tsx                   // The component and its props type
         ├── MyNewComponent.stories.tsx  // Executable examples and interaction tests
         ├── MyNewComponent.mdx          // Storybook docs page
-        └── styles.module.css           // Being phased out, see docs/contributing/css.md
+        └── my-new-component.css        // Plain CSS named after the block, see docs/contributing/css.md
 ```
 
 Export the component and its props type from `src/index.ts`. Stories are the tests (`npm test`); add a `.test.ts` file only for what stories cannot cover, such as progressive enhancement.
@@ -461,7 +461,7 @@ Export the component and its props type from `src/index.ts`. Stories are the tes
 
 ### 2. Styling
 
-*   **Class names:** Follow [docs/contributing/css.md](docs/contributing/css.md). Some components still use `styles.module.css`; don't add new ones.
+*   **Class names:** Follow [docs/contributing/css.md](docs/contributing/css.md).
 *   **Design Tokens:** Always use our design system tokens (`var(--ds-...)`) for colors, spacing, fonts, etc. Do not use hardcoded values (e.g., `#FFF`, `16px`).
 *   **Overriding Wrapped Components:** Shared overrides of Digdir classes (`.ds-*`) go in `src/rk-theme.css`. Keep the selectors simple so specificity does not grow unnecessarily.
 

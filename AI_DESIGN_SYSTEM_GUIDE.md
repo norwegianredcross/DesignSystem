@@ -265,7 +265,7 @@
     - Examples: `DateInput`, `DatePicker`, `Carousel`
 
   ### Styling Approach
-  - **CSS Modules**: Used for custom components (`styles.module.css`)
+  - **Plain CSS with stable classes**: Custom components use `rk-<block>__<part>` classes and `data-*` attributes, shipped in `@norwegianredcross/designsystem/styles`
   - **Design Tokens**: All styling uses CSS custom properties (`var(--ds-...)`)
   - **No Magic Numbers**: Hardcoded values like `#FFF` or `16px` are forbidden
   - **Data Attributes**: Use `data-size` and `data-color` for visual variants
