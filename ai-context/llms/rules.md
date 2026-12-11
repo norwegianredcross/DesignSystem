@@ -1,0 +1,51 @@
+# How the design system behaves
+
+## Colour
+
+- `data-color` sets the colour scale for the element and everything inside it. On a container (a `Card`, a
+  section) it recolours every component inside, buttons included. Give an inner component its own
+  `data-color` when it should keep another scale. Exceptions today: `Header` and `Donor` set their own scale (red
+  by default), and `Header`, `Footer` and `Donor` use some red tokens directly, so they stay partly red inside
+  another scale (bug 32595).
+- `data-color-scheme` (`light`, `dark`, `auto`) sets light or dark mode. An element with `data-color-scheme`
+  also goes back to the default scale `hoved-beige`, unless it has its own `data-color`: set both on the same
+  element.
+- The page background is always the neutral scale: Digdir's base paints `body` and every `[data-color-scheme]`
+  element with `--ds-color-neutral-background-default`, whatever `data-color` says.
+- Colours users see come from `--ds-color-*` tokens. Never hex, `rgb()`, `hsl()`, `oklch()` or named colours.
+
+## Size and spacing
+
+- `data-size` (`sm`, `md`, `lg`) sets the size of the element and everything inside it. `Heading` and
+  `Paragraph` have more sizes: see their component files.
+- Spacing between and inside components uses `--ds-size-*` tokens, for example `--ds-size-4`.
+
+## Your own layout
+
+Style the layout around the components with whatever the app already uses: plain CSS, CSS Modules, Tailwind or
+anything else. Take the values from the `--ds-*` tokens. With Tailwind, use the tokens as arbitrary values, such
+as `bg-[var(--ds-color-neutral-background-default)]` or `p-[var(--ds-size-4)]` (Tailwind 4 also accepts
+`bg-(--ds-color-neutral-background-default)`), so colours follow `data-color` and `data-color-scheme`.
+
+## What not to override
+
+- Do not restyle the package's own classes (`ds-*`, `rk-*`): their padding, borders and radii come from
+  Digdir and the tokens. Style only layout and composition around them.
+- Do not import Digdir's CSS, the token theme or Source Sans 3 a second time: the package stylesheet already
+  brings all of them (in plain HTML, link only what setup.md lists).
+
+## Plain HTML
+
+The HTML in each component file is what the React component renders on the server. It works with the package
+stylesheet only. Behaviour that needs JavaScript is not in this package for plain HTML yet (see setup.md). Each
+component file that is affected lists what to do without it. In short:
+
+- form fields: link label, description and input yourself (`for`/`id`, `aria-describedby`), and an error
+  message too, with `aria-invalid="true"` on the field;
+- tabs: hide every panel but the selected one with `hidden`; content that must be reachable belongs on its own
+  page (a link to a hidden panel does not show it);
+- pagination: use links, one page per URL;
+- dialogs open and close with `commandfor` and the built-in commands (`show-modal`, `close`); tooltips do not
+  appear, and dropdowns and popovers open unplaced: do not hide information that users need behind them;
+- read-only checkboxes, radios, switches and selects can still be changed: show the value as text instead.
+- buttons and texts that the React example updates with its own state do nothing: use a form or a link.

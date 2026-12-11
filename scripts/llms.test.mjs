@@ -1,0 +1,125 @@
+// Checks the built llms.txt: every link resolves inside the package, every component folder has a file, every
+// export is named,
+// and npm pack ships all of it. Needs `npm run build` first.
+import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { publishedDeprecations } from './published-deprecations.mjs';
+import { DEPRECATED } from './deprecated-exports.mjs';
+
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const base = `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/`;
+const llmsFiles = () =>
+  ['dist/llms.txt', ...fs.readdirSync('dist/llms', { recursive: true }).map((f) => path.join('dist/llms', f))].filter((f) =>
+    fs.statSync(f).isFile(),
+  );
+
+test('llms.txt exists', () => {
+  assert.ok(fs.existsSync('dist/llms.txt'), 'dist/llms.txt is missing: run npm run build');
+});
+
+test('every link in the llms files points to a file in dist/', () => {
+  for (const file of llmsFiles()) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [, url] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (url.startsWith('https://cdn.jsdelivr.net/npm/')) {
+        assert.ok(url.startsWith(base), `${file}: ${url} is not in ${base}`);
+        assert.ok(fs.existsSync(path.join('dist', url.slice(base.length))), `${file}: ${url} does not exist in dist/`);
+      } else if (!/^(https?:|mailto:|#)/.test(url)) {
+        assert.ok(fs.existsSync(path.join(path.dirname(file), url)), `${file}: ${url} does not exist next to it`);
+      }
+    }
+  }
+});
+
+test('the HTML examples point to no Storybook-only paths', () => {
+  for (const file of llmsFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /(src|href)="\/(src|node_modules)\//, file);
+  }
+});
+
+test('every aria-labelledby and aria-describedby in an example points to an id in the same file', () => {
+  for (const file of llmsFiles()) {
+    const text = fs.readFileSync(file, 'utf8');
+    const ids = new Set([...text.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, refs] of text.matchAll(/ aria-(?:labelledby|describedby)="([^"]+)"/g)) {
+      for (const id of refs.split(/\s+/)) assert.ok(ids.has(id), `${file}: ${id} is referenced but not in the file`);
+    }
+  }
+});
+
+test('every deprecated export and member in the published types has its note, with the same text', () => {
+  const expected = [...publishedDeprecations(pkg.types)].filter(([name]) => !name.endsWith('Props'));
+  assert.ok(expected.length > 0, `no @deprecated found in ${pkg.types}`);
+  const notes = new Map(
+    llmsFiles()
+      .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/^> \*\*Deprecated: `([^`]+)`\.\*\* (.*)$/gm)])
+      .map(([, name, text]) => [name, text]),
+  );
+  for (const [name, text] of expected) assert.equal(notes.get(name), text, `note for ${name}`);
+  for (const name of notes.keys()) assert.ok(expected.some(([n]) => n === name), `${name} is not deprecated in the types`);
+});
+
+test('the hand-kept list of deprecated exports, and their compound members, all have a note', () => {
+  const text = llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  // DialogTrigger is also Dialog.Trigger, SearchButton also Search.Button.
+  const members = DEPRECATED.map((n) => n.match(/^(Dialog|Dropdown|Popover|Search)(\w+)$/)).filter(Boolean).map(([, a, b]) => `${a}.${b}`);
+  for (const name of [...DEPRECATED, ...members]) {
+    assert.match(text, new RegExp(`^> \\*\\*Deprecated: \`${name.replace('.', '\\.')}\`\\.\\*\\* \\S`, 'm'), name);
+  }
+});
+
+test('deprecation notes keep the replacement the types give', () => {
+  const text = llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  // Written out by hand from src: a multi-line JSDoc, a compound member, a re-export and a {@link}.
+  const expected = [
+    ['EXPERIMENTAL_AvatarStack', 'Use `AvatarStack`.'],
+    ['Dialog.Trigger', '`commandfor` set to the dialog\'s `id`'],
+    ['PopoverTriggerContext', '`popovertarget` set to the popover\'s `id`'],
+    ['Search', '[Search is being removed, what should you do?](https://designsystemet.no/en/blog/search-is-being-removed-what-should-you-do)'],
+  ];
+  for (const [name, part] of expected) {
+    const note = text.split('\n').find((l) => l.startsWith(`> **Deprecated: \`${name}\`.**`));
+    assert.ok(note?.includes(part), `${name}: ${note}`);
+  }
+  assert.doesNotMatch(text, /\{@link/);
+});
+
+test('empty elements stay empty, so CSS :empty still matches', () => {
+  for (const file of llmsFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /<([a-z][\w-]*)\b[^>]*>\s+<\/\1>/, file);
+  }
+});
+
+test('every component folder exported from src/index.ts has a file', () => {
+  const folders = new Set(
+    [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/from\s+'\.\/components\/([^']+)'/g)].map((m) => m[1]),
+  );
+  const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  for (const folder of folders) {
+    assert.ok(fs.existsSync(`dist/llms/components/${slug(folder)}.md`), `no llms file for ${folder}`);
+  }
+});
+
+test('every export in src/index.ts is named in the llms files', () => {
+  const names = [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(?:type\s+)?\{([^}]+)\}/g)].flatMap((m) =>
+    m[1].split(',').map((s) => s.trim().split(/\s+as\s+/).at(-1)).filter(Boolean),
+  );
+  const text = llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  const missing = names.filter((n) => !new RegExp(`\\b${n}\\b`).test(text));
+  assert.deepEqual(missing, [], `exports not named in any llms file: ${missing.join(', ')}`);
+});
+
+test('the hand-written files have no unfilled placeholders', () => {
+  for (const f of ['setup.md', 'rules.md']) {
+    assert.doesNotMatch(fs.readFileSync(`dist/llms/${f}`, 'utf8'), /\{\{\w+\}\}/, f);
+  }
+});
+
+test('npm pack ships every llms file', () => {
+  const [{ files }] = JSON.parse(execSync('npm pack --dry-run --json --ignore-scripts', { encoding: 'utf8' }));
+  const packed = new Set(files.map((f) => f.path));
+  for (const file of llmsFiles()) assert.ok(packed.has(file), `${file} is not in the package`);
+});

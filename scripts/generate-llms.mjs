@@ -1,0 +1,345 @@
+// Writes dist/llms.txt and dist/llms/** for agents, generated from the package source so it cannot drift:
+//   exports      src/index.ts
+//   deprecated   scripts/deprecated-exports.mjs, with the replacement from @deprecated in the published types
+//                (read with the TypeScript compiler, scripts/published-deprecations.mjs)
+//   props        metadata.json
+//   prose        the component .mdx
+//   HTML         every example story rendered on the server, i.e. what a page without JavaScript gets;
+//                Aksel icons are named instead of repeated, other SVG (logos, spinner, graphics) is kept
+//   colours      theme.css from @norwegianredcross/design-tokens
+// Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createServer } from 'vite';
+import react from '@vitejs/plugin-react';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { composeStories } from '@storybook/react';
+import * as akselIcons from '@navikt/aksel-icons';
+import { DEPRECATED } from './deprecated-exports.mjs';
+import { publishedDeprecations } from './published-deprecations.mjs';
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const pkg = readJson('package.json');
+const tokensPkg = readJson('node_modules/@norwegianredcross/design-tokens/package.json');
+const digdirCssVersion = readJson('node_modules/@digdir/designsystemet-css/package.json').version;
+const webDir = 'node_modules/@digdir/designsystemet-web';
+
+const DIST = 'dist';
+const OUT = path.join(DIST, 'llms');
+// LLMS_BASE points the links at a local server when testing the output before a release.
+const BASE = process.env.LLMS_BASE ?? `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/llms`;
+
+// The published types, wherever package.json says they are.
+const typesFile = pkg.types;
+if (!fs.existsSync(typesFile)) {
+  console.error(`${typesFile} is missing: run vite build first.`);
+  process.exit(1);
+}
+
+const folders = new Map();
+for (const m of fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/components\/([^']+)'/g)) {
+  const [, isType, names, folder] = m;
+  const entry = folders.get(folder) ?? { values: [], types: [] };
+  (isType ? entry.types : entry.values).push(...names.split(',').map((s) => s.trim()).filter(Boolean));
+  folders.set(folder, entry);
+}
+// Public exports outside src/components (the language context), listed in components.md.
+const otherExports = [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/(?!components\/)([^']+)'/g)]
+  .map(([, isType, names, from]) => `- ${isType ? 'Types ' : ''}${names.split(',').map((s) => `\`${s.trim()}\``).filter((s) => s !== '``').join(', ')} (from \`src/${from}\`)`)
+  .join('\n');
+const metadata = new Map(readJson('metadata.json').map((c) => [c.componentName, c]));
+const theme = fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css', 'utf8');
+const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map((m) => m[1]))];
+
+// @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
+const deprecation = publishedDeprecations(typesFile);
+
+// Custom elements and attributes whose behaviour comes from Digdir's web package, which React loads.
+const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
+  .flatMap((m) => m.declarations ?? [])
+  .map((d) => d.tagName)
+  .filter(Boolean);
+const webAttrs = ['data-tooltip', 'focusgroup', 'commandfor', 'data-clickdelegatefor'];
+
+// What plain HTML does without the JavaScript, and what to write instead.
+const fallbacks = [
+  [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
+  [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: every `ds-tabpanel` is visible. Add `hidden` to all panels except the selected one. The tabs cannot switch panels, and a link to a hidden panel does not show it, so content that must be reachable belongs on its own page.'],
+  [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript.'],
+  [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus. Render it at the top of the form after server-side validation, with links to the fields.'],
+  [({ needsAttrs }) => needsAttrs.includes('data-tooltip'), 'Tooltip: it does not appear. Do not put information only in a tooltip; the button still needs an `aria-label`.'],
+  [({ needsAttrs }) => needsAttrs.includes('commandfor'), 'Buttons with `commandfor`: the built-in commands (`show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`) work without JavaScript in current browsers; older browsers get them from the JavaScript. Custom commands that start with `--`, such as `--show-non-modal`, need JavaScript: use `show-modal` instead.'],
+  [({ needsAttrs }) => needsAttrs.includes('focusgroup'), 'Arrow keys do not move between the items; Tab and the native controls still work.'],
+  [({ clickableCard }) => clickableCard, 'Card: only the link itself is clickable, not the whole card.'],
+  [({ needsTags }) => needsTags.includes('ds-suggestion'), 'Suggestion: the list does not open or filter. Use a native `<select name>` with `<option>`s, or `<input name list>` with a `<datalist>`, so the choice is sent with the form.'],
+  [({ classes }) => (classes.has('ds-dropdown') || classes.has('ds-popover')) && !classes.has('rk-header'), 'Dropdown and popover: a button with `popovertarget` pointing to their `id` opens them, but they are not placed next to the button (they open in the top left corner), and `popover="manual"` ones do not close with Escape. Show the content in the page instead, or link to a page with it.'],
+  [({ readonlyChoice }) => readonlyChoice, 'Read-only checkboxes, radios, switches and selects: `readonly` does not stop the user from changing them. Show the value as text; if it must be sent with the form, use a hidden field and check it on the server.'],
+  [({ classes }) => classes.has('rk-donor'), 'Donor: the amount buttons and the Vipps button do nothing and the custom amount is not sent anywhere: amount and payment are handled by your callbacks. Without JavaScript, link to a donation page that works on its own, and replace every `href="#"` in the example with a real address.'],
+];
+const covered = ['ds-suggestion', 'ds-field', 'ds-tabs', 'ds-tablist', 'ds-tab', 'ds-tabpanel', 'ds-pagination', 'ds-error-summary'];
+
+// Aksel icon by its path data, so the HTML can name the icon instead of repeating the SVG.
+const iconKey = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('|');
+const iconNames = new Map();
+for (const [name, Icon] of Object.entries(akselIcons)) {
+  if (name.endsWith('Icon')) iconNames.set(iconKey(renderToStaticMarkup(React.createElement(Icon))), name);
+}
+
+const vite = await createServer({
+  configFile: false,
+  plugins: [react()],
+  server: { middlewareMode: true },
+  appType: 'custom',
+  logLevel: 'error',
+});
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, 'components'), { recursive: true });
+
+const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+// Whole description on one table line; @deprecated stays visible, internal @TODO notes go.
+const cell = (s) =>
+  String(s ?? '')
+    .split('\n')
+    .filter((l) => !/^\s*@TODO/.test(l))
+    .join(' ')
+    .replace(/@deprecated\s*/g, '**Deprecated:** ')
+    .replace(/\{@link\s+(\S+)\s*(?:\|\s*)?([^}]*)\}/g, (_, target, label) =>
+      /^https?:/.test(target) ? `[${label.trim() || target}](${target})` : '`' + target + '`',
+    )
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\|/g, '\\|');
+const code = (s) => '`' + s + '`';
+const rows = [];
+const warnings = [];
+// Links written for Storybook (/docs/<group>-<name>--docs) point to the component file whose folder or export is
+// <name>; the ids in the MDX do not always match Storybook's own.
+const docsIds = new Map();
+for (const [folder, ex] of folders) {
+  for (const n of [folder, ...ex.values]) docsIds.set(n.toLowerCase(), `components/${slug(folder)}.md`);
+}
+
+for (const [folder, ex] of folders) {
+  const dir = path.join('src/components', folder);
+  const files = fs.readdirSync(dir);
+  const mdxFile = files.find((f) => f.endsWith('.mdx'));
+  const storiesFile = files.find((f) => f.endsWith('.stories.tsx'));
+  let stories = {};
+  if (storiesFile) {
+    try {
+      const mod = await vite.ssrLoadModule('/' + path.join(dir, storiesFile));
+      stories = composeStories(mod);
+    } catch (e) {
+      warnings.push(`${folder}: stories could not be loaded (${e.message.split('\n')[0]})`);
+    }
+  }
+  const rendered = new Map();
+  const seenSvg = new Set();
+  const html = (name) => {
+    if (!rendered.has(name)) {
+      const consoleError = console.error;
+      console.error = (msg, ...args) =>
+        warnings.push(`${folder}: story ${name}: ${String(msg).replace(/%s/g, () => String(args.shift())).split('\n')[0]}`);
+      try {
+        rendered.set(
+          name,
+          renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
+            // CSS-module classes from the stories' own layout are not in the package stylesheet.
+            .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
+            // Storybook's own asset paths are not in the package.
+            .replace(/(src|href)="\/src\/assets\/(?:[\w-]+\/)*([^"/]+)"/g, '$1="/images/$2"')
+            .replace(/<svg([^>]*)>([\s\S]*?)<\/svg>/g, (svg, attrs, inner) => {
+              const name = iconNames.get(iconKey(svg));
+              // <title> and <desc> are the accessible name aria-labelledby points to; they stay.
+              const label = (inner.match(/<(title|desc)\b[\s\S]*?<\/\1>/g) ?? []).join('');
+              if (name) return `<svg${attrs}>${label}<!-- @navikt/aksel-icons ${name} --></svg>`;
+              if (seenSvg.has(svg)) return `<svg${attrs}>${label}<!-- same SVG content as the first one in this file --></svg>`;
+              seenSvg.add(svg);
+              return svg;
+            })
+            // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
+            .replace(/><(?!\/)/g, '>\n<'),
+        );
+      } catch (e) {
+        warnings.push(`${folder}: story ${name} could not be rendered on the server (${e.message.split('\n')[0]})`);
+        rendered.set(name, `<!-- ${name}: could not be rendered on the server -->`);
+      } finally {
+        console.error = consoleError;
+      }
+    }
+    return rendered.get(name);
+  };
+  // Test* stories exist for the test runner, not as examples.
+  const exampleStories = Object.keys(stories).filter((n) => !n.startsWith('Test'));
+  const allHtml = exampleStories.map(html).join('\n');
+  const classes = new Set([...allHtml.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  // Render again in the order the file is written, so "the first one in this file" is the first one shown.
+  rendered.clear();
+  seenSvg.clear();
+  if (/<ds-field[^>]*>(?:(?!<\/ds-field>)[\s\S])*<ds-field/.test(allHtml)) {
+    warnings.push(`${folder}: a story nests ds-field inside ds-field (a Textfield inside a Field?)`);
+  }
+  if (!exampleStories.length) warnings.push(`${folder}: no example stories, so no HTML`);
+
+  const deprecated = ex.values.filter((v) => DEPRECATED.includes(v));
+  const experimental = ex.values.filter((v) => v.startsWith('EXPERIMENTAL_') && !deprecated.includes(v));
+  const main = ex.values.find((v) => v === folder) ?? ex.values.find((v) => !v.startsWith('EXPERIMENTAL_')) ?? ex.values[0];
+  const status = deprecated.includes(main) ? 'deprecated' : main.startsWith('EXPERIMENTAL_') ? 'experimental' : 'stable';
+  const rkClasses = [...classes].filter((c) => c.startsWith('rk-'));
+  const dsClasses = [...classes].filter((c) => c.startsWith('ds-'));
+
+  let md = `---\ncomponent: ${main}\npackage: ${pkg.name}@${pkg.version}\nstatus: ${status}\ngenerated: true\n---\n\n# ${main}\n\n`;
+  const usable = ex.values.filter((v) => !DEPRECATED.includes(v));
+  if (usable.length) md += '```tsx\nimport { ' + usable.join(', ') + ` } from '${pkg.name}';\n` + '```\n\n';
+  if (ex.types.length) md += `Types: ${ex.types.map(code).join(', ')}.\n\n`;
+  for (const d of deprecated) {
+    const text = deprecation.get(d) ?? deprecation.get(`${main}.${d.slice(main.length)}`) ?? deprecation.get(main) ?? 'Do not use.';
+    md += `> **Deprecated: ${code(d)}.** ${text}\n\n`;
+  }
+  for (const [k, t] of deprecation) if (ex.values.some((v) => k.startsWith(v + '.'))) md += `> **Deprecated: ${code(k)}.** ${t}\n\n`;
+  if (experimental.length) md += `> Experimental: ${experimental.map(code).join(', ')}. The API can change in a minor release.\n\n`;
+  if (rkClasses.length) md += `Røde Kors component. Classes: ${rkClasses.slice(0, 8).map(code).join(', ')}${rkClasses.length > 8 ? ' …' : ''}.\n\n`;
+  else if (dsClasses.length) md += `Digdir Designsystemet component. Classes: ${dsClasses.slice(0, 6).map(code).join(', ')}, with ${code('data-*')} attributes.\n\n`;
+
+  const needsTags = webTags.filter((t) => allHtml.includes(`<${t}`));
+  const needsAttrs = webAttrs.filter((a) => allHtml.includes(` ${a}=`) || allHtml.includes(` ${a} `));
+  // Digdir's Card sets data-clickdelegatefor in the browser, so it never shows up in the rendered HTML.
+  const clickableCard = classes.has('ds-card');
+  // Digdir's readonly script enforces readonly on choices; the HTML attribute alone does nothing on them.
+  const readonlyChoice = /<(input[^>]*type="(checkbox|radio)"[^>]*|select[^>]*)\s(readonly=""|aria-readonly="true")/i.test(allHtml);
+  if (needsTags.length || needsAttrs.length || clickableCard || readonlyChoice || (classes.has('rk-donor') || ((classes.has('ds-dropdown') || classes.has('ds-popover')) && !classes.has('rk-header')))) {
+    const uses = [...needsTags.map((t) => code(`<${t}>`)), ...needsAttrs.map(code)];
+    md += '**Plain HTML needs JavaScript here.** ';
+    md += uses.length ? `Some of the HTML below uses ${uses.join(', ')}, whose behaviour comes from JavaScript. ` : '';
+    md += 'React brings it with the component. For plain HTML this package does not ship it yet (see setup.md). Without it:\n\n';
+    for (const [hit, text] of fallbacks) if (hit({ needsTags, needsAttrs, clickableCard, classes, readonlyChoice })) md += `- ${text}\n`;
+    const others = needsTags.filter((t) => !covered.includes(t));
+    if (others.length) md += `- ${others.map((t) => code(`<${t}>`)).join(', ')}: shows its static state only.\n`;
+    md += '\n';
+  }
+
+  // MDX prose, with every <Canvas of={X.Story} /> replaced by that story's HTML.
+  const shown = new Set();
+  if (mdxFile) {
+    const mdx = fs.readFileSync(path.join(dir, mdxFile), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    if (status !== 'deprecated') {
+      const used = [...DEPRECATED, ...[...deprecation.keys()].filter((k) => k.includes('.'))].filter((d) =>
+        new RegExp(`<${d.replace('.', '\\.')}[\\s>/]`).test(mdx),
+      );
+      if (used.length) warnings.push(`${folder}: ${mdxFile} shows deprecated ${used.join(', ')}`);
+    }
+    // MDX imports and doc blocks go; code inside fenced blocks stays as written.
+    md += mdx
+      .split(/(^```[\s\S]*?^```)/m)
+      .map((part) =>
+        part.startsWith('```')
+          ? part
+          : part
+              .replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*(\/\/.*)?$/gm, '')
+              .replace(/^\s*import\s+['"][^'"]+['"];?[ \t]*$/gm, '')
+              .replace(/^\s*<(Meta|Controls|Primary|ArgTypes)\b.*$/gm, ''),
+      )
+      .join('')
+      .replace(/^# .*\n/m, '')
+      .replace(/^#### /gm, '')
+      .replace(/<Canvas of=\{\w+\.(\w+)\}\s*\/>/g, (_, s) => {
+        if (!stories[s]) {
+          warnings.push(`${folder}: ${mdxFile} shows story ${s}, which does not exist`);
+          return '';
+        }
+        shown.add(s);
+        return '```html\n' + html(s) + '\n```';
+      })
+      .replace(/\n{3,}/g, '\n\n');
+  }
+  const rest = exampleStories.filter((n) => !shown.has(n));
+  if (rest.length) {
+    md += '\n\n## More examples (HTML)\n';
+    for (const n of rest) md += `\n### ${n.replace(/([a-z])([A-Z])/g, '$1 $2')}\n\n` + '```html\n' + html(n) + '\n```\n';
+  }
+
+  for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
+    const props = metadata.get(name)?.props;
+    if (!props?.length) continue;
+    md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
+    for (const p of props) {
+      md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(p.type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(p.description)} |\n`;
+    }
+  }
+
+  const file = `components/${slug(folder)}.md`;
+  fs.writeFileSync(path.join(OUT, file), md.trim().replace(/\n{3,}/g, '\n\n') + '\n');
+  rows.push({ main, status, file, replacement: deprecation.get(main) });
+}
+await vite.close();
+
+for (const r of rows) {
+  const f = path.join(OUT, r.file);
+  const text = fs.readFileSync(f, 'utf8').replace(/\]\(\/docs\/([\w-]+?)--docs\)/g, (all, id) => {
+    const name = id.split('-').at(-1);
+    const target = docsIds.get(name) ?? [...docsIds].find(([k]) => k.startsWith(name))?.[1];
+    if (target) return `](${BASE}/${target})`;
+    warnings.push(`${r.main}: link to Storybook page ${id}, which has no file here`);
+    return all;
+  });
+  fs.writeFileSync(f, text);
+}
+
+const link = (r) => `[${r.main}](${BASE}/${r.file})`;
+const list = (status) =>
+  rows
+    .filter((r) => r.status === status)
+    .map((r) => `- ${link(r)}${status === 'deprecated' && r.replacement ? ': ' + r.replacement : ''}`)
+    .join('\n') || '- none';
+fs.writeFileSync(
+  path.join(OUT, 'components.md'),
+  `# Components in ${pkg.name}@${pkg.version}\n\n${list('stable')}\n\n## Experimental\n\n${list('experimental')}\n\n## Deprecated, do not use\n\n${list('deprecated')}\n\n## Other exports\n\nSee setup.md for how to use them.\n\n${otherExports}\n`,
+);
+fs.writeFileSync(
+  path.join(OUT, 'colors.md'),
+  `# Colour scales in @norwegianredcross/design-tokens@${tokensPkg.version}\n\nSet with \`data-color="<scale>"\` on any element; children inherit it. An element with \`data-color-scheme\` goes back to \`hoved-beige\` unless it has its own \`data-color\`: see [rules.md](rules.md).\n\n${scales.map((s) => `- ${code(s)}`).join('\n')}\n`,
+);
+
+const peers = Object.entries(pkg.peerDependencies ?? {});
+const values = {
+  name: pkg.name,
+  version: pkg.version,
+  tokens: tokensPkg.version,
+  digdirCss: digdirCssVersion,
+  peerInstall: peers.filter(([n]) => n.startsWith('@digdir')).map(([n, r]) => `${n}@"${r}"`).join(' '),
+  peerList: peers.map(([n, r]) => `${code(n)} ${r}`).join(', '),
+};
+for (const f of ['setup.md', 'rules.md']) {
+  const text = fs.readFileSync(path.join('ai-context/llms', f), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => {
+    if (!(k in values)) throw new Error(`ai-context/llms/${f}: unknown placeholder ${m}`);
+    return values[k];
+  });
+  fs.writeFileSync(path.join(OUT, f), text);
+}
+
+fs.writeFileSync(
+  path.join(DIST, 'llms.txt'),
+  `# Røde Kors design system ${pkg.version}
+
+> React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet ${digdirCssVersion} and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
+
+Read the version installed in the project (package.json or the lockfile) and use the llms.txt of that version:
+\`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`, or \`node_modules/${pkg.name}/dist/llms.txt\`.
+Do not invent components, props, classes, data attributes or tokens. These files list the components and their own props; native HTML attributes and the full token set are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
+
+## Start here
+
+- [Setup](${BASE}/setup.md): install, peers, styles for React and plain HTML, icons, language
+- [Components](${BASE}/components.md): every export, with deprecated and experimental ones marked
+- [Colour scales](${BASE}/colors.md): the \`data-color\` values in this tokens version
+- [Rules](${BASE}/rules.md): how colour, scheme and size behave; your own layout; what not to override
+
+## Components
+
+${rows.filter((r) => r.status !== 'deprecated').map((r) => `- ${link(r)}${r.status === 'experimental' ? ' (experimental)' : ''}`).join('\n')}
+`,
+);
+
+for (const w of new Set(warnings)) console.warn(`! ${w}`);
+console.log(`✅ dist/llms.txt and ${rows.length} component files in dist/llms/`);

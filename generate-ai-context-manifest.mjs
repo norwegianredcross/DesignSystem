@@ -34,6 +34,7 @@ const manifest = {
     guideUrl: `${storybookBaseUrl}/AI_DESIGN_SYSTEM_GUIDE.md`,
     metadataUrl: `${storybookBaseUrl}/metadata.json`,
     manifestUrl: `${storybookBaseUrl}/ai-context.manifest.json`,
+    llmsUrl: `https://cdn.jsdelivr.net/npm/${packageJson.name}@${packageJson.version}/dist/llms.txt`,
     themeUrl: "https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css",
   },
   summary: {
