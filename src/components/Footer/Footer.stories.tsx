@@ -290,16 +290,16 @@ export const ContactVariant: Story = {
     ],
     contactPersons: [
       {
-        name: 'Eline Garberg',
+        name: 'Kari Nordmann',
         role: 'Prosjektleder',
-        email: 'eline.garberg@redcross.no',
-        phone: '453 55 776',
+        email: 'kari.nordmann@example.com',
+        phone: '400 00 000',
       },
       {
-        name: 'Elise Kaurin',
+        name: 'Ola Nordmann',
         role: 'Leder',
-        email: 'elise.kaurin@redcross.no',
-        phone: '911 08 838',
+        email: 'ola.nordmann@example.com',
+        phone: '400 00 001',
       },
     ],
     legalLinks: [
