@@ -83,17 +83,26 @@ const parsedMetadata = allComponentsInfo
   .map((component) => {
     console.log(`Processing: ${component.displayName}`);
 
+    // Deprecated data-color aliases (`export type FooterLegacyColor = 'primary'`) are left out of the
+    // allowed values and listed in deprecatedValues, so the guide and llms files don't offer them.
+    const legacyColors = [...fs.readFileSync(component.filePath, 'utf8').matchAll(/export type \w+LegacyColor = ([^;]+);/g)]
+      .flatMap((m) => [...m[1].matchAll(/'([\w-]+)'/g)].map((v) => v[1]));
+
     const props = Object.values(component.props).map((prop) => {
       // docgen reports literal unions as type name "enum" with the actual
       // members in type.value — dropping them left 48 props documented as
       // just "enum", useless to consumers and AI agents. Emit the real union.
       const isLiteralUnion = prop.type.name === 'enum' && Array.isArray(prop.type.value);
-      const type = isLiteralUnion
-        ? prop.type.value.map((v) => String(v.value).replace(/"/g, "'")).join(' | ')
+      const values = isLiteralUnion ? prop.type.value.map((v) => String(v.value).replace(/"/g, "'")) : null;
+      const deprecatedValues =
+        prop.name === 'data-color' && values ? legacyColors.filter((v) => values.includes(`'${v}'`)) : [];
+      const type = values
+        ? values.filter((v) => !deprecatedValues.includes(v.slice(1, -1))).join(' | ')
         : prop.type.name.replace(/"/g, "'");
       return {
         name: prop.name,
         type,
+        ...(deprecatedValues.length && { deprecatedValues }),
         description: prop.description,
         defaultValue: prop.defaultValue?.value ?? null,
         required: prop.required,

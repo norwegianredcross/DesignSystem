@@ -261,20 +261,16 @@ for (const [folder, ex] of folders) {
     for (const n of rest) md += `\n### ${n.replace(/([a-z])([A-Z])/g, '$1 $2')}\n\n` + '```html\n' + html(n) + '\n```\n';
   }
 
-  // Deprecated data-color aliases (`export type FooterLegacyColor = 'primary'`) are left out of the allowed values.
-  const legacy = [...fs.readFileSync(path.join(dir, 'index.tsx'), 'utf8').matchAll(/export type \w+LegacyColor = ([^;]+);/g)]
-    .flatMap((m) => [...m[1].matchAll(/'([\w-]+)'/g)].map((v) => v[1]));
   for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
     const props = metadata.get(name)?.props;
     if (!props?.length) continue;
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
     for (const p of props) {
-      let { type, description } = p;
-      if (p.name === 'data-color' && legacy.length) {
-        type = legacy.reduce((s, v) => s.replace(new RegExp(`\\s*\\|\\s*'${v}'`), ''), type);
-        description = `${description ?? ''} Deprecated aliases, do not use: ${legacy.map((v) => code(v)).join(', ')}.`.trim();
-      }
-      md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(description)} |\n`;
+      // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
+      const description = p.deprecatedValues
+        ? `${p.description ?? ''} Deprecated values, do not use: ${p.deprecatedValues.map((v) => code(`'${v}'`)).join(', ')}.`.trim()
+        : p.description;
+      md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(p.type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(description)} |\n`;
     }
   }
 

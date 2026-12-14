@@ -1733,7 +1733,10 @@
       },
       {
         "name": "data-color",
-        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'",
+        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
+        "deprecatedValues": [
+          "primary"
+        ],
         "description": "Theme scope for the header extension (top bar) — any real `data-color`\nscope from the design tokens. The extension background uses the scope's\nbase color with matching contrast text.",
         "defaultValue": "primary-color-red",
         "required": false
@@ -2075,7 +2078,11 @@
     "props": [
       {
         "name": "data-color",
-        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary' | 'additional'",
+        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
+        "deprecatedValues": [
+          "primary",
+          "additional"
+        ],
         "description": "Theme scope for the main section — any real `data-color` scope from the\ndesign tokens. The background uses the scope's tinted background token.",
         "defaultValue": "neutral",
         "required": false
@@ -2813,7 +2820,10 @@
     "props": [
       {
         "name": "data-color",
-        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'",
+        "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
+        "deprecatedValues": [
+          "primary"
+        ],
         "description": "Theme scope for the whole component — any real `data-color` scope from\nthe design tokens (same vocabulary as every other component).",
         "defaultValue": "primary-color-red",
         "required": false

@@ -1412,7 +1412,7 @@ import { Donor } from '@norwegianredcross/designsystem';
   avtalegiroLabel="Gi med avtalegiro" // valgfri, default Gi med avtalegiro: string
   currencySuffix="kr" // valgfri, default kr: string
   customAmountPlaceholder="Valgfritt beløp" // valgfri, default Valgfritt beløp: string
-  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
+  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' (deprecated, ikke bruk: 'primary')
   defaultAmount={345} // valgfri, default 345: number
   heartVariant="outlined" // valgfri, default outlined: 'filled' | 'outlined'
   impactMessage="En gave på {amount} bidrar til ..." // valgfri, default En gave på {amount} bidrar til ...: string
@@ -1437,7 +1437,7 @@ import { Footer } from '@norwegianredcross/designsystem';
   // columns — valgfri: { title: string; links: FooterLink[]; }[]
   // contactPersons — valgfri, default []: ContactPerson[]
   contactPersonsTitle="…" // valgfri: string
-  data-color="neutral" // valgfri, default neutral: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary' | 'additional'
+  data-color="neutral" // valgfri, default neutral: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' (deprecated, ikke bruk: 'primary', 'additional')
   email="post@redcross.no" // valgfri, default post@redcross.no: string
   hideNewsletter={false} // valgfri, default false: boolean
   // legalLinks — valgfri, default []: LegalLink[]
@@ -1495,7 +1495,7 @@ import { Header } from '@norwegianredcross/designsystem';
   ctaHref="…" // valgfri: string
   // ctaIcon — valgfri, default <HeartIcon aria-hidden />: ReactNode
   ctaLabel="…" // valgfri: string
-  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'primary'
+  data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' (deprecated, ikke bruk: 'primary')
   extensionColor="neutral" // valgfri: 'neutral' | 'primary' | 'tinted'
   // languageHrefs — valgfri: Partial<Record<Language, string>>
   loginHref="…" // valgfri: string

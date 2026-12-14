@@ -95,7 +95,10 @@ function formatPropLine(prop) {
     if (d.length > 40) d = `${d.slice(0, 37)}…`;
     defaultNote = `, default ${d}`;
   }
-  const note = `// ${optional}${defaultNote}: ${type}`;
+  const deprecatedValues = prop.deprecatedValues?.length
+    ? ` (deprecated, ikke bruk: ${prop.deprecatedValues.map((v) => `'${v}'`).join(', ')})`
+    : '';
+  const note = `// ${optional}${defaultNote}: ${type}${deprecatedValues}`;
 
   const value = examplePropValue(prop, type);
   if (value === null) {
