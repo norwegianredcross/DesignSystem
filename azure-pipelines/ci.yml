@@ -81,8 +81,12 @@ jobs:
         displayName: Test (full regresjon, alle stories + a11y)
         timeoutInMinutes: 20
 
+      # Bygget feiler også når generatoren for llms.txt finner docs-drift.
       - script: npm run build
         displayName: Bygg pakken
+
+      - script: npm run check:docs
+        displayName: Docs-sjekk (kodeeksempler kompilerer, tokens, klasser, farger og imports finnes)
 
       - script: npm run test:packaging
         displayName: Packaging smoke test (pack → install → computed styles)

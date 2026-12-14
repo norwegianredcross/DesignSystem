@@ -15,11 +15,13 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const TOKEN_PATTERN = /--ds-[a-zA-Z0-9-]+/g;
 
+// Alle temaene i design-tokens, så et nytt tema kommer med uten endring her.
+const TOKENS_DIR = 'node_modules/@norwegianredcross/design-tokens/design-tokens-build';
 const DEFINITION_SOURCES = [
-  'node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css',
-  'node_modules/@norwegianredcross/design-tokens/design-tokens-build/konferansesenter.css',
+  ...(fs.existsSync(path.join(ROOT, TOKENS_DIR))
+    ? fs.readdirSync(path.join(ROOT, TOKENS_DIR)).filter((f) => f.endsWith('.css')).map((f) => `${TOKENS_DIR}/${f}`)
+    : [`${TOKENS_DIR}/theme.css`]),
   'node_modules/@digdir/designsystemet-css/dist/src/index.css',
-  'node_modules/@digdir/designsystemet-css/dist/theme/designsystemet.css',
 ];
 
 const walk = (dir, extensions) => {

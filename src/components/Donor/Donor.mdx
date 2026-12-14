@@ -22,9 +22,14 @@ er 0 når en callback fyres.
 Importer `@norwegianredcross/designsystem/styles` i konsumentens layout. Donor injiserer ikke CSS.
 
 ```tsx
-import { Donor } from '@norwegianredcross/designsystem';
+import { Donor, type DonorProps } from '@norwegianredcross/designsystem';
 
-const DonationSection = () => (
+type Props = {
+  startVippsPayment: NonNullable<DonorProps['onVippsClick']>;
+  trackSelection: NonNullable<DonorProps['onAmountChange']>;
+};
+
+const DonationSection = ({ startVippsPayment, trackSelection }: Props) => (
   <Donor
     amounts={[
       { value: 220, label: '220 kr' },
@@ -33,8 +38,8 @@ const DonationSection = () => (
     ]}
     defaultAmount={345}
     impactMessage="En gave på {amount} bidrar til at Røde Kors kan hjelpe mennesker i nød"
-    onVippsClick={(amount, frequency) => startVippsPayment(amount, frequency)}
-    onAmountChange={(amount, frequency) => trackSelection(amount, frequency)}
+    onVippsClick={startVippsPayment}
+    onAmountChange={trackSelection}
   />
 );
 ```

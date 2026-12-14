@@ -61,10 +61,11 @@
   "scripts": {
     "build": "vite build && npm run copy-styles && node scripts/embed-color-types.mjs && npm run generate-llms",
     "copy-styles": "node scripts/build-styles.mjs",
-    "test:packaging": "node --test scripts/typecheck-published-types.test.mjs scripts/llms.test.mjs && node scripts/packaging-smoke.mjs",
+    "test:packaging": "node --test scripts/typecheck-published-types.test.mjs scripts/llms.test.mjs scripts/check-docs.test.mjs && node scripts/packaging-smoke.mjs",
     "clean": "rimraf dist",
     "lint": "eslint . --max-warnings=0",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "check:docs": "node scripts/check-docs-examples.mjs && node scripts/check-docs-claims.mjs",
     "check:tokens-current": "node scripts/check-tokens-current.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest run --config vitest.config.ts",

@@ -104,7 +104,9 @@ Alle tre er av som standard. `showUser` viser brukerblokken bare når `userName`
 Søket er et ekte `<form method="get">`. Med `searchHref="/sok"` går innsending til `/sok?q=<søk>` (parameteren kan endres med `searchParam`), og forslagene er lenker til `path`. Med `setPage` tar den over: innsending gir `setPage('search/<søk>')`, og et vanlig klikk på et forslag gir `setPage(path)`.
 
 ```tsx
-import { Header } from '@norwegianredcross/designsystem';
+import { Header, type HeaderSearchItem } from '@norwegianredcross/designsystem';
+
+const items: HeaderSearchItem[] = [{ id: 'forstehjelp', title: 'Førstehjelp', path: '/forstehjelp' }];
 
 <Header
   showSearch

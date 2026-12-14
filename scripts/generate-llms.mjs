@@ -18,6 +18,7 @@ import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { publishedDeprecations } from './published-deprecations.mjs';
+import { CANVAS, missingCanvasStories, nestsField, reportWarnings, resolveDocsLink, storybookIds } from './llms-drift.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const pkg = readJson('package.json');
@@ -116,6 +117,7 @@ const warnings = [];
 // Links written for Storybook (/docs/<group>-<name>--docs) point to the component file whose folder or export is
 // <name>; the ids in the MDX do not always match Storybook's own.
 const docsIds = new Map();
+const sbIds = storybookIds();
 for (const [folder, ex] of folders) {
   for (const n of [folder, ...ex.values]) docsIds.set(n.toLowerCase(), `components/${slug(folder)}.md`);
 }
@@ -177,7 +179,7 @@ for (const [folder, ex] of folders) {
   // Render again in the order the file is written, so "the first one in this file" is the first one shown.
   rendered.clear();
   seenSvg.clear();
-  if (/<ds-field[^>]*>(?:(?!<\/ds-field>)[\s\S])*<ds-field/.test(allHtml)) {
+  if (nestsField(allHtml)) {
     warnings.push(`${folder}: a story nests ds-field inside ds-field (a Textfield inside a Field?)`);
   }
   if (!exampleStories.length) warnings.push(`${folder}: no example stories, so no HTML`);
@@ -223,6 +225,9 @@ for (const [folder, ex] of folders) {
   const shown = new Set();
   if (mdxFile) {
     const mdx = fs.readFileSync(path.join(dir, mdxFile), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    for (const s of missingCanvasStories(mdx, Object.keys(stories))) {
+      warnings.push(`${folder}: ${mdxFile} shows story ${s}, which does not exist`);
+    }
     if (status !== 'deprecated') {
       const used = [...DEPRECATED, ...[...deprecation.keys()].filter((k) => k.includes('.'))].filter((d) =>
         new RegExp(`<${d.replace('.', '\\.')}[\\s>/]`).test(mdx),
@@ -243,11 +248,8 @@ for (const [folder, ex] of folders) {
       .join('')
       .replace(/^# .*\n/m, '')
       .replace(/^#### /gm, '')
-      .replace(/<Canvas of=\{\w+\.(\w+)\}\s*\/>/g, (_, s) => {
-        if (!stories[s]) {
-          warnings.push(`${folder}: ${mdxFile} shows story ${s}, which does not exist`);
-          return '';
-        }
+      .replace(CANVAS, (_, s) => {
+        if (!stories[s]) return '';
         shown.add(s);
         return '```html\n' + html(s) + '\n```';
       })
@@ -259,12 +261,20 @@ for (const [folder, ex] of folders) {
     for (const n of rest) md += `\n### ${n.replace(/([a-z])([A-Z])/g, '$1 $2')}\n\n` + '```html\n' + html(n) + '\n```\n';
   }
 
+  // Deprecated data-color aliases (`export type FooterLegacyColor = 'primary'`) are left out of the allowed values.
+  const legacy = [...fs.readFileSync(path.join(dir, 'index.tsx'), 'utf8').matchAll(/export type \w+LegacyColor = ([^;]+);/g)]
+    .flatMap((m) => [...m[1].matchAll(/'([\w-]+)'/g)].map((v) => v[1]));
   for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
     const props = metadata.get(name)?.props;
     if (!props?.length) continue;
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
     for (const p of props) {
-      md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(p.type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(p.description)} |\n`;
+      let { type, description } = p;
+      if (p.name === 'data-color' && legacy.length) {
+        type = legacy.reduce((s, v) => s.replace(new RegExp(`\\s*\\|\\s*'${v}'`), ''), type);
+        description = `${description ?? ''} Deprecated aliases, do not use: ${legacy.map((v) => code(v)).join(', ')}.`.trim();
+      }
+      md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(description)} |\n`;
     }
   }
 
@@ -277,10 +287,9 @@ await vite.close();
 for (const r of rows) {
   const f = path.join(OUT, r.file);
   const text = fs.readFileSync(f, 'utf8').replace(/\]\(\/docs\/([\w-]+?)--docs\)/g, (all, id) => {
-    const name = id.split('-').at(-1);
-    const target = docsIds.get(name) ?? [...docsIds].find(([k]) => k.startsWith(name))?.[1];
+    const target = resolveDocsLink(id, sbIds, docsIds);
     if (target) return `](${BASE}/${target})`;
-    warnings.push(`${r.main}: link to Storybook page ${id}, which has no file here`);
+    warnings.push(`${r.main}: link to Storybook page ${id}, which does not exist or has no file here`);
     return all;
   });
   fs.writeFileSync(f, text);
@@ -341,5 +350,5 @@ ${rows.filter((r) => r.status !== 'deprecated').map((r) => `- ${link(r)}${r.stat
 `,
 );
 
-for (const w of new Set(warnings)) console.warn(`! ${w}`);
+if (reportWarnings(warnings)) process.exit(1);
 console.log(`✅ dist/llms.txt and ${rows.length} component files in dist/llms/`);

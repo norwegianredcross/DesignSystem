@@ -21,8 +21,9 @@ npm install @norwegianredcross/designsystem
 ```tsx
 // src/app/layout.tsx
 import '@norwegianredcross/designsystem/styles';
+import type { ReactNode } from 'react';
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="no"><body>{children}</body></html>;
 }
 ```
@@ -36,7 +37,7 @@ import { Alert } from '@norwegianredcross/designsystem';
 
 export function Example() {
   return (
-    <Alert variant="info">
+    <Alert data-color="info">
       Dette er et varsel fra Røde Kors Design System.
     </Alert>
   );
