@@ -16,6 +16,12 @@ React / Next.js, once in the root layout:
 import '{{name}}/styles';
 ```
 
+The package is marked `"use client"`, so a Next.js Server Component can import and render the components. It
+cannot reach compound members across that boundary: `<Field.Description>` fails in a Server Component. Use the
+flat export instead (`FieldDescription`, `DialogBlock`, `ListItem`); every component file lists them in its
+import line. These have members with no flat export, so render them from your own file marked `"use client"`:
+{{compoundOnly}}.
+
 Plain HTML without a bundler: `dist/styles.css` imports the other files by package name, which a browser
 cannot resolve, so link the three files directly, in this order, and add the font yourself. The package does not
 ship one browser-ready file yet.
@@ -93,10 +99,13 @@ provider but then always gives Norwegian, and `setLanguage` does nothing: switch
 
 ## Colour and mode
 
-Put the scale and the mode on the same element, usually `<html>`:
+Put the scale and the mode on the same element, usually `<html>`. The page scale is `hoved-beige`; red is for the
+main action on a page, set on that button:
 
 ```html
-<html lang="no" data-color="primary-color-red" data-color-scheme="light">
+<html lang="no" data-color="hoved-beige" data-color-scheme="light">
+  …
+  <button class="ds-button" data-variant="primary" data-color="red-cta" type="submit">Bli frivillig</button>
 ```
 
 See [colors.md](colors.md) for every scale in this version, and [rules.md](rules.md) for how they inherit.

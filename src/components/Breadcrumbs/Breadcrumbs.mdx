@@ -109,7 +109,7 @@ import {
 
 ## Tilgjengelighet
 
-En `Breadcrumbs`-komponent er wrappet i et `<nav>`-element og må ha et `aria-label` (f.eks. "Du er her") for å identifisere den som en navigasjons-region for skjermlesere.
+`Breadcrumbs` må ha et `aria-label` (f.eks. "Du er her"). JavaScript-en gir den `role="navigation"`, slik at skjermlesere finner den som en navigasjons-region, og setter `aria-current="page"` på lenken til gjeldende side. Uten JavaScript setter du begge selv.
 
-* **Gjeldende side:** Det siste elementet i stien representerer den nåværende siden. Hvis det er en lenke (som i våre eksempler), er det god praksis å legge til `aria-current="page"` for å tydelig indikere dette for hjelpeteknologi.
+* **Gjeldende side:** Det siste elementet i stien representerer den nåværende siden. JavaScript-en markerer lenken til den med `aria-current="page"`; uten JavaScript setter du det selv.
 * **Tastaturnavigasjon:** Alle klikkbare lenker i stien må være fullt navigerbare og klikkbare med tastatur.

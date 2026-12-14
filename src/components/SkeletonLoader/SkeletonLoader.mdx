@@ -28,7 +28,7 @@ Du kan bygge opp komponenter og seksjoner ved å kombinere flere skeletons slik 
 ## Kodeeksempler
 
 ### Skalering
-Alle varianter støtter `width` og `height`. Verdier kan være tall eller CSS‑enheter som `px`, `%`, `em` osv.
+`rectangle` og `circle` støtter `width` og `height`. Verdier kan være tall eller CSS‑enheter som `px`, `%`, `em` osv.
 <Canvas of={SkeletonStories.BasicRectangle} />
 
 ### Størrelse fra children
@@ -36,7 +36,7 @@ Skeleton kan også skaleres etter innholdet du legger som `children`.
 <Canvas of={SkeletonStories.SizedByChildren} />
 
 ### `variant="text"`
-Tekstvarianten skalerer etter lokal fontstørrelse. Bruk gjerne flere linjer og sett `width`/`characters` for å etterligne forventet tekstmengde.
+Tekstvarianten skalerer etter lokal fontstørrelse. `width` er her et antall tegn (et tall, ikke en CSS-verdi), og `height` brukes ikke. Bruk gjerne flere linjer med ulik `width` for å etterligne forventet tekstmengde. `characters` er utfaset og gjør ingenting.
 <Canvas of={SkeletonStories.MimickingText} />
 <Canvas of={SkeletonStories.TextWithCharacters} />
 

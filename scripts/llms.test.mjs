@@ -178,3 +178,40 @@ test('an export the types mark experimental is listed as experimental', () => {
   for (const name of ['Suggestion', 'EXPERIMENTAL_FileUpload']) assert.match(experimental, new RegExp(`\\b${name}\\b`), name);
   assert.match(fs.readFileSync('dist/llms/components/suggestion.md', 'utf8'), /^status: experimental$/m);
 });
+
+test('the front matter of every component file is plain YAML', () => {
+  for (const file of llmsFiles().filter((f) => f.includes('/components/'))) {
+    const [, front] = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n/) ?? [];
+    assert.ok(front, `${file}: no front matter`);
+    // A plain scalar may not start with @ or another YAML indicator, so anything else is quoted.
+    for (const line of front.split('\n')) assert.match(line, /^[a-z]+: (?:[\w.-]+|"[^"\\]*")$/, `${file}: ${line}`);
+  }
+});
+
+test('every stories file of a component is in its llms file', () => {
+  const radio = fs.readFileSync('dist/llms/components/radio.md', 'utf8');
+  for (const name of ['Advanced Single', 'Advanced Radio Group', 'Advanced With Error', 'Advanced Inline']) {
+    assert.match(radio, new RegExp(`^### ${name}$`, 'm'), name);
+  }
+});
+
+test('every exported component with props of its own has a props table', () => {
+  const field = fs.readFileSync('dist/llms/components/field.md', 'utf8');
+  assert.match(field, /^## Props: FieldCounter$/m);
+  assert.match(field, /^\| `limit` \(required\) \| `number` \|/m);
+  assert.match(fs.readFileSync('dist/llms/components/card.md', 'utf8'), /^## Props: CardBlock$/m);
+});
+
+test('no HTML example is empty', () => {
+  for (const file of llmsFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /```html\n\s*```/, file);
+  }
+});
+
+test('the plain-HTML notes cover the names and landmarks the JavaScript adds', () => {
+  const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
+  assert.match(read('dialog'), /^- Dialog: .*aria-labelledby/m);
+  assert.match(read('breadcrumbs'), /^- Breadcrumbs: .*role="navigation".*aria-current="page"/m);
+  assert.match(read('pagination'), /^- Pagination: .*role="navigation"/m);
+  assert.match(read('checkbox'), /^- "Select all" checkboxes/m);
+});

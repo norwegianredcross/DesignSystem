@@ -17,7 +17,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
-import { publishedDeprecations, publishedDocs } from './published-deprecations.mjs';
+import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import { CANVAS, missingCanvasStories, nestsField, reportWarnings, resolveDocsLink, storybookIds } from './llms-drift.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -56,6 +56,11 @@ const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map(
 // @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
 const deprecation = publishedDeprecations(typesFile);
 const docs = publishedDocs(typesFile);
+// Component exports with no record in metadata.json get their props from the published types instead.
+const typeProps = publishedProps(
+  typesFile,
+  [...folders.values()].flatMap((f) => f.values).filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v) && !metadata.get(v)?.props?.length),
+);
 const isExperimental = (name) => name.startsWith('EXPERIMENTAL_') || docs.get(name)?.experimental;
 // The first sentence, or the first two when the first is too short to say what the component is for. A sentence
 // ends at . ! or ? before a capital or the end, so abbreviations such as "f.eks. uleste" do not end it.
@@ -77,7 +82,10 @@ const webAttrs = ['data-tooltip', 'focusgroup', 'commandfor', 'data-clickdelegat
 const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
   [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: every `ds-tabpanel` is visible. Add `hidden` to all panels except the selected one. The tabs cannot switch panels, and a link to a hidden panel does not show it, so content that must be reachable belongs on its own page.'],
-  [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript.'],
+  [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript. Add `role="navigation"` to `<ds-pagination>` yourself, and keep its `aria-label`.'],
+  [({ needsTags }) => needsTags.includes('ds-breadcrumbs'), 'Breadcrumbs: add `role="navigation"` to `<ds-breadcrumbs>`, keep its `aria-label`, and put `aria-current="page"` on the link to the current page (the last one in the list).'],
+  [({ allHtml }) => allHtml.includes('<dialog'), 'Dialog: it gets no accessible name from its heading. Give the heading an `id` and the `<dialog>` `aria-labelledby` pointing to it, or give the `<dialog>` an `aria-label`.'],
+  [({ allHtml }) => /<input[^>]*type="checkbox"[^>]*value=""/.test(allHtml), '"Select all" checkboxes do nothing: they cannot check the others or show the mixed state. Leave the "select all" checkbox out and keep the individual choices.'],
   [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus. Render it at the top of the form after server-side validation, with links to the fields.'],
   [({ needsAttrs }) => needsAttrs.includes('data-tooltip'), 'Tooltip: it does not appear. Do not put information only in a tooltip; the button still needs an `aria-label`.'],
   [({ needsAttrs }) => needsAttrs.includes('commandfor'), 'Buttons with `commandfor`: the built-in commands (`show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`) work without JavaScript in current browsers; older browsers get them from the JavaScript. Custom commands that start with `--`, such as `--show-non-modal`, need JavaScript: use `show-modal` instead.'],
@@ -88,7 +96,7 @@ const fallbacks = [
   [({ readonlyChoice }) => readonlyChoice, 'Read-only checkboxes, radios, switches and selects: `readonly` does not stop the user from changing them. Show the value as text; if it must be sent with the form, use a hidden field and check it on the server.'],
   [({ classes }) => classes.has('rk-donor'), 'Donor: the amount buttons and the Vipps button do nothing and the custom amount is not sent anywhere: amount and payment are handled by your callbacks. Without JavaScript, link to a donation page that works on its own, and replace every `href="#"` in the example with a real address.'],
 ];
-const covered = ['ds-suggestion', 'ds-field', 'ds-tabs', 'ds-tablist', 'ds-tab', 'ds-tabpanel', 'ds-pagination', 'ds-error-summary'];
+const covered = ['ds-suggestion', 'ds-field', 'ds-tabs', 'ds-tablist', 'ds-tab', 'ds-tabpanel', 'ds-pagination', 'ds-breadcrumbs', 'ds-error-summary'];
 
 // Aksel icon by its path data, so the HTML can name the icon instead of repeating the SVG.
 const iconKey = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('|');
@@ -136,14 +144,21 @@ for (const [folder, ex] of folders) {
   const dir = path.join('src/components', folder);
   const files = fs.readdirSync(dir);
   const mdxFile = files.find((f) => f.endsWith('.mdx'));
-  const storiesFile = files.find((f) => f.endsWith('.stories.tsx'));
+  // <Folder>.stories.tsx first; the stories of any other file (Radio/Advanced) are named after the last part of
+  // its title, so AdvancedSingle does not clash with Single.
+  const storiesFiles = files
+    .filter((f) => f.endsWith('.stories.tsx'))
+    .sort((a, b) => (b === `${folder}.stories.tsx`) - (a === `${folder}.stories.tsx`));
   let stories = {};
-  if (storiesFile) {
+  for (const [i, storiesFile] of storiesFiles.entries()) {
     try {
       const mod = await vite.ssrLoadModule('/' + path.join(dir, storiesFile));
-      stories = composeStories(mod);
+      const section = i === 0 ? '' : (mod.default?.title ?? storiesFile).split('/').at(-1).replace(/\W/g, '');
+      for (const [name, story] of Object.entries(composeStories(mod))) {
+        if (!name.startsWith('Test')) stories[section + name] = story;
+      }
     } catch (e) {
-      warnings.push(`${folder}: stories could not be loaded (${e.message.split('\n')[0]})`);
+      warnings.push(`${folder}: stories in ${storiesFile} could not be loaded (${e.message.split('\n')[0]})`);
     }
   }
   const rendered = new Map();
@@ -171,7 +186,9 @@ for (const [folder, ex] of folders) {
               return svg;
             })
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
-            .replace(/><(?!\/)/g, '>\n<'),
+            .replace(/><(?!\/)/g, '>\n<') ||
+            // A component that waits for the browser (DatePicker with callbacks) renders nothing on the server.
+            `<!-- ${name}: renders nothing without JavaScript; it only appears in the browser with React -->`,
         );
       } catch (e) {
         warnings.push(`${folder}: story ${name} could not be rendered on the server (${e.message.split('\n')[0]})`);
@@ -182,8 +199,8 @@ for (const [folder, ex] of folders) {
     }
     return rendered.get(name);
   };
-  // Test* stories exist for the test runner, not as examples.
-  const exampleStories = Object.keys(stories).filter((n) => !n.startsWith('Test'));
+  // Test* stories exist for the test runner, not as examples; they were left out when loading.
+  const exampleStories = Object.keys(stories);
   const allHtml = exampleStories.map(html).join('\n');
   const classes = new Set([...allHtml.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
   // Render again in the order the file is written, so "the first one in this file" is the first one shown.
@@ -201,7 +218,7 @@ for (const [folder, ex] of folders) {
   const rkClasses = [...classes].filter((c) => c.startsWith('rk-'));
   const dsClasses = [...classes].filter((c) => c.startsWith('ds-'));
 
-  let md = `---\ncomponent: ${main}\npackage: ${pkg.name}@${pkg.version}\nstatus: ${status}\ngenerated: true\n---\n\n# ${main}\n\n`;
+  let md = `---\ncomponent: ${main}\npackage: "${pkg.name}@${pkg.version}"\nstatus: ${status}\ngenerated: true\n---\n\n# ${main}\n\n`;
   const usable = ex.values.filter((v) => !DEPRECATED.includes(v));
   if (usable.length) md += '```tsx\nimport { ' + usable.join(', ') + ` } from '${pkg.name}';\n` + '```\n\n';
   if (ex.types.length) md += `Types: ${ex.types.map(code).join(', ')}.\n\n`;
@@ -220,12 +237,13 @@ for (const [folder, ex] of folders) {
   const clickableCard = classes.has('ds-card');
   // Digdir's readonly script enforces readonly on choices; the HTML attribute alone does nothing on them.
   const readonlyChoice = /<(input[^>]*type="(checkbox|radio)"[^>]*|select[^>]*)\s(readonly=""|aria-readonly="true")/i.test(allHtml);
-  if (needsTags.length || needsAttrs.length || clickableCard || readonlyChoice || (classes.has('rk-donor') || ((classes.has('ds-dropdown') || classes.has('ds-popover')) && !classes.has('rk-header')))) {
+  const fallbackFacts = { needsTags, needsAttrs, clickableCard, classes, readonlyChoice, allHtml };
+  if (fallbacks.some(([hit]) => hit(fallbackFacts)) || needsTags.length || needsAttrs.length) {
     const uses = [...needsTags.map((t) => code(`<${t}>`)), ...needsAttrs.map(code)];
     md += '**Plain HTML needs JavaScript here.** ';
     md += uses.length ? `Some of the HTML below uses ${uses.join(', ')}, whose behaviour comes from JavaScript. ` : '';
     md += 'React brings it with the component. For plain HTML this package does not ship it yet (see setup.md). Without it:\n\n';
-    for (const [hit, text] of fallbacks) if (hit({ needsTags, needsAttrs, clickableCard, classes, readonlyChoice })) md += `- ${text}\n`;
+    for (const [hit, text] of fallbacks) if (hit(fallbackFacts)) md += `- ${text}\n`;
     const others = needsTags.filter((t) => !covered.includes(t));
     if (others.length) md += `- ${others.map((t) => code(`<${t}>`)).join(', ')}: shows its static state only.\n`;
     md += '\n';
@@ -276,8 +294,13 @@ for (const [folder, ex] of folders) {
   }
 
   for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
-    const props = metadata.get(name)?.props;
-    if (!props?.length) continue;
+    const props = metadata.get(name)?.props?.length ? metadata.get(name).props : typeProps.get(name);
+    if (!props?.length) {
+      if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
+        warnings.push(`${folder}: no props for ${name}`);
+      }
+      continue;
+    }
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
     for (const p of props) {
       // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
@@ -357,6 +380,14 @@ fs.writeFileSync(
   `# Colour scales in @norwegianredcross/design-tokens@${tokensPkg.version}\n\nSet with \`data-color="<scale>"\` on any element; children inherit it. An element with \`data-color-scheme\` goes back to \`hoved-beige\` unless it has its own \`data-color\`: see [rules.md](rules.md).\n\n${scales.map((s) => `- ${code(s)}`).join('\n')}\n`,
 );
 
+// Compounds with members a Server Component cannot reach, because they have no flat export (Suggestion.Input).
+const allValues = new Set([...folders.values()].flatMap((f) => f.values));
+const compoundOnly = [...compoundMembers(typesFile)]
+  .filter(([name]) => allValues.has(name) && !DEPRECATED.includes(name))
+  .map(([name, members]) => [name, members.filter((m) => !allValues.has(name + m) && !deprecation.has(`${name}.${m}`))])
+  .filter(([, members]) => members.length)
+  .map(([name, members]) => `${code(name)} (${members.map((m) => code(`${name}.${m}`)).join(', ')})`)
+  .join(', ');
 const peers = Object.entries(pkg.peerDependencies ?? {});
 const values = {
   name: pkg.name,
@@ -365,6 +396,7 @@ const values = {
   digdirCss: digdirCssVersion,
   peerInstall: peers.filter(([n]) => n.startsWith('@digdir')).map(([n, r]) => `${n}@"${r}"`).join(' '),
   peerList: peers.map(([n, r]) => `${code(n)} ${r}`).join(', '),
+  compoundOnly: compoundOnly || 'none',
 };
 for (const f of ['setup.md', 'rules.md']) {
   const text = fs.readFileSync(path.join('ai-context/llms', f), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => {
