@@ -7,13 +7,14 @@
 #                `latest` flyttes ikke, og ^-ranges plukker ikke opp
 #                prerelease-versjoner, så ingen forbrukere får den.
 #                Pusher ingenting til git.
-#   release    – bump, changelog,
-#                AI-artefakter, atomisk push av commit + tag til main,
-#                og først deretter publisering, slik at git og npm aldri
-#                kommer ut av synk.
+#   release    – bump, changelog, AI-artefakter, push av commit og tag til
+#                main, og først deretter publisering. Feiler publiseringen,
+#                ligger commit og tag på main uten versjonen på npm, og
+#                versjonen må publiseres for hånd fra taggen. En ny kjøring
+#                bumper til neste versjon.
 #
 # Publisering skjer med et granular npm-token fra variable group
-# `npm-publish` (secret `NPM_TOKEN`), begrenset til @norwegianredcross/designsystem.
+# `npm-publish` (secret `NPM_TOKEN`); se README for tilgangen.
 # Azure Pipelines støttes ikke som trusted publisher, og npm fjerner direkte
 # publisering med bypass-2FA-tokens fra januar 2027 – da må release-modusen
 # over på `npm stage publish`, der en maintainer godkjenner med 2FA.
@@ -91,9 +92,7 @@ jobs:
       - script: npm ci
         displayName: Installer avhengigheter
 
-      # Testpolicy: ingenting publiseres utestet (se TESTING.md). Til Azure
-      # har sin egen CI-pipeline tar release med packaging-testen og
-      # token-sjekken, som på GitHub bare kjørte i CI.
+      # Testpolicy: ingenting publiseres utestet (se TESTING.md).
       - script: npm run lint
         displayName: Lint
 
@@ -114,12 +113,6 @@ jobs:
       - script: npm test
         displayName: Test (full regresjon)
 
-      - script: npm run build
-        displayName: Bygg pakken
-
-      - script: npm run test:packaging
-        displayName: Packaging smoke test
-
       - bash: |
           set -euo pipefail
           OLD=$(node -p "require('./package.json').version")
@@ -132,6 +125,27 @@ jobs:
           echo "@norwegianredcross/designsystem $OLD → $NEW"
           echo "##vso[task.setvariable variable=NEW_VERSION]$NEW"
         displayName: Versjonsbump
+
+      # AI-artefaktene bærer pakkeversjonen, og llms-generatoren leser
+      # metadata.json; de lages derfor før bygget, så pakken og release-
+      # commiten får de samme.
+      - bash: |
+          set -euo pipefail
+          npm run generate-metadata
+          npm run update-ai-guide-components
+          npm run generate-ai-context-manifest
+        displayName: AI-artefakter for den nye versjonen
+
+      # Bygg og sjekk etter bumpen: llms-filene har versjonen i lenkene og front
+      # matter, så det er den nye versjonen som må sjekkes før noe pushes.
+      - script: npm run build
+        displayName: Bygg pakken
+
+      - script: npm run check:docs
+        displayName: Docs-sjekk (kodeeksempler kompilerer, tokens, klasser, farger og imports finnes)
+
+      - script: npm run test:packaging
+        displayName: Packaging smoke test (pack → install → computed styles)
 
       - ${{ if eq(parameters.mode, 'release') }}:
           - bash: |
@@ -152,8 +166,8 @@ jobs:
               fi
             displayName: Changelog
 
-          # AI-artefaktene bærer pakkeversjonen; uten regenerering feiler
-          # artefakt-sjekken på hver branch kuttet fra main etter en release.
+          # AI-artefaktene er laget for den nye versjonen over; uten dem i
+          # commiten feiler artefakt-sjekken på hver branch kuttet fra main.
           # Azure Repos støtter ikke `git push --atomic`, så main og taggen
           # pushes hver for seg – main først. Har main flyttet seg siden
           # kjøringen startet, avvises den som non-fast-forward og ingenting
@@ -163,9 +177,6 @@ jobs:
               set -euo pipefail
               git config user.name "$(Build.RequestedFor)"
               git config user.email "$(Build.RequestedForEmail)"
-              npm run generate-metadata
-              npm run update-ai-guide-components
-              npm run generate-ai-context-manifest
               git add package.json package-lock.json CHANGELOG.md metadata.json AI_DESIGN_SYSTEM_GUIDE.md ai-context.manifest.json
               git commit -m "chore(release): v$(NEW_VERSION)"
               git tag -a "v$(NEW_VERSION)" -m "v$(NEW_VERSION)"
@@ -173,6 +184,9 @@ jobs:
               git push origin "refs/tags/v$(NEW_VERSION)"
             displayName: Commit, tag og push
 
+      # --ignore-scripts: publiser bygget som ble sjekket over (packaging-testen
+      # pakker også uten prepack), uten å bygge på nytt etter at commit og tag
+      # er pushet.
       # Idempotent: finnes versjonen allerede, hoppes publiseringen over i
       # stedet for å feile på EPUBLISHCONFLICT. Tokenet skrives til en
       # midlertidig .npmrc utenfor repoet og slettes når steget er ferdig.
@@ -184,16 +198,16 @@ jobs:
           fi
           case "${{ parameters.mode }}" in
             dry-run)
-              npm publish --dry-run
+              npm publish --ignore-scripts --dry-run
               ;;
             prerelease|release)
               NPMRC="$(Agent.TempDirectory)/publish.npmrc"
               trap 'rm -f "$NPMRC"' EXIT
               printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$NPMRC"
               if [ "${{ parameters.mode }}" = "prerelease" ]; then
-                npm publish --tag next --userconfig "$NPMRC"
+                npm publish --ignore-scripts --tag next --userconfig "$NPMRC"
               else
-                npm publish --userconfig "$NPMRC"
+                npm publish --ignore-scripts --userconfig "$NPMRC"
               fi
               ;;
           esac
@@ -207,8 +221,8 @@ jobs:
       # Pakkedokumentet caches både av npm og av npm sitt CDN i flere minutter,
       # og sjekken før publisering har allerede hentet det – derfor spørres det
       # direkte etter versjonen, med en parameter som omgår cachen. Er den ikke
-      # synlig etter tre minutter, er det en advarsel: releasen er da allerede
-      # publisert, og tagget på main.
+      # synlig etter tre minutter, er det en advarsel: versjonen er da allerede
+      # publisert (og i release-modus tagget på main).
       - ${{ if ne(parameters.mode, 'dry-run') }}:
           - bash: |
               set -uo pipefail

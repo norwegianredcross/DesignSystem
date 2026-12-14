@@ -575,6 +575,6 @@ longer accept tokens. The normal patch/minor/major version sequence continues.
 
 The migration lockfile resolves `@norwegianredcross/design-tokens@1.0.50` from
 the public npm registry. Use `npm ci` for the release checkout, followed by lint,
-token checks, typecheck, the full test suite, package and Storybook builds, and
-`npm run test:packaging`. Local tarball testing alone does not replace a clean
+token checks, typecheck and the full test suite; after the version bump, the
+package build, `npm run check:docs` and `npm run test:packaging`. Local tarball testing alone does not replace a clean
 installation of the registry dependencies.

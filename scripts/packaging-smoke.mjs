@@ -269,8 +269,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rk-pack-smoke-'));
 console.log(`Arbeidskatalog: ${tmp}`);
 
 try {
-  // 1. Pakk biblioteket slik npm publish ville gjort
-  const packOutput = execSync(`npm pack --pack-destination ${JSON.stringify(tmp)}`, { cwd: ROOT })
+  // 1. Pakk biblioteket slik release-pipelinen publiserer det: bygget som ligger i dist/, uten at prepack bygger
+  //    på nytt. Kjør `npm run build` først.
+  const packOutput = execSync(`npm pack --ignore-scripts --pack-destination ${JSON.stringify(tmp)}`, { cwd: ROOT })
     .toString()
     .trim()
     .split('\n')

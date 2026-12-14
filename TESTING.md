@@ -188,7 +188,7 @@ cover all three. The theme switch and callback-only actions are client enhanceme
 Applications need real navigation URLs. The packaged Header remains a Client
 Component; these tests establish its HTML baseline, not a server-only implementation.
 
-`npm run test:packaging` also builds the packed library in the Next.js App Router
+`npm run test:packaging` packs what is in `dist/` without rebuilding, so run `npm run build` first. It also builds the packed library in the Next.js App Router
 fixture at `tests/fixtures/next-header`. Its async page, layout and slotted menu
 import `server-only`; the Header must work without marking those files
 `use client`. The production output is exercised with JavaScript enabled and
