@@ -318,15 +318,17 @@ for (const [folder, ex] of folders) {
   }
 
   for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
-    // metadata.json first. From the published types: every prop when metadata has none, otherwise only the
-    // required ones it lacks (a required children); optional ones would bring descriptions written for another
-    // component (Textfield's role, from Input).
+    // metadata.json first, then the props it lacks from the published types (a required children). A prop only
+    // Digdir declares keeps its row but not its description, which may be written for another component
+    // (Input's role, on Textfield).
     const known = metadata.get(name)?.props ?? [];
     const fromTypes = typeProps.get(name) ?? [];
     const oneOf = fromTypes.oneOf;
     const props = [
       ...known,
-      ...fromTypes.filter((p) => !known.some((k) => k.name === p.name) && (!known.length || p.required || oneOf?.includes(p.name))),
+      ...fromTypes
+        .filter((p) => !known.some((k) => k.name === p.name))
+        .map((p) => (known.length && p.fromDigdir ? { ...p, description: '' } : p)),
     ];
     if (!props?.length) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {

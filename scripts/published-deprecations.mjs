@@ -103,7 +103,8 @@ export function publishedProps(typesFile, names) {
       return type.isUnion() ? type.types : [type];
     });
     const byName = new Map();
-    for (const variant of variants) {
+    // Variants are counted by position: two overloads can share one type object.
+    for (const [index, variant] of variants.entries()) {
       for (const p of variant.getProperties()) {
         // Attributes Digdir adds to every HTML element (popovertarget) are not the component's own.
         const own = (p.declarations ?? []).some(
@@ -118,7 +119,7 @@ export function publishedProps(typesFile, names) {
           .filter((t) => t !== 'undefined')
           .join(' | ');
         if (text) entry.types.add(text);
-        if (!(p.flags & ts.SymbolFlags.Optional)) entry.requiredIn.add(variant);
+        if (!(p.flags & ts.SymbolFlags.Optional)) entry.requiredIn.add(index);
         byName.set(p.name, entry);
       }
     }
@@ -139,13 +140,15 @@ export function publishedProps(typesFile, names) {
         required: requiredIn.size === variants.length,
         defaultValue: defaultText && defaultText !== 'undefined' ? defaultText : null,
         description: deprecated ? `@deprecated ${deprecated} ${doc}`.trim() : doc,
+        // Declared only by Digdir: its description may be written for another component (Input's role on Textfield).
+        fromDigdir: (p.declarations ?? []).every((d) => /node_modules\/@digdir\//.test(d.getSourceFile().fileName)),
       };
     });
     // Props that some variants require and others do not (Spinner: aria-label or aria-hidden). When every variant
     // requires one of them, the smallest such set is "one of these is required"; a prop the set does not need,
     // such as Textfield's multiline, is left out of it.
     let oneOf = taken.filter(([, { requiredIn }]) => requiredIn.size && requiredIn.size < variants.length);
-    const covers = (set) => variants.every((v) => set.some(([, { requiredIn }]) => requiredIn.has(v)));
+    const covers = (set) => variants.every((_, i) => set.some(([, { requiredIn }]) => requiredIn.has(i)));
     if (covers(oneOf)) {
       for (const prop of [...oneOf]) if (covers(oneOf.filter((p) => p !== prop))) oneOf = oneOf.filter((p) => p !== prop);
       if (oneOf.length > 1) props.oneOf = oneOf.map(([name]) => name);

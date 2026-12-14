@@ -259,13 +259,18 @@ export declare const Field: (() => null) & { Description: () => null; VERSION: s
 export declare const Modal: (() => null) & { Tab: (() => null) & { Panel: () => null } };
 export declare function Toggle(): null;
 export declare function Toggle(props: { x: number }): null;
+type Shared = { needed: string };
+export declare function Rep(props: Shared): null;
+export declare function Rep(props: Shared, extra?: string): null;
 `,
   );
   try {
     assert.equal(publishedDocs(file).get('Preview').experimental, true);
     assert.deepEqual(compoundMembers(file).get('Field'), ['Description', 'QRCode', 'Group.Button']);
     assert.deepEqual(compoundMembers(file).get('Modal'), ['Tab', 'Tab.Panel']);
-    const props = publishedProps(file, ['Spinner', 'Item', 'Toggle']);
+    const props = publishedProps(file, ['Spinner', 'Item', 'Toggle', 'Rep']);
+    // Two overloads sharing one props type still require its props.
+    assert.deepEqual(props.get('Rep').map((p) => [p.name, p.required]), [['needed', true]]);
     assert.deepEqual(props.get('Toggle').map((p) => [p.name, p.required]), [['x', false]]);
     const spinner = props.get('Spinner');
     assert.deepEqual(spinner.map((p) => [p.name, p.type, p.required]), [

@@ -310,8 +310,15 @@ test('the by-file list in components.md names every export once', () => {
 
 test('every stable component in components.md says what it is for', () => {
   const rows = fs.readFileSync('dist/llms/components.md', 'utf8').split('\n## ')[0].split('\n').filter((l) => l.startsWith('- ['));
-  assert.ok(rows.some((r) => r.startsWith('- [Button]')), 'Button has no row');
-  for (const row of rows) assert.match(row, /^- \[\w+\]\([^)]+\): .{20,}/, row);
+  // Every component file whose front matter says stable has a row with a purpose.
+  const stable = fs
+    .readdirSync('dist/llms/components')
+    .filter((f) => /^status: stable$/m.test(fs.readFileSync(`dist/llms/components/${f}`, 'utf8')));
+  assert.ok(stable.length > 30, `only ${stable.length} stable component files`);
+  for (const file of stable) {
+    const row = rows.find((r) => r.includes(`(components/${file})`));
+    assert.match(row ?? '', /^- \[\w+\]\([^)]+\): .{20,}/, `${file}: ${row}`);
+  }
 });
 
 test('props the published types require are in the tables (known cases)', () => {
@@ -319,6 +326,8 @@ test('props the published types require are in the tables (known cases)', () => 
   // Each of these fails to compile without the prop (TS2741).
   assert.match(table('breadcrumbs', 'BreadcrumbsLink'), /^\| `children` \(required\)/m);
   assert.match(table('error-summary', 'ErrorSummaryLink'), /^\| `children` \(required\)/m);
+  // DateInput styles three elements: the outer wrapper's className must not go missing.
+  assert.match(table('date-input', 'DateInput'), /^\| `className` \|/m);
   // <Spinner /> fails to compile (TS2322): it needs a name or aria-hidden.
   assert.match(table('spinner-loader', 'Spinner'), /^One of these is required: `aria-label`, `aria-hidden`\.$/m);
 });
@@ -339,10 +348,15 @@ test('every required prop in the published types is in the props table', () => {
 
 test('the plain-HTML notes for breadcrumbs and the error summary cover what the JavaScript adds', () => {
   const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
-  const breadcrumbs = read('breadcrumbs').match(/^- Breadcrumbs: .*$/m)?.[0] ?? '';
-  assert.match(breadcrumbs, /list of links only: add `role="navigation"`.*keep its `aria-label`.*`aria-current="page"` on the last link in the list/);
-  assert.match(breadcrumbs, /only a back link: leave out `role`, `aria-label` and `aria-current`/);
-  assert.match(breadcrumbs, /responsive variant.*650px.*leave them out there too/);
+  // One sentence per variant, each checked on its own.
+  const breadcrumbs = (read('breadcrumbs').match(/^- Breadcrumbs: .*$/m)?.[0] ?? '').split(/(?<=\.) (?=With )/);
+  const variant = (start) => breadcrumbs.find((s) => s.startsWith(start)) ?? '';
+  assert.match(variant('With a list of links only'), /add `role="navigation"`.*keep its `aria-label`.*`aria-current="page"` on the last link in the list/);
+  assert.match(variant('With only a back link'), /leave out `role`, `aria-label` and `aria-current`/);
+  assert.match(variant('With both'), /hides the list below 650px.*leave them out there too.*keep `aria-current="page"` on the last link in the list/);
+  for (const file of ['error-summary', 'form']) {
+    assert.match(read(file), /^- Error summary: it does not take focus.*`role="group"`.*give its heading an `id` and point `aria-labelledby` to it/m, file);
+  }
   assert.match(read('error-summary'), /^- Error summary: .*role="group".*aria-labelledby/m);
 });
 
