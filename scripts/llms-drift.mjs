@@ -27,11 +27,19 @@ export function resolveDocsLink(id, ids, docsIds) {
 }
 
 // <Canvas of={Stories.Name} />, with or without other props. Props may hold `=>`, and the tag may be closed with </Canvas>.
-export const CANVAS = /<Canvas\b(?:(?!\/>)[^<])*?\bof=\{\w+\.(\w+)\}(?:(?!\/>)[^<])*?(?:\/>|>\s*<\/Canvas>)/g;
+export const CANVAS = /<Canvas\b(?:(?!\/>)[^<])*?\bof=\{(\w+)\.(\w+)\}(?:(?!\/>)[^<])*?(?:\/>|>\s*<\/Canvas>)/g;
 
-// The stories an .mdx shows with <Canvas of={Stories.Name} /> that the stories file does not have.
-export const missingCanvasStories = (mdx, storyNames) =>
-  [...mdx.matchAll(CANVAS)].map((m) => m[1]).filter((s) => !storyNames.includes(s));
+// The key of the story a Canvas shows: the section of the stories file its namespace imports (Advanced for
+// Radio/Advanced, '' for <Folder>.stories.tsx) and the export name. Without sections every story is in ''.
+export function canvasKey(mdx, namespace, name, sections) {
+  if (!sections) return name;
+  const imported = mdx.match(new RegExp(`^import\\s+\\*\\s+as\\s+${namespace}\\s+from\\s+['"]\\./([^'"]+?)(?:\\.tsx)?['"]`, 'm'))?.[1];
+  return sections.has(imported) ? sections.get(imported) + name : `${namespace}.${name}`;
+}
+
+// The stories an .mdx shows with <Canvas of={Stories.Name} /> that its stories files do not have.
+export const missingCanvasStories = (mdx, storyNames, sections) =>
+  [...mdx.matchAll(CANVAS)].map((m) => canvasKey(mdx, m[1], m[2], sections)).filter((s) => !storyNames.includes(s));
 
 export const nestsField = (html) => /<ds-field[^>]*>(?:(?!<\/ds-field>)[\s\S])*<ds-field/.test(html);
 
@@ -39,4 +47,90 @@ export const nestsField = (html) => /<ds-field[^>]*>(?:(?!<\/ds-field>)[\s\S])*<
 export function reportWarnings(warnings, log = console.error) {
   for (const w of new Set(warnings)) log(`✖ ${w}`);
   return warnings.length ? 1 : 0;
+}
+
+// The first sentence, or the first two when the first is too short to say what the component is for. A sentence
+// ends at . ! or ? before a capital or the end, but not after an abbreviation ("f.eks. Oslo").
+const ABBREVIATIONS = /(?:^|\s|\()(?:f\.eks|m\.fl|bl\.a|o\.l|f\.o\.m|t\.o\.m|osv|dvs|evt|ev|ca|jf|nr|mv|inkl|pga|e\.g|i\.e|etc|vs)\.$/i;
+export const sentence = (s) => {
+  const text = s.replace(/\s+/g, ' ').trim();
+  const ends = [...text.matchAll(/[.!?](?=\s+[A-ZÆØÅ`]|$)/g)]
+    .map((m) => m.index + 1)
+    .filter((e) => e === text.length || !ABBREVIATIONS.test(text.slice(0, e)));
+  const end = ends.find((e) => e >= 40) ?? ends.at(-1) ?? text.length;
+  return text.slice(0, end);
+};
+
+// A heading with nothing under it, such as "## Props" over the removed <Primary /> <Controls />, and two rules in a
+// row where such a section was. ##### and deeper are styled text in the MDX, not section headings.
+export const dropEmptyHeadings = (text) => {
+  const lines = text.split('\n');
+  const level = (l) => l.match(/^(#{1,6}) /)?.[1].length;
+  let inFence = false;
+  const once = lines
+    .filter((line, i) => {
+      if (line.startsWith('```')) inFence = !inFence;
+      if (inFence) return true;
+      const next = lines.slice(i + 1).find((l) => l.trim());
+      if (line === '---' && next === '---') return false;
+      if (!level(line) || level(line) > 4) return true;
+      // Past any rules: content means the section is not empty.
+      const after = lines.slice(i + 1).find((l) => l.trim() && l !== '---');
+      return after !== undefined && !(level(after) <= level(line));
+    })
+    .join('\n');
+  // Again, for a heading whose only subsection was empty.
+  return once === text ? text : dropEmptyHeadings(once);
+};
+
+// Attribute names in lower case, as HTML writes them (React keeps noValidate, autoComplete). Values are left as they
+// are, and so is SVG, whose names are case-sensitive (viewBox).
+// SVG parts are found by depth, so an <svg> inside an <svg> does not end the outer one.
+const splitSvg = (html) => {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (const m of html.matchAll(/<svg\b|<\/svg>/g)) {
+    if (m[0] === '</svg>') {
+      if (depth && !--depth) {
+        parts.push(html.slice(start, m.index + 6));
+        start = m.index + 6;
+      }
+    } else if (!depth++) {
+      parts.push(html.slice(start, m.index));
+      start = m.index;
+    }
+  }
+  parts.push(html.slice(start));
+  return parts;
+};
+export const htmlAttributeNames = (html) =>
+  splitSvg(html)
+    .map((part) =>
+      part.startsWith('<svg')
+        ? part
+        : part.replace(/<[a-z][\w-]*(?:\s+[^\s"'>\/=]+(?:=(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/g, (tag) =>
+            tag.replace(/(\s)([^\s"'>\/=]+)(?==|\s|\/?>)|"[^"]*"|'[^']*'/g, (m, space, attr) => (attr ? space + attr.toLowerCase() : m)),
+          ),
+    )
+    .join('');
+
+// Adds the composed stories of one stories file under `section` (Advanced for Radio/Advanced). Test stories, and
+// stories tagged `deprecated-api` that only show an API that is going away, are no example to copy.
+export function addStories(stories, section, composed, warn) {
+  for (const [name, story] of Object.entries(composed)) {
+    if (name.startsWith('Test') || story.tags?.includes('deprecated-api')) continue;
+    if (stories[section + name]) warn(`two stories are named ${section + name}`);
+    stories[section + name] = story;
+  }
+  return stories;
+}
+
+// A story that renders nothing on the server is a mistake, unless it is tagged `client-only` (DatePicker with
+// callbacks), which then says so in the example.
+export function emptyRender(name, html, tags, warn) {
+  if (html) return html;
+  if (tags?.includes('client-only')) return `<!-- ${name}: renders nothing without JavaScript; it only appears in the browser with React -->`;
+  warn(`story ${name} renders nothing on the server (tag it client-only if that is intended)`);
+  return html;
 }

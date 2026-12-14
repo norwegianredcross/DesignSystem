@@ -60,6 +60,7 @@ type CalendarStory = StoryObj<typeof DatePicker>;
 // These use a render function with local state for interactivity within Storybook
 
 export const DefaultCalendar: CalendarStory = {
+  tags: ['client-only'],
   name: 'Calendar Only (Default)',
   render: (args) => {
     const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
@@ -88,6 +89,7 @@ export const DefaultCalendar: CalendarStory = {
 };
 
 export const CalendarWithSelectedDate: CalendarStory = {
+  tags: ['client-only'],
   name: 'Calendar Only (Selected)',
   render: (args) => {
     // Initialize state from args.selectedDate if provided
@@ -120,6 +122,7 @@ export const CalendarWithSelectedDate: CalendarStory = {
 };
 
 export const CalendarStartingInPreviousMonth: CalendarStory = {
+  tags: ['client-only'],
   name: 'Calendar Only (Previous Month)',
   render: (args) => {
     const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
@@ -148,6 +151,7 @@ export const CalendarStartingInPreviousMonth: CalendarStory = {
 
 // --- ADDED NEW STORY ---
 export const CalendarWithCustomSizeAndColor: CalendarStory = {
+  tags: ['client-only'],
   name: 'Calendar Only (Custom Size/Color)',
   render: (args) => {
     // Same render as DefaultCalendar

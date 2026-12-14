@@ -109,7 +109,7 @@ import {
 
 ## Tilgjengelighet
 
-`Breadcrumbs` må ha et `aria-label` (f.eks. "Du er her"). JavaScript-en gir den `role="navigation"`, slik at skjermlesere finner den som en navigasjons-region, og setter `aria-current="page"` på lenken til gjeldende side. Uten JavaScript setter du begge selv.
+`Breadcrumbs` må ha et `aria-label` (f.eks. "Du er her"). Så lenge stien vises, gir JavaScript-en den `role="navigation"`, slik at skjermlesere finner den som en navigasjons-region, og setter `aria-current="page"` på lenken til gjeldende side. Når bare tilbake-lenken vises (alene, eller under 650px i den responsive varianten), fjerner JavaScript-en både `role` og `aria-label`. Uten JavaScript setter du `role` og `aria-label` selv bare når det er en sti uten tilbake-lenke.
 
 * **Gjeldende side:** Det siste elementet i stien representerer den nåværende siden. JavaScript-en markerer lenken til den med `aria-current="page"`; uten JavaScript setter du det selv.
 * **Tastaturnavigasjon:** Alle klikkbare lenker i stien må være fullt navigerbare og klikkbare med tastatur.

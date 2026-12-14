@@ -107,6 +107,7 @@ export const Basic: Story = {
 
 // Dialog.Trigger and Dialog.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
+  tags: ['deprecated-api'],
   render: (args) => (
     <Dialog.TriggerContext>
       <Dialog.Trigger>Open Dialog</Dialog.Trigger>

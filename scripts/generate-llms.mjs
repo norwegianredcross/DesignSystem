@@ -18,7 +18,20 @@ import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
-import { CANVAS, missingCanvasStories, nestsField, reportWarnings, resolveDocsLink, storybookIds } from './llms-drift.mjs';
+import {
+  CANVAS,
+  canvasKey,
+  addStories,
+  dropEmptyHeadings,
+  emptyRender,
+  htmlAttributeNames,
+  missingCanvasStories,
+  nestsField,
+  reportWarnings,
+  resolveDocsLink,
+  sentence,
+  storybookIds,
+} from './llms-drift.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const pkg = readJson('package.json');
@@ -42,7 +55,9 @@ const folders = new Map();
 for (const m of fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/components\/([^']+)'/g)) {
   const [, isType, names, folder] = m;
   const entry = folders.get(folder) ?? { values: [], types: [] };
-  (isType ? entry.types : entry.values).push(...names.split(',').map((s) => s.trim()).filter(Boolean));
+  // The public name: `Base as Preview` is exported as Preview.
+  const publicNames = names.split(',').map((s) => s.trim().split(/\s+as\s+/).at(-1)).filter(Boolean);
+  (isType ? entry.types : entry.values).push(...publicNames);
   folders.set(folder, entry);
 }
 // Public exports outside src/components (the language context), listed in components.md.
@@ -56,20 +71,13 @@ const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map(
 // @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
 const deprecation = publishedDeprecations(typesFile);
 const docs = publishedDocs(typesFile);
-// Component exports with no record in metadata.json get their props from the published types instead.
+// Props from the published types, for every component export: they fill in what metadata.json lacks (exports
+// react-docgen has no record for, such as CardBlock, and props such as a required `children` it leaves out).
 const typeProps = publishedProps(
   typesFile,
-  [...folders.values()].flatMap((f) => f.values).filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v) && !metadata.get(v)?.props?.length),
+  [...folders.values()].flatMap((f) => f.values).filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v)),
 );
 const isExperimental = (name) => name.startsWith('EXPERIMENTAL_') || docs.get(name)?.experimental;
-// The first sentence, or the first two when the first is too short to say what the component is for. A sentence
-// ends at . ! or ? before a capital or the end, so abbreviations such as "f.eks. uleste" do not end it.
-const sentence = (s) => {
-  const text = s.replace(/\s+/g, ' ').trim();
-  const ends = [...text.matchAll(/[.!?](?=\s+[A-ZÆØÅ`]|$)/g)].map((m) => m.index + 1);
-  const end = ends.find((e) => e >= 40) ?? ends.at(-1) ?? text.length;
-  return text.slice(0, end);
-};
 
 // Custom elements and attributes whose behaviour comes from Digdir's web package, which React loads.
 const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
@@ -83,10 +91,10 @@ const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
   [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: every `ds-tabpanel` is visible. Add `hidden` to all panels except the selected one. The tabs cannot switch panels, and a link to a hidden panel does not show it, so content that must be reachable belongs on its own page.'],
   [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript. Add `role="navigation"` to `<ds-pagination>` yourself, and keep its `aria-label`.'],
-  [({ needsTags }) => needsTags.includes('ds-breadcrumbs'), 'Breadcrumbs: add `role="navigation"` to `<ds-breadcrumbs>`, keep its `aria-label`, and put `aria-current="page"` on the link to the current page (the last one in the list).'],
+  [({ needsTags }) => needsTags.includes('ds-breadcrumbs'), 'Breadcrumbs: the JavaScript names the landmark only while the list of links is visible. With a list of links only: add `role="navigation"` to `<ds-breadcrumbs>`, keep its `aria-label`, and put `aria-current="page"` on the last link in the list (the current page). With only a back link: leave out `role`, `aria-label` and `aria-current`; the back link is never the current page. With both (the responsive variant), the CSS hides the list below 650px and the JavaScript then drops `role` and `aria-label`; without JavaScript nothing does, so leave them out there too, and keep `aria-current="page"` on the last link in the list.'],
   [({ allHtml }) => allHtml.includes('<dialog'), 'Dialog: it gets no accessible name from its heading. Give the heading an `id` and the `<dialog>` `aria-labelledby` pointing to it, or give the `<dialog>` an `aria-label`.'],
   [({ allHtml }) => /<input[^>]*type="checkbox"[^>]*value=""/.test(allHtml), '"Select all" checkboxes do nothing: they cannot check the others or show the mixed state. Leave the "select all" checkbox out and keep the individual choices.'],
-  [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus. Render it at the top of the form after server-side validation, with links to the fields.'],
+  [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus, and it gets no role or name. Add `role="group"` to `<ds-error-summary>`, give its heading an `id` and point `aria-labelledby` to it. Render it at the top of the form after server-side validation, with links to the fields.'],
   [({ needsAttrs }) => needsAttrs.includes('data-tooltip'), 'Tooltip: it does not appear. Do not put information only in a tooltip; the button still needs an `aria-label`.'],
   [({ needsAttrs }) => needsAttrs.includes('commandfor'), 'Buttons with `commandfor`: the built-in commands (`show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`) work without JavaScript in current browsers; older browsers get them from the JavaScript. Custom commands that start with `--`, such as `--show-non-modal`, need JavaScript: use `show-modal` instead.'],
   [({ needsAttrs }) => needsAttrs.includes('focusgroup'), 'Arrow keys do not move between the items; Tab and the native controls still work.'],
@@ -115,29 +123,6 @@ const vite = await createServer({
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'components'), { recursive: true });
 
-// A heading with nothing under it before a rule or a heading of its own level or higher, such as "## Props" over the
-// removed <Primary /> <Controls />.
-const dropEmptyHeadings = (text) => {
-  const once = dropEmptyHeadingsOnce(text);
-  // Again, for a heading whose only subsection was empty.
-  return once === text ? text : dropEmptyHeadings(once);
-};
-const dropEmptyHeadingsOnce = (text) => {
-  const lines = text.split('\n');
-  const level = (l) => l.match(/^(#{1,6}) /)?.[1].length;
-  let inFence = false;
-  return lines
-    .filter((line, i) => {
-      if (line.startsWith('```')) inFence = !inFence;
-      const next = lines.slice(i + 1).find((l) => l.trim());
-      // Two rules in a row, left where an empty section between them went.
-      if (!inFence && line === '---' && next === '---') return false;
-      // ##### and deeper are used as styled text in the MDX, not as section headings.
-      if (inFence || !level(line) || level(line) > 4) return true;
-      return next !== undefined && next !== '---' && !(level(next) <= level(line));
-    })
-    .join('\n');
-};
 const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 // Whole description on one table line; @deprecated stays visible, internal @TODO notes go.
 const cell = (s) =>
@@ -168,25 +153,25 @@ for (const [folder, ex] of folders) {
   const files = fs.readdirSync(dir);
   const mdxFile = files.find((f) => f.endsWith('.mdx'));
   // <Folder>.stories.tsx first; the stories of any other file (Radio/Advanced) are named after the last part of
-  // its title, so AdvancedSingle does not clash with Single.
+  // its title, so AdvancedSingle does not clash with Single. A name used twice is a warning.
   const storiesFiles = files
     .filter((f) => f.endsWith('.stories.tsx'))
     .sort((a, b) => (b === `${folder}.stories.tsx`) - (a === `${folder}.stories.tsx`));
   let stories = {};
+  // Stories file (without .tsx) → its section, so a Canvas finds the story in the file its MDX imports.
+  const sections = new Map();
   for (const [i, storiesFile] of storiesFiles.entries()) {
     try {
       const mod = await vite.ssrLoadModule('/' + path.join(dir, storiesFile));
       const section = i === 0 ? '' : (mod.default?.title ?? storiesFile).split('/').at(-1).replace(/\W/g, '');
-      for (const [name, story] of Object.entries(composeStories(mod))) {
-        // Stories kept only to show a deprecated API (named "… deprecated") are no example to copy.
-        if (!name.startsWith('Test') && !/deprecated/i.test(mod[name]?.name ?? '')) stories[section + name] = story;
-      }
+      sections.set(storiesFile.replace(/\.tsx$/, ''), section);
+      addStories(stories, section, composeStories(mod), (w) => warnings.push(`${folder}: ${w}`));
     } catch (e) {
       warnings.push(`${folder}: stories in ${storiesFile} could not be loaded (${e.message.split('\n')[0]})`);
     }
   }
   const rendered = new Map();
-  const seenSvg = new Set();
+  const seenSvg = new Map();
   const html = (name) => {
     if (!rendered.has(name)) {
       const consoleError = console.error;
@@ -195,6 +180,8 @@ for (const [folder, ex] of folders) {
       try {
         rendered.set(
           name,
+          // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
+          htmlAttributeNames(
           renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
             // CSS-module classes from the stories' own layout are not in the package stylesheet.
             .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
@@ -205,20 +192,16 @@ for (const [folder, ex] of folders) {
               // <title> and <desc> are the accessible name aria-labelledby points to; they stay.
               const label = (inner.match(/<(title|desc)\b[\s\S]*?<\/\1>/g) ?? []).join('');
               if (name) return `<svg${attrs}>${label}<!-- @navikt/aksel-icons ${name} --></svg>`;
-              if (seenSvg.has(svg)) return `<svg${attrs}>${label}<!-- same SVG content as the first one in this file --></svg>`;
-              seenSvg.add(svg);
-              return svg;
-            })
-            // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
-            // SVG keeps its own (viewBox).
-            .split(/(<svg[\s\S]*?<\/svg>)/)
-            .map((part) => (part.startsWith('<svg') ? part : part.replace(/(<[a-z][\w-]*\b[^>]*)/g, (tag) => tag.replace(/ ([a-z]+[A-Z][\w]*)(?==)/g, (_, a) => ' ' + a.toLowerCase()))))
-            .join('')
+              // Each SVG is shown once with a number; a repeat names that number.
+              if (seenSvg.has(svg)) return `<svg${attrs}>${label}<!-- same SVG content as SVG ${seenSvg.get(svg)} in this file --></svg>`;
+              seenSvg.set(svg, seenSvg.size + 1);
+              return `<svg${attrs}><!-- SVG ${seenSvg.size} -->${inner}</svg>`;
+            }),
+          )
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
-            .replace(/><(?!\/)/g, '>\n<') ||
-            // A component that waits for the browser (DatePicker with callbacks) renders nothing on the server.
-            `<!-- ${name}: renders nothing without JavaScript; it only appears in the browser with React -->`,
+            .replace(/><(?!\/)/g, '>\n<'),
         );
+        rendered.set(name, emptyRender(name, rendered.get(name), stories[name].tags, (w) => warnings.push(`${folder}: ${w}`)));
       } catch (e) {
         warnings.push(`${folder}: story ${name} could not be rendered on the server (${e.message.split('\n')[0]})`);
         rendered.set(name, `<!-- ${name}: could not be rendered on the server -->`);
@@ -250,7 +233,9 @@ for (const [folder, ex] of folders) {
   let md = `---\ncomponent: ${main}\npackage: "${pkg.name}@${pkg.version}"\nstatus: ${status}\ngenerated: true\n---\n\n# ${main}\n\n`;
   const usable = ex.values.filter((v) => !DEPRECATED.includes(v));
   if (usable.length) md += '```tsx\nimport { ' + usable.join(', ') + ` } from '${pkg.name}';\n` + '```\n\n';
-  if (ex.types.length) md += `Types: ${ex.types.map(code).join(', ')}.\n\n`;
+  const usableTypes = ex.types.filter((t) => !deprecation.has(t));
+  if (usableTypes.length) md += `Types: ${usableTypes.map(code).join(', ')}.\n\n`;
+  for (const t of ex.types.filter((t) => deprecation.has(t))) md += `> **Deprecated: ${code(t)}.** ${deprecation.get(t)}\n\n`;
   for (const d of deprecated) {
     const text = deprecation.get(d) ?? deprecation.get(`${main}.${d.slice(main.length)}`) ?? deprecation.get(main) ?? 'Do not use.';
     md += `> **Deprecated: ${code(d)}.** ${text}\n\n`;
@@ -284,9 +269,17 @@ for (const [folder, ex] of folders) {
   if (mdxFile) {
     const mdx = fs.readFileSync(path.join(dir, mdxFile), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
     // The lead under the title says what the component is for.
-    const lead = mdx.split(/^# .*$/m)[1]?.split(/\n\s*\n/).map((p) => p.trim()).find(Boolean) ?? '';
+    // Not a section heading (## Bruk) or a doc block; #### lines are lead text in these MDX files.
+    const lead =
+      mdx
+        .split(/^# .*$/m)[1]
+        ?.split(/\n\s*\n/)
+        .map((p) => p.trim())
+        // A section heading right above its text (## Bruk) is not part of it; lists are not a lead.
+        .map((p) => p.replace(/^(?:#{1,3} .*\n)+/, '').trim())
+        .find((p) => p && !/^#{1,3} /.test(p) && !/^<\w/.test(p) && !/^([-*+]|\d+\.) /.test(p) && p !== '---') ?? '';
     if (!/^[<`]{3}|^</.test(lead)) purpose = sentence(lead.replace(/^#+\s*/gm, ''));
-    for (const s of missingCanvasStories(mdx, Object.keys(stories))) {
+    for (const s of missingCanvasStories(mdx, Object.keys(stories), sections)) {
       warnings.push(`${folder}: ${mdxFile} shows story ${s}, which does not exist`);
     }
     if (status !== 'deprecated') {
@@ -309,7 +302,8 @@ for (const [folder, ex] of folders) {
       .join('')
       .replace(/^# .*\n/m, '')
       .replace(/^#### /gm, '')
-      .replace(CANVAS, (_, s) => {
+      .replace(CANVAS, (_, namespace, name) => {
+        const s = canvasKey(mdx, namespace, name, sections);
         if (!stories[s]) return '';
         shown.add(s);
         return '```html\n' + html(s) + '\n```';
@@ -324,7 +318,16 @@ for (const [folder, ex] of folders) {
   }
 
   for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
-    const props = metadata.get(name)?.props?.length ? metadata.get(name).props : typeProps.get(name);
+    // metadata.json first. From the published types: every prop when metadata has none, otherwise only the
+    // required ones it lacks (a required children); optional ones would bring descriptions written for another
+    // component (Textfield's role, from Input).
+    const known = metadata.get(name)?.props ?? [];
+    const fromTypes = typeProps.get(name) ?? [];
+    const oneOf = fromTypes.oneOf;
+    const props = [
+      ...known,
+      ...fromTypes.filter((p) => !known.some((k) => k.name === p.name) && (!known.length || p.required || oneOf?.includes(p.name))),
+    ];
     if (!props?.length) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
         warnings.push(`${folder}: no props for ${name}`);
@@ -339,6 +342,10 @@ for (const [folder, ex] of folders) {
         : p.description;
       md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(p.type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(description)} |\n`;
     }
+    if (oneOf) md += `\nOne of these is required: ${oneOf.map(code).join(', ')}.\n`;
+    if (fromTypes.variants) {
+      md += `\nThe props of ${code(name)} are a union of ${fromTypes.variants} forms, so some only go together. Check its props type in the published types (\`dist/index.d.ts\`) before combining them.\n`;
+    }
   }
 
   // Without an MDX lead: the doc comment on the export, or on its props type.
@@ -347,7 +354,7 @@ for (const [folder, ex] of folders) {
 
   const file = `components/${slug(folder)}.md`;
   fs.writeFileSync(path.join(OUT, file), md.trim().replace(/\n{3,}/g, '\n\n') + '\n');
-  rows.push({ main, status, file, purpose, values: ex.values, replacement: deprecation.get(main) });
+  rows.push({ main, status, file, purpose, values: ex.values, types: ex.types, replacement: deprecation.get(main) });
 }
 await vite.close();
 
@@ -364,12 +371,12 @@ for (const r of rows) {
 
 const link = (r, from = '') => `[${r.main}](${from}${r.file})`;
 const list = (items) => items.join('\n') || '- none';
-const rowOf = (name) => rows.find((r) => r.values.includes(name) || r.values.includes(name.split('.')[0]));
+const rowOf = (name) => rows.find((r) => [...r.values, ...r.types].includes(name) || r.values.includes(name.split('.')[0]));
 const inFile = (name, r) => (r && r.main !== name ? ` (in ${link(r)})` : '');
 // Experimental exports that are not the main export of their file (EXPERIMENTAL_FileUpload is; none else yet).
 const experimentalOther = rows.flatMap((r) => r.values.filter((v) => v !== r.main && isExperimental(v) && !DEPRECATED.includes(v)).map((v) => [v, r]));
-// Every deprecated export and compound member in the published types (props types are listed with their component).
-const deprecatedNames = [...deprecation.keys()].filter((n) => !n.endsWith('Props') && rowOf(n));
+// Every deprecated export, type and compound member in the published types.
+const deprecatedNames = [...deprecation.keys()].filter((n) => rowOf(n));
 const deprecatedValues = [...metadata.values()].flatMap((c) =>
   (c.props ?? []).filter((p) => p.deprecatedValues?.length).map((p) => [c.componentName, p.name, p.deprecatedValues]),
 );
@@ -392,7 +399,11 @@ ${list([
 
 ## Deprecated, do not use
 
-${list(deprecatedNames.map((n) => `- ${rowOf(n).main === n ? link(rowOf(n)) : code(n) + inFile(n, rowOf(n))}: ${deprecation.get(n)}`))}
+${list(
+  deprecatedNames.map((n) =>
+    rowOf(n).main === n ? `- ${link(rowOf(n))}: ${rowOf(n).purpose} ${deprecation.get(n)}` : `- ${code(n)}${inFile(n, rowOf(n))}: ${deprecation.get(n)}`,
+  ),
+)}
 
 ## Deprecated prop values, do not use
 
@@ -403,6 +414,15 @@ ${list(deprecatedValues.map(([c, p, v]) => `- ${code(c)} ${code(p)}: ${v.map((x)
 See setup.md for how to use them.
 
 ${otherExports}
+
+## Every export, by file
+
+${list(
+  rows.map((r) => {
+    const values = r.values.map(code).join(', ');
+    return `- ${link(r)}: ${values}${r.types.length ? `. Types: ${r.types.map(code).join(', ')}` : ''}`;
+  }),
+)}
 `,
 );
 fs.writeFileSync(
@@ -450,7 +470,7 @@ Do not invent components, props, classes, data attributes or tokens. These files
 ## Start here
 
 - [Setup](llms/setup.md): install, peers, styles for React and plain HTML, icons, language
-- [Components](llms/components.md): every export, with deprecated and experimental ones marked
+- [Components](llms/components.md): what each component is for, the deprecated and experimental ones, and every export by file
 - [Colour scales](llms/colors.md): the \`data-color\` values in this tokens version
 - [Rules](llms/rules.md): how colour, scheme and size behave; your own layout; what not to override
 

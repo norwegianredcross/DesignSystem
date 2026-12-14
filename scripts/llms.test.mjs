@@ -4,9 +4,10 @@
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import ts from 'typescript';
 import path from 'node:path';
 import test from 'node:test';
-import { publishedDeprecations } from './published-deprecations.mjs';
+import { publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import { DEPRECATED } from './deprecated-exports.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
@@ -62,7 +63,7 @@ test('every aria-labelledby and aria-describedby in an example points to an id i
 });
 
 test('every deprecated export and member in the published types has its note, with the same text', () => {
-  const expected = [...publishedDeprecations(pkg.types)].filter(([name]) => !name.endsWith('Props'));
+  const expected = [...publishedDeprecations(pkg.types)];
   assert.ok(expected.length > 0, `no @deprecated found in ${pkg.types}`);
   const notes = new Map(
     llmsFiles()
@@ -211,14 +212,20 @@ test('no HTML example is empty', () => {
 test('the plain-HTML notes cover the names and landmarks the JavaScript adds', () => {
   const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
   assert.match(read('dialog'), /^- Dialog: .*aria-labelledby/m);
-  assert.match(read('breadcrumbs'), /^- Breadcrumbs: .*role="navigation".*aria-current="page"/m);
   assert.match(read('pagination'), /^- Pagination: .*role="navigation"/m);
   assert.match(read('checkbox'), /^- "Select all" checkboxes/m);
 });
 
 test('no section heading is left empty', () => {
+  // A ## to #### heading followed, past blank lines and rules, by a heading of its level or higher, or by nothing.
   for (const file of llmsFiles()) {
-    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^## .*\n+(---\n|## )/m, file);
+    const lines = fs.readFileSync(file, 'utf8').replace(/^```[\s\S]*?^```/gm, 'code').split('\n');
+    const level = (l) => l.match(/^(#{1,6}) /)?.[1].length;
+    lines.forEach((line, i) => {
+      if (!(level(line) >= 2 && level(line) <= 4)) return;
+      const next = lines.slice(i + 1).find((l) => l.trim() && l !== '---');
+      assert.ok(next !== undefined && !(level(next) <= level(line)), `${file}: ${line}`);
+    });
   }
   assert.doesNotMatch(fs.readFileSync('dist/llms/components/select.md', 'utf8'), /^## Props$/m);
 });
@@ -260,4 +267,102 @@ test('the required select with an error keeps its placeholder selected', () => {
   const select = doc.match(/<select [^>]*name="error-select"[\s\S]*?<\/select>/)?.[0];
   assert.ok(select, 'no error-select example');
   assert.deepEqual(selectedOptions(select), ['<option value="" disabled="" selected="">'], select);
+});
+
+// Every public name in src/index.ts, read with the TypeScript parser (aliases, inline exports and `export *` too),
+// not with the generator's own pattern.
+const indexNames = () => {
+  const source = ts.createSourceFile('index.ts', fs.readFileSync('src/index.ts', 'utf8'), ts.ScriptTarget.Latest);
+  return source.statements.flatMap((s) => {
+    if (ts.isExportDeclaration(s)) {
+      assert.ok(s.exportClause, `src/index.ts: export * is not listed in components.md`);
+      return s.exportClause.elements.map((e) => e.name.text);
+    }
+    const exported = ts.getModifiers?.(s)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    if (!exported) return [];
+    return ts.isVariableStatement(s) ? s.declarationList.declarations.map((d) => d.name.text) : [s.name?.text].filter(Boolean);
+  });
+};
+const componentsSection = (title) => fs.readFileSync('dist/llms/components.md', 'utf8').split(`\n## ${title}\n`)[1]?.split('\n## ')[0] ?? '';
+const rowNames = (section) => [...section.matchAll(/^- (?:\[(\w+)\]|`([\w.]+)`)/gm)].map((m) => m[1] ?? m[2]);
+
+test('the deprecated list has a row for each deprecated export, type and member, and nothing else', () => {
+  const expected = [...publishedDeprecations(pkg.types).keys()].sort();
+  assert.deepEqual(rowNames(componentsSection('Deprecated, do not use')).sort(), expected);
+});
+
+test('the experimental list has a row for each export the types mark experimental', () => {
+  const docs = publishedDocs(pkg.types);
+  const deprecated = publishedDeprecations(pkg.types);
+  const expected = indexNames().filter((n) => (n.startsWith('EXPERIMENTAL_') || docs.get(n)?.experimental) && !deprecated.has(n) && !n.endsWith('Props'));
+  assert.ok(expected.includes('Suggestion'));
+  assert.deepEqual(rowNames(componentsSection('Experimental')).sort(), expected.sort());
+});
+
+test('the by-file list in components.md names every export once', () => {
+  const listed = componentsSection('Every export, by file')
+    .split('\n')
+    .filter((l) => l.startsWith('- '))
+    .flatMap((l) => [...l.replace(/^- \[[^\]]+\]\([^)]+\): /, '').matchAll(/`([\w.]+)`/g)].map((m) => m[1]));
+  const other = [...componentsSection('Other exports').matchAll(/`([\w.]+)`/g)].map((m) => m[1]).filter((n) => !n.startsWith('src/'));
+  assert.deepEqual([...listed, ...other].sort(), indexNames().sort());
+});
+
+test('every stable component in components.md says what it is for', () => {
+  const rows = fs.readFileSync('dist/llms/components.md', 'utf8').split('\n## ')[0].split('\n').filter((l) => l.startsWith('- ['));
+  assert.ok(rows.some((r) => r.startsWith('- [Button]')), 'Button has no row');
+  for (const row of rows) assert.match(row, /^- \[\w+\]\([^)]+\): .{20,}/, row);
+});
+
+test('props the published types require are in the tables (known cases)', () => {
+  const table = (file, name) => fs.readFileSync(`dist/llms/components/${file}.md`, 'utf8').split(`## Props: ${name}\n`)[1]?.split('\n## ')[0] ?? '';
+  // Each of these fails to compile without the prop (TS2741).
+  assert.match(table('breadcrumbs', 'BreadcrumbsLink'), /^\| `children` \(required\)/m);
+  assert.match(table('error-summary', 'ErrorSummaryLink'), /^\| `children` \(required\)/m);
+  // <Spinner /> fails to compile (TS2322): it needs a name or aria-hidden.
+  assert.match(table('spinner-loader', 'Spinner'), /^One of these is required: `aria-label`, `aria-hidden`\.$/m);
+});
+
+test('every required prop in the published types is in the props table', () => {
+  const values = [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+\{([^}]+)\}\s+from\s+'\.\/components\/([^']+)'/g)].flatMap((m) =>
+    m[1].split(',').map((s) => [s.trim(), m[2]]).filter(([n]) => /^[A-Z]/.test(n) && !DEPRECATED.includes(n)),
+  );
+  const props = publishedProps(pkg.types, values.map(([n]) => n));
+  const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+  for (const [name, folder] of values) {
+    const table = fs.readFileSync(`dist/llms/components/${slug(folder)}.md`, 'utf8').split(`## Props: ${name}\n`)[1]?.split('\n## ')[0] ?? '';
+    for (const p of (props.get(name) ?? []).filter((p) => p.required)) {
+      assert.match(table, new RegExp(`^\\| \`${p.name}\` \\(required\\)`, 'm'), `${name}: required ${p.name} is missing`);
+    }
+  }
+});
+
+test('the plain-HTML notes for breadcrumbs and the error summary cover what the JavaScript adds', () => {
+  const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
+  const breadcrumbs = read('breadcrumbs').match(/^- Breadcrumbs: .*$/m)?.[0] ?? '';
+  assert.match(breadcrumbs, /list of links only: add `role="navigation"`.*keep its `aria-label`.*`aria-current="page"` on the last link in the list/);
+  assert.match(breadcrumbs, /only a back link: leave out `role`, `aria-label` and `aria-current`/);
+  assert.match(breadcrumbs, /responsive variant.*650px.*leave them out there too/);
+  assert.match(read('error-summary'), /^- Error summary: .*role="group".*aria-labelledby/m);
+});
+
+test('a repeated SVG names the numbered SVG it repeats', () => {
+  let repeats = 0;
+  for (const file of llmsFiles()) {
+    const text = fs.readFileSync(file, 'utf8');
+    const shown = new Set([...text.matchAll(/<!-- SVG (\d+) -->/g)].map((m) => m[1]));
+    for (const comment of text.match(/<!-- same SVG content[^>]*-->/g) ?? []) {
+      const n = comment.match(/^<!-- same SVG content as SVG (\d+) in this file -->$/)?.[1];
+      assert.ok(n && shown.has(n), `${file}: ${comment}`);
+      repeats += 1;
+    }
+  }
+  assert.ok(repeats > 0, 'no repeated SVG found: the Footer stories repeat their icons');
+});
+
+test('a deprecated component keeps its purpose next to the replacement', () => {
+  const row = componentsSection('Deprecated, do not use').match(/^- \[Search\]\([^)]+\): (.*)$/m)?.[1] ?? '';
+  const replacement = publishedDeprecations(pkg.types).get('Search');
+  assert.ok(row.endsWith(replacement), row);
+  assert.ok(row.slice(0, -replacement.length).trim().length > 20, `no purpose before the replacement: ${row}`);
 });

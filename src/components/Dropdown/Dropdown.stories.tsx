@@ -123,6 +123,7 @@ export const Default: Story = {
 
 // Dropdown.Trigger and Dropdown.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
+  tags: ['deprecated-api'],
   render: (args) => (
     <Dropdown.TriggerContext>
       <Dropdown.Trigger>Open Dropdown</Dropdown.Trigger>

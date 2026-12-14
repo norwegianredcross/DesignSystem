@@ -7,7 +7,21 @@ import path from 'node:path';
 import test from 'node:test';
 import { findProblems, knownNames } from './check-docs-claims.mjs';
 import { blocks, toModule } from './check-docs-examples.mjs';
-import { missingCanvasStories, nestsField, reportWarnings, resolveDocsLink, storybookId, storybookIds } from './llms-drift.mjs';
+import {
+  addStories,
+  canvasKey,
+  dropEmptyHeadings,
+  emptyRender,
+  htmlAttributeNames,
+  missingCanvasStories,
+  nestsField,
+  reportWarnings,
+  resolveDocsLink,
+  sentence,
+  storybookId,
+  storybookIds,
+} from './llms-drift.mjs';
+import { compoundMembers, publishedDocs, publishedProps } from './published-deprecations.mjs';
 
 // Fixed names, so the rule tests keep passing when design-tokens adds, renames or removes themes and tokens.
 const known = {
@@ -184,4 +198,98 @@ test('llms: any warning fails the build', () => {
   assert.equal(reportWarnings(['a', 'a', 'b'], (l) => lines.push(l)), 1);
   assert.deepEqual(lines, ['✖ a', '✖ b']);
   assert.equal(reportWarnings([], () => {}), 0);
+});
+
+test('llms: attribute names go to lower case; values and SVG keep theirs', () => {
+  assert.equal(
+    htmlAttributeNames('<form noValidate=""><input aria-label="Se caseKey=AbCd" autoComplete="name" readOnly/></form>'),
+    '<form novalidate=""><input aria-label="Se caseKey=AbCd" autocomplete="name" readonly/></form>',
+  );
+  assert.equal(htmlAttributeNames("<a title='x fooBar=1' href=\"/A\">Tekst fooBar=2</a>"), "<a title='x fooBar=1' href=\"/A\">Tekst fooBar=2</a>");
+  assert.equal(htmlAttributeNames('<svg viewBox="0 0 1 1"><path d="M0"/></svg><ds-field popoverTarget="x">'), '<svg viewBox="0 0 1 1"><path d="M0"/></svg><ds-field popovertarget="x">');
+  const nested = '<svg><svg></svg><linearGradient gradientUnits="userSpaceOnUse"></linearGradient></svg><p tabIndex="0">';
+  assert.equal(htmlAttributeNames(nested), '<svg><svg></svg><linearGradient gradientUnits="userSpaceOnUse"></linearGradient></svg><p tabindex="0">');
+});
+
+test('llms: only empty headings go, and a rule before content keeps the heading', () => {
+  assert.equal(dropEmptyHeadings('## Props\n\n---\n\n## Bruk\n\nTekst'), '\n---\n\n## Bruk\n\nTekst');
+  assert.equal(dropEmptyHeadings('## Real section\n\n---\n\nBody.'), '## Real section\n\n---\n\nBody.');
+  assert.equal(dropEmptyHeadings('## Props\n\n### `Tabs`\n\n---\n\n## Next\n\nx'), '\n\n---\n\n## Next\n\nx');
+  assert.equal(dropEmptyHeadings('## Kode\n\n### Eksempel\n\nx'), '## Kode\n\n### Eksempel\n\nx');
+  assert.equal(dropEmptyHeadings('##### Tekst\n\n## Neste\n\nx'), '##### Tekst\n\n## Neste\n\nx');
+  assert.equal(dropEmptyHeadings('```md\n## In code\n```\n'), '```md\n## In code\n```\n');
+});
+
+test('llms: a purpose sentence does not end at an abbreviation', () => {
+  assert.equal(sentence('Bruk denne for å velge ett av flere valg, f.eks. Oslo eller Bergen. Mer.'), 'Bruk denne for å velge ett av flere valg, f.eks. Oslo eller Bergen.');
+  assert.equal(sentence('`Badge` viser status eller antall (f.eks. uleste varsler). Mer tekst.'), '`Badge` viser status eller antall (f.eks. uleste varsler).');
+  assert.equal(sentence('Kort. Den andre setningen sier mer om komponenten.'), 'Kort. Den andre setningen sier mer om komponenten.');
+  assert.equal(sentence('Viser en liste over steder brukeren kan velge, ev. Oslo eller Bergen. Mer.'), 'Viser en liste over steder brukeren kan velge, ev. Oslo eller Bergen.');
+});
+
+test('llms: test stories and deprecated-api stories are left out; a name used twice is a warning', () => {
+  const warnings = [];
+  const stories = addStories({ Default: {} }, '', { Default: {}, TestFocus: {}, Old: { tags: ['deprecated-api'] }, New: { tags: ['autodocs'] } }, (w) => warnings.push(w));
+  assert.deepEqual(Object.keys(stories), ['Default', 'New']);
+  assert.deepEqual(warnings, ['two stories are named Default']);
+  assert.deepEqual(Object.keys(addStories({ Single: {} }, 'Advanced', { Single: {} }, (w) => warnings.push(w))), ['Single', 'AdvancedSingle']);
+  assert.equal(warnings.length, 1);
+});
+
+test('llms: an empty render is a warning unless the story is tagged client-only', () => {
+  const warnings = [];
+  assert.equal(emptyRender('A', '<p>x</p>', [], (w) => warnings.push(w)), '<p>x</p>');
+  assert.match(emptyRender('B', '', ['client-only'], (w) => warnings.push(w)), /^<!-- B: renders nothing without JavaScript/);
+  assert.deepEqual(warnings, []);
+  emptyRender('C', '', ['autodocs'], (w) => warnings.push(w));
+  assert.deepEqual(warnings, ['story C renders nothing on the server (tag it client-only if that is intended)']);
+});
+
+test('llms: props, experimental tags and compound members are read from the types as declared', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'llms-types-'));
+  const file = path.join(dir, 'index.d.ts');
+  fs.writeFileSync(
+    file,
+    `declare const Base: () => null;
+/** @experimental */
+export { Base as Preview };
+export declare function Spinner(props: { 'aria-label': string; size?: 'sm' | 'md' } | { 'aria-hidden': true; size?: 'sm' | 'md' | undefined }): null;
+export declare function Item(props: { label: string; open?: boolean }): null;
+export declare const Field: (() => null) & { Description: () => null; VERSION: string; QRCode: () => null; Group: { Button: () => null } };
+export declare const Modal: (() => null) & { Tab: (() => null) & { Panel: () => null } };
+export declare function Toggle(): null;
+export declare function Toggle(props: { x: number }): null;
+`,
+  );
+  try {
+    assert.equal(publishedDocs(file).get('Preview').experimental, true);
+    assert.deepEqual(compoundMembers(file).get('Field'), ['Description', 'QRCode', 'Group.Button']);
+    assert.deepEqual(compoundMembers(file).get('Modal'), ['Tab', 'Tab.Panel']);
+    const props = publishedProps(file, ['Spinner', 'Item', 'Toggle']);
+    assert.deepEqual(props.get('Toggle').map((p) => [p.name, p.required]), [['x', false]]);
+    const spinner = props.get('Spinner');
+    assert.deepEqual(spinner.map((p) => [p.name, p.type, p.required]), [
+      ['aria-label', 'string', false],
+      ['size', '"sm" | "md"', false],
+      ['aria-hidden', 'true', false],
+    ]);
+    assert.deepEqual(spinner.oneOf, ['aria-label', 'aria-hidden']);
+    assert.deepEqual(props.get('Item').map((p) => [p.name, p.type, p.required]), [
+      ['label', 'string', true],
+      ['open', 'boolean', false],
+    ]);
+    assert.equal(props.get('Item').oneOf, undefined);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
+test('llms: a Canvas finds its story in the stories file its namespace imports', () => {
+  const mdx = "import * as RadioStories from './Radio.stories';\nimport * as AdvancedStories from './Radio.styles.stories';\n";
+  const sections = new Map([['Radio.stories', ''], ['Radio.styles.stories', 'Advanced']]);
+  assert.equal(canvasKey(mdx, 'RadioStories', 'WithError', sections), 'WithError');
+  assert.equal(canvasKey(mdx, 'AdvancedStories', 'WithError', sections), 'AdvancedWithError');
+  assert.equal(canvasKey(mdx, 'Unknown', 'WithError', sections), 'Unknown.WithError');
+  const shown = `${mdx}<Canvas of={AdvancedStories.RadioGroup} />\n<Canvas of={RadioStories.Gone} />`;
+  assert.deepEqual(missingCanvasStories(shown, ['AdvancedRadioGroup', 'RadioGroup'], sections), ['Gone']);
 });

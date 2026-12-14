@@ -108,6 +108,7 @@ export const Default: Story = {
 
 // Popover.Trigger and Popover.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
+  tags: ['deprecated-api'],
   render: (args) => (
     <Popover.TriggerContext>
       <Popover.Trigger>Open Popover</Popover.Trigger>
