@@ -145,12 +145,17 @@
   font-family: inherit;
 }
 
-.rk-donor__vipps-button:hover {
+.rk-donor__vipps-button:hover:not(:disabled) {
   opacity: 0.9;
 }
 
-.rk-donor__vipps-button:active {
+.rk-donor__vipps-button:active:not(:disabled) {
   opacity: 0.8;
+}
+
+.rk-donor__vipps-button:disabled {
+  cursor: not-allowed;
+  opacity: var(--ds-opacity-disabled);
 }
 
 .rk-donor__vipps-button:focus-visible {

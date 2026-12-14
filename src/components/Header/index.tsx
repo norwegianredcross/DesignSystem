@@ -40,9 +40,8 @@ export interface HeaderProps {
   /** Layout density. 'compact' renders a slimmer header with a transparent (non-boxed) logo area and reduced height — useful for documentation sites, dashboards or any app that wants a lighter top bar. Defaults to 'default'. */
   variant?: 'default' | 'compact';
   /**
-   * Theme scope for the header extension (top bar) — any real `data-color`
-   * scope from the design tokens. The extension background uses the scope's
-   * base color with matching contrast text.
+   * Theme scope for the header — any real `data-color` scope from the design
+   * tokens. The extension (top bar) keeps its own colour: see `extensionColor`.
    */
   'data-color'?: Color | HeaderLegacyColor;
   activePage?: string;
@@ -103,7 +102,7 @@ export interface HeaderProps {
   showLanguageSwitch?: boolean;
   /** URL per language version, e.g. `{ NO: '/', EN: '/en' }`. Makes the language choices links that work without JavaScript; without it the switch appears after hydration. */
   languageHrefs?: Partial<Record<Language, string>>;
-  /** Background color variant for the header extension (top bar). 'tinted' uses a soft pink/red tinted background. */
+  /** Background of the header extension (top bar). By default, and with 'tinted', it is hoved-beige's `surface-tinted` (light pink, dark red-brown in dark mode), as in Figma. 'primary' and 'neutral' both give a dark red bar (hoved-beige `base-default`, light scheme) with white text. */
   extensionColor?: 'primary' | 'neutral' | 'tinted';
   /** Display name shown next to the avatar. Required for the user block to render at all. */
   userName?: string;
@@ -331,7 +330,8 @@ export const Header = ({
       {showHeaderExtension && (
         <div
           className="rk-header__extension"
-          data-color-scheme="light"
+          data-color="hoved-beige"
+          data-color-scheme={extensionColor === 'primary' || extensionColor === 'neutral' ? 'light' : undefined}
           data-variant={extensionColor}
         >
           <div className="rk-header__extension-content-wrapper">

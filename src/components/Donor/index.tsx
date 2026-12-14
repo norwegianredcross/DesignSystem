@@ -28,10 +28,15 @@ export interface DonorProps {
    * the design tokens (same vocabulary as every other component).
    */
   'data-color'?: Color | DonorLegacyColor;
-  /** Preset donation amounts */
+  /** Preset donation amounts. Presets that are not a whole number above 0 are not shown. */
   amounts?: DonorAmount[];
-  /** Default selected amount (value) */
+  /** Default selected amount (value). If it is not a whole number above 0, the first preset is selected. */
   defaultAmount?: number;
+  /**
+   * The frequency tab selected at first.
+   * @default 'monthly'
+   */
+  defaultFrequency?: 'one-time' | 'monthly';
   /** Tab labels */
   oneTimeLabel?: string;
   monthlyLabel?: string;
@@ -133,15 +138,17 @@ const DEFAULT_AMOUNTS: DonorAmount[] = [
 // large values outright instead of reshaping them. Invalid input returns
 // null, which keeps the last selected preset active (the existing
 // contract from issues #22/#23).
+const isDonationAmount = (value: number) => Number.isSafeInteger(value) && value > 0;
 const parseDonationAmount = (raw: string): number | null => {
   const parsed = Number(raw);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  return isDonationAmount(parsed) ? parsed : null;
 };
 
 export const Donor = ({
   'data-color': dataColor = 'primary-color-red',
   amounts = DEFAULT_AMOUNTS,
   defaultAmount = 345,
+  defaultFrequency = 'monthly',
   oneTimeLabel = 'En gang',
   monthlyLabel = 'Hver måned',
   customAmountPlaceholder = 'Valgfritt beløp',
@@ -160,15 +167,18 @@ export const Donor = ({
   heartVariant = 'outlined',
 }: DonorProps) => {
   const amountLabelId = useId();
-  const [frequency, setFrequency] = useState<'one-time' | 'monthly'>('monthly');
-  const [selectedAmount, setSelectedAmount] = useState<number>(defaultAmount);
+  const [frequency, setFrequency] = useState<'one-time' | 'monthly'>(defaultFrequency);
+  // Presets and defaultAmount come from the consumer and pass the same check as the custom field, so nothing
+  // shows, selects or sends 0, a fraction or a negative amount.
+  const validAmounts = amounts.filter((amount) => isDonationAmount(amount.value));
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(() =>
+    isDonationAmount(defaultAmount) ? defaultAmount : (validAmounts[0]?.value ?? null),
+  );
   const [customAmount, setCustomAmount] = useState<string>('');
   const [isCustom, setIsCustom] = useState(false);
 
-  // The active amount can never become 0: while the custom field holds an
-  // invalid or empty value, the last selected preset stays active. This is
-  // what the impact copy, tab switching and the Vipps callback all read,
-  // so none of them can see a zero amount (issues #22/#23).
+  // While the custom field holds an invalid or empty value, the last selected preset stays active (issues
+  // #22/#23). It is null only when there is no valid preset and nothing valid typed: then Vipps is disabled.
   const parsedCustom = parseDonationAmount(customAmount);
   const activeAmount = isCustom && parsedCustom !== null ? parsedCustom : selectedAmount;
 
@@ -196,14 +206,11 @@ export const Donor = ({
   const handleTabChange = (value: string) => {
     const freq = value as 'one-time' | 'monthly';
     setFrequency(freq);
-    onAmountChange?.(activeAmount, freq);
+    if (activeAmount !== null) onAmountChange?.(activeAmount, freq);
   };
 
   const handleVippsClick = () => {
-    // Never submit a non-positive amount to payment; can only happen if a
-    // consumer passes an invalid defaultAmount, but payment is the last
-    // place we want that to surface.
-    if (activeAmount > 0) onVippsClick?.(activeAmount, frequency);
+    if (activeAmount !== null) onVippsClick?.(activeAmount, frequency);
   };
 
   const handleAvtalegiroClick = () => {
@@ -240,7 +247,7 @@ export const Donor = ({
             role="group"
             aria-labelledby={amountLabelId}
           >
-            {amounts.map((amount) => {
+            {validAmounts.map((amount) => {
               const isSelected = !isCustom && selectedAmount === amount.value;
               return (
                 <Button
@@ -273,7 +280,7 @@ export const Donor = ({
         </div>
 
         {/* Impact message */}
-        {showImpactMessage && (
+        {showImpactMessage && activeAmount !== null && (
           <div className="rk-donor__impact-row">
             <div className="rk-donor__heart-icon">
               {heartVariant === 'filled' ? <HeartFilledIcon /> : <HeartStrokeIcon />}
@@ -290,6 +297,7 @@ export const Donor = ({
             <button
               className="rk-donor__vipps-button"
               onClick={handleVippsClick}
+              disabled={activeAmount === null}
               type="button"
               aria-label={`${vippsButtonLabel} Vipps`}
               // White text on Vipps orange (#ff5b24) gives ~2.9:1 contrast —
@@ -338,7 +346,7 @@ export const Donor = ({
           hides the inactive one), so aria-controls always references a
           valid id. */}
       <Tabs
-        defaultValue="monthly"
+        defaultValue={defaultFrequency}
         onChange={handleTabChange}
         data-size="md"
         className="rk-donor__tabs-wrapper"

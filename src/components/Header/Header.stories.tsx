@@ -46,7 +46,7 @@ const meta: Meta<typeof Header> = {
     'data-color': {
       control: 'select',
       options: ['primary-color-red', 'neutral', 'secondary-color-rust', 'additional-color-ocean'],
-      description: 'Theme scope for the header extension (top bar): background uses the scope base color with matching contrast text.',
+      description: 'Theme scope for the header (buttons and menu). The extension (top bar) has its own colour: see extensionColor.',
       defaultValue: 'primary-color-red',
     },
     showUser: {
@@ -88,7 +88,7 @@ const meta: Meta<typeof Header> = {
     extensionColor: {
       control: 'select',
       options: ['primary', 'neutral', 'tinted'],
-      description: 'Background color variant for the top bar. "tinted" uses a soft pink background.',
+      description: 'Top bar background. Default and "tinted": hoved-beige surface-tinted, as in Figma, following dark mode. "primary" and "neutral": both a dark red bar with white text.',
     },
     userName: {
       control: 'text',
@@ -128,11 +128,12 @@ export const Guest: Story = {
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: true,
+    loginHref: '/logg-inn',
   },
   parameters: {
     docs: {
       description: {
-        story: 'Configuration for a non-authenticated user (Guest). Shows login link instead of user profile.',
+        story: 'Configuration for a non-authenticated user (Guest). Shows login link instead of user profile.'
       },
     },
   },
@@ -282,7 +283,7 @@ export const NeutralColor: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Header with neutral background color for the top bar (neutral-base-default).',
+        story: 'Header in the neutral scope: its buttons and menu use neutral colours.',
       },
     },
   },
@@ -503,6 +504,42 @@ export const TestEscapeAndFocusReturn: Story = {
     // Native menu Escape/focus behaviour is covered with real keyboard input
     // in progressiveEnhancement.test.ts (storybook userEvent is synthetic).
 
+  },
+};
+
+/** The extension follows Figma (Header (slots), Utility bar): hoved-beige surface-tinted, in both schemes. */
+export const TestExtensionColor: Story = {
+  name: 'Test: Extension Color',
+  args: { showHeaderExtension: true, showModeToggle: true },
+  play: async ({ canvasElement }) => {
+    const extension = canvasElement.querySelector<HTMLElement>('.rk-header__extension')!;
+    const header = canvasElement.querySelector<HTMLElement>('.rk-header')!;
+    const resolve = (value: string, scheme: string) => {
+      const probe = document.createElement('div');
+      probe.setAttribute('data-color-scheme', scheme);
+      probe.style.backgroundColor = value;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    };
+    // The page's scheme is set outside the header; the extension and its switch must follow it.
+    const wrapper = document.createElement('div');
+    header.before(wrapper);
+    wrapper.append(header);
+    try {
+      for (const scheme of ['light', 'dark']) {
+        wrapper.setAttribute('data-color-scheme', scheme);
+        await expect(getComputedStyle(extension).backgroundColor).toBe(
+          resolve('var(--ds-color-hoved-beige-surface-tinted)', scheme),
+        );
+      }
+      await expect(extension.querySelector('[data-color-scheme]')).toBeNull();
+      await expect(extension.hasAttribute('data-color-scheme')).toBe(false);
+    } finally {
+      wrapper.before(header);
+      wrapper.remove();
+    }
   },
 };
 

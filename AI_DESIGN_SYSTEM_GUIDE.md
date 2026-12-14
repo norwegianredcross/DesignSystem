@@ -1414,6 +1414,7 @@ import { Donor } from '@norwegianredcross/designsystem';
   customAmountPlaceholder="Valgfritt beløp" // valgfri, default Valgfritt beløp: string
   data-color="primary-color-red" // valgfri, default primary-color-red: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' (deprecated, ikke bruk: 'primary' (bruk 'primary-color-red'))
   defaultAmount={345} // valgfri, default 345: number
+  defaultFrequency="monthly" // valgfri, default monthly: 'one-time' | 'monthly'
   heartVariant="outlined" // valgfri, default outlined: 'filled' | 'outlined'
   impactMessage="En gave på {amount} bidrar til ..." // valgfri, default En gave på {amount} bidrar til ...: string
   monthlyLabel="Hver måned" // valgfri, default Hver måned: string

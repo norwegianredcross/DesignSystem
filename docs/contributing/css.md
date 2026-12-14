@@ -36,7 +36,7 @@ A Digdir component used as a part keeps `ds-*` and also gets the part class:
 Variants and options are `data-*` attributes, not modifier classes.
 
 ```css
-.rk-header__extension[data-variant='tinted'] { … }
+.rk-header__extension[data-variant='primary'] { … }
 ```
 
 - Reuse Digdir's attribute names (`data-variant`, `data-size`, `data-color`)

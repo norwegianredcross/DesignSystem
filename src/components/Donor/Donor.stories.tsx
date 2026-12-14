@@ -118,6 +118,7 @@ export const Default: Story = {
 
 export const OneTime: Story = {
   args: {
+    defaultFrequency: 'one-time',
     oneTimeLabel: 'En gang',
     monthlyLabel: 'Hver måned',
     impactMessage: 'En gave på {amount} bidrar til at Røde Kors kan hjelpe mennesker i nød',
@@ -197,6 +198,67 @@ export const TestPresetSelection: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
     expect(args.onVippsClick).toHaveBeenCalledTimes(1);
     expect(args.onVippsClick).toHaveBeenCalledWith(660, 'monthly');
+  },
+};
+
+/**
+ * Tests that presets and defaultAmount that are not whole positive kroner never reach a callback.
+ */
+export const TestInvalidPresetAmounts: Story = {
+  name: 'Test: Invalid Preset Amounts',
+  args: {
+    amounts: [
+      { value: 0, label: '0 kr' },
+      { value: 100, label: '100 kr' },
+    ],
+    defaultAmount: 0.5,
+    onAmountChange: fn(),
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // The 0 kr preset is not shown, and the invalid default falls back to the first valid preset.
+    expect(canvas.queryByRole('button', { name: '0 kr' })).toBeNull();
+    expect(canvas.getByRole('button', { name: '100 kr' })).toHaveAttribute('aria-pressed', 'true');
+    expect(canvas.getByText(/bidrar til/)).toHaveTextContent('100 kr');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(100, 'monthly');
+  },
+};
+
+export const TestNoValidAmount: Story = {
+  name: 'Test: No Valid Amount',
+  args: {
+    amounts: [{ value: 0, label: '0 kr' }],
+    defaultAmount: 0,
+    onAmountChange: fn(),
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // Nothing valid to give: no presets, no impact text, and Vipps is disabled until a valid amount is typed.
+    const vipps = canvas.getByRole('button', { name: 'Gi med Vipps' });
+    expect(vipps).toBeDisabled();
+    expect(canvas.queryByText(/bidrar til/)).toBeNull();
+    await userEvent.type(canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' }), '50');
+    expect(vipps).toBeEnabled();
+    await userEvent.click(vipps);
+    expect(args.onVippsClick).toHaveBeenCalledWith(50, 'monthly');
+  },
+};
+
+export const TestDefaultFrequency: Story = {
+  name: 'Test: Default Frequency',
+  args: {
+    defaultFrequency: 'one-time',
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('tab', { name: 'En gang' })).toHaveAttribute('aria-selected', 'true');
+    expect(canvas.getByRole('tabpanel')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(345, 'one-time');
   },
 };
 

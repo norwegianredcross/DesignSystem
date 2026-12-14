@@ -1740,7 +1740,7 @@
             "use": "primary-color-red"
           }
         ],
-        "description": "Theme scope for the header extension (top bar) — any real `data-color`\nscope from the design tokens. The extension background uses the scope's\nbase color with matching contrast text.",
+        "description": "Theme scope for the header — any real `data-color` scope from the design\ntokens. The extension (top bar) keeps its own colour: see `extensionColor`.",
         "defaultValue": "primary-color-red",
         "required": false
       },
@@ -1957,7 +1957,7 @@
       {
         "name": "extensionColor",
         "type": "'neutral' | 'primary' | 'tinted'",
-        "description": "Background color variant for the header extension (top bar). 'tinted' uses a soft pink/red tinted background.",
+        "description": "Background of the header extension (top bar). By default, and with 'tinted', it is hoved-beige's `surface-tinted` (light pink, dark red-brown in dark mode), as in Figma. 'primary' and 'neutral' both give a dark red bar (hoved-beige `base-default`, light scheme) with white text.",
         "defaultValue": null,
         "required": false
       },
@@ -2843,15 +2843,22 @@
       {
         "name": "amounts",
         "type": "DonorAmount[]",
-        "description": "Preset donation amounts",
+        "description": "Preset donation amounts. Presets that are not a whole number above 0 are not shown.",
         "defaultValue": "[\n  { value: 220, label: '220 kr' },\n  { value: 345, label: '345 kr' },\n  { value: 660, label: '660 kr' },\n]",
         "required": false
       },
       {
         "name": "defaultAmount",
         "type": "number",
-        "description": "Default selected amount (value)",
+        "description": "Default selected amount (value). If it is not a whole number above 0, the first preset is selected.",
         "defaultValue": "345",
+        "required": false
+      },
+      {
+        "name": "defaultFrequency",
+        "type": "'one-time' | 'monthly'",
+        "description": "The frequency tab selected at first.",
+        "defaultValue": "monthly",
         "required": false
       },
       {
