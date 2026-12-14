@@ -2,7 +2,7 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
 import { Fieldset, FieldsetProps } from './index';
-import { Checkbox, Radio, Textfield, Textarea, Label } from '@digdir/designsystemet-react';
+import { Checkbox, Radio, Input, Textarea, Label, Heading } from '@digdir/designsystemet-react';
 import { Field } from '../Field';
 
 const meta: Meta<typeof Fieldset> = {
@@ -59,7 +59,7 @@ export const WithTextfields: Story = {
           <Label id="short-desc-label" htmlFor="short-desc">
             Kort beskrivelse
           </Label>
-          <Textfield id="short-desc" aria-labelledby="short-desc-label" />
+          <Input id="short-desc" />
         </Field>
 
         <Field>
@@ -109,17 +109,16 @@ export const LegendAsHeading: Story = {
   render: (args) => (
     <form>
       <Fieldset {...args}>
-        {/* @ts-expect-error asChild not in Fieldset.Legend types but supported at runtime */}
-        <Fieldset.Legend asChild>
-          <h3 style={{ margin: 0 }}>Hvor bor du nå?</h3>
+        <Fieldset.Legend>
+          <Heading level={3} data-size="xs">Hvor bor du nå?</Heading>
         </Fieldset.Legend>
         <Field>
           <Label id="address-line1-label" htmlFor="address-line1">Adresse</Label>
-          <Textfield id="address-line1" aria-labelledby="address-line1-label" />
+          <Input id="address-line1" autoComplete="street-address" />
         </Field>
         <Field>
           <Label id="zip-label" htmlFor="zip">Postnummer</Label>
-          <Textfield id="zip" aria-labelledby="zip-label" size={6} />
+          <Input id="zip" size={6} inputMode="numeric" autoComplete="postal-code" />
         </Field>
       </Fieldset>
     </form>

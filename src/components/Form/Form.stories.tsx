@@ -49,25 +49,21 @@ export const Default: Story = {
         </ErrorSummaryList>
       </ErrorSummary>
       <Field>
-        <Label>
+        <Label htmlFor="navn">
           Navn <Tag data-size="sm">Valgfritt</Tag>
         </Label>
-        <Input name="navn" />
+        <Input id="navn" name="navn" autoComplete="name" />
       </Field>
       <Field>
         <Label htmlFor="epost">E-post</Label>
-        <Input id="epost" name="epost" type="email" aria-invalid />
+        <Input id="epost" name="epost" type="email" autoComplete="email" aria-invalid />
       </Field>
       <Fieldset>
         <FieldsetLegend>
           Hvordan vil du bli kontaktet? <Tag data-size="sm">Valgfritt</Tag>
         </FieldsetLegend>
-        <Field>
-          <Radio name="kontakt" value="epost" label="På e-post" />
-        </Field>
-        <Field>
-          <Radio name="kontakt" value="sms" label="På SMS" />
-        </Field>
+        <Radio name="kontakt" value="epost" label="På e-post" />
+        <Radio name="kontakt" value="sms" label="På SMS" />
       </Fieldset>
       <Button type="submit">Neste</Button>
     </Form>

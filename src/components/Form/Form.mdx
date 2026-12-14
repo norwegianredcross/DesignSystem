@@ -1,0 +1,42 @@
+import { Meta, Primary } from '@storybook/addon-docs/blocks';
+import * as FormStories from './Form.stories';
+
+<Meta of={FormStories} />
+
+# Form
+
+#### `Form` er et `<form>` med Røde Kors' oppsett for ett steg i et skjema: feltene fyller kolonnen, og det er luft mellom ledetekst, felt og feilmelding. Knapper beholder sin egen bredde.
+
+<Primary />
+
+---
+
+## Bruk
+
+```tsx
+import { Button, Field, Form, Input, Label, Tag } from '@norwegianredcross/designsystem';
+
+<Form action="/neste" method="post">
+  <Field>
+    <Label htmlFor="navn">
+      Navn <Tag data-size="sm">Valgfritt</Tag>
+    </Label>
+    <Input id="navn" name="navn" autoComplete="name" />
+  </Field>
+  <Field>
+    <Label htmlFor="epost">E-post</Label>
+    <Input id="epost" name="epost" type="email" autoComplete="email" />
+  </Field>
+  <Button type="submit">Neste</Button>
+</Form>
+```
+
+`Form` tar de samme attributtene som `<form>` og legger på klassen `rk-form`. Uten React bruker du `<form class="rk-form">`.
+
+- `Field`, `Fieldset`, `ErrorSummary` og `Alert` som ligger rett i skjemaet, fyller hele bredden.
+- En ledetekst eller `legend` med en `Tag` («Valgfritt») viser merket på samme linje, rett etter teksten.
+- Lenkene i en `ErrorSummary` glir mykt til feltene, med mindre brukeren har bedt om redusert bevegelse.
+
+## Props
+
+`Form` har ingen egne props utover attributtene til `<form>`.

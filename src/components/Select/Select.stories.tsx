@@ -217,7 +217,7 @@ export const ReadOnly: Story = {
     name: 'readonly-select',
     'data-size': 'md',
     readOnly: true,
-    value: 'galdhopiggen',
+    defaultValue: 'galdhopiggen',
   },
 };
 

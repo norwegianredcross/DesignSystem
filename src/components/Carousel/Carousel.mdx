@@ -25,12 +25,12 @@ const images = [
 ];
 
 // Minimal
-<div style={{ width: 900, height: 520 }}>
+<div style={{ width: '100%', maxWidth: 900, height: 520 }}>
   <Carousel images={images} />
 </div>
 
 // Autoplay
-<div style={{ width: 900, height: 520 }}>
+<div style={{ width: '100%', maxWidth: 900, height: 520 }}>
   <Carousel images={images} autoPlay autoDelay={4} />
 </div>
 ```
@@ -39,7 +39,6 @@ const images = [
 - Sett eksplisitt bredde/høyde på containeren for å styre aspekt og layout.
 - For piltaster brukes `Button icon`-stil og NAV-ikoner i tråd med øvrige komponenter.
 - Tokens for farger, mellomrom og radii brukes i `carousel.css`.
-- Vil du lese bilder fra Supabase? Se historien “WithSupabase” – den henter bilder og sender dem inn via `images`.
 
 ## Testet HTML-baseline
 

@@ -4,12 +4,11 @@ import { EXPERIMENTAL_FileUpload } from './index';
 import { UploadExample } from './UploadExample';
 import uploadExampleSource from './UploadExample.tsx?raw';
 
-// Show the actual example implementation with public package imports. The
-// Storybook-only layout class is omitted so copied code has no local dependencies.
-const publicExampleSource = uploadExampleSource
-  .replace(/from '(?:\.\.\/[^']+|\.\/index)'/g, "from '@norwegianredcross/designsystem'")
-  .replace(/^import styles from .*;\n/m, '')
-  .replace(' className={styles.example}', '');
+// Show the actual example implementation with public package imports.
+const publicExampleSource = uploadExampleSource.replace(
+  /from '(?:\.\.\/[^']+|\.\/index)'/g,
+  "from '@norwegianredcross/designsystem'",
+);
 
 function sourceFor(usage = '<UploadExample />') {
   return { type: 'code' as const, code: `'use client';\n\n${publicExampleSource}\n${usage}` };

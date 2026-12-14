@@ -1,7 +1,7 @@
 // src/components/Dialog/Dialog.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { Dialog, DialogProps } from './index';
 import { Button } from '../Button';
 import { Heading, Paragraph, Textfield } from '@digdir/designsystemet-react';
@@ -71,7 +71,41 @@ export default meta;
 
 type Story = StoryObj<typeof Dialog>;
 
-// --- Basic Example with Trigger ---
+// --- Basic Example ---
+export const Basic: Story = {
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button command={args.modal === false ? '--show-non-modal' : 'show-modal'} commandfor={id}>
+          Open Dialog
+        </Button>
+        <Dialog {...args} id={id}>
+          <Dialog.Block>
+            <Heading data-size="xs">Dialog Header</Heading>
+          </Dialog.Block>
+          <Dialog.Block>
+            <Paragraph>This is the main content of the dialog.</Paragraph>
+          </Dialog.Block>
+          <Dialog.Block>
+            <Button variant="secondary" command="close" commandfor={id}>
+              Close
+            </Button>
+          </Dialog.Block>
+        </Dialog>
+      </>
+    );
+  },
+  args: {
+    modal: true,
+    closedby: 'closerequest',
+    closeButton: 'Lukk dialogvindu',
+    'data-color': 'neutral',
+  },
+  name: 'Basic',
+};
+
+// Dialog.Trigger and Dialog.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
   render: (args) => (
     <Dialog.TriggerContext>
@@ -97,7 +131,7 @@ export const DefaultTrigger: Story = {
     closeButton: 'Lukk dialogvindu',
     'data-color': 'neutral',
   },
-  name: 'Basic (Trigger)',
+  name: 'Basic (Trigger, deprecated)',
 };
 
 // --- Programmatic Control with Ref ---
@@ -144,19 +178,22 @@ export const ProgrammaticRef: Story = {
 
 // --- Close on Backdrop Click ---
 export const CloseOnBackdrop: Story = {
-  render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Open (Close on Backdrop)</Dialog.Trigger>
-      <Dialog {...args}>
-        <Dialog.Block>
-          <Heading data-size="xs">Backdrop Close</Heading>
-        </Dialog.Block>
-        <Dialog.Block>
-          <Paragraph>Click outside this dialog to close it.</Paragraph>
-        </Dialog.Block>
-      </Dialog>
-    </Dialog.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button command="show-modal" commandfor={id}>Open (Close on Backdrop)</Button>
+        <Dialog {...args} id={id}>
+          <Dialog.Block>
+            <Heading data-size="xs">Backdrop Close</Heading>
+          </Dialog.Block>
+          <Dialog.Block>
+            <Paragraph>Click outside this dialog to close it.</Paragraph>
+          </Dialog.Block>
+        </Dialog>
+      </>
+    );
+  },
   args: {
     modal: true,
     closedby: 'any',
@@ -167,21 +204,24 @@ export const CloseOnBackdrop: Story = {
 
 // --- Non-Modal Example ---
 export const NonModal: Story = {
-  render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Open Non-Modal</Dialog.Trigger>
-      <Dialog {...args}>
-        <Dialog.Block>
-          <Heading data-size="xs">Non-Modal Dialog</Heading>
-        </Dialog.Block>
-        <Dialog.Block>
-          <Paragraph>
-            You can interact with the page behind this dialog.
-          </Paragraph>
-        </Dialog.Block>
-      </Dialog>
-    </Dialog.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button command="--show-non-modal" commandfor={id}>Open Non-Modal</Button>
+        <Dialog {...args} id={id}>
+          <Dialog.Block>
+            <Heading data-size="xs">Non-Modal Dialog</Heading>
+          </Dialog.Block>
+          <Dialog.Block>
+            <Paragraph>
+              You can interact with the page behind this dialog.
+            </Paragraph>
+          </Dialog.Block>
+        </Dialog>
+      </>
+    );
+  },
   args: {
     modal: false,
     closeButton: 'Lukk dialogvindu',
@@ -191,41 +231,44 @@ export const NonModal: Story = {
 
 // --- Example with Form ---
 export const WithForm: Story = {
-  render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Open Form Dialog</Dialog.Trigger>
-      <Dialog {...args}>
-        <form
-          method="dialog"
-          onSubmit={(e) => {
-            e.preventDefault();
-            alert('Form submitted!');
-          }}
-        >
-          <Dialog.Block>
-            <Heading data-size="xs">Enter Details</Heading>
-          </Dialog.Block>
-          <Dialog.Block>
-            <Textfield
-              label="Your Name"
-              name="your-name"
-              autoFocus 
-            />
-          </Dialog.Block>
-          <Dialog.Block>
-            <div style={{ display: 'flex', gap: 'var(--ds-size-3)' }}>
-              <Button variant="secondary" type="reset"> 
-                Cancel
-              </Button>
-              <Button variant="primary" type="submit">
-                Submit
-              </Button>
-            </div>
-          </Dialog.Block>
-        </form>
-      </Dialog>
-    </Dialog.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button command="show-modal" commandfor={id}>Open Form Dialog</Button>
+        <Dialog {...args} id={id}>
+          <form
+            method="dialog"
+            onSubmit={(e) => {
+              e.preventDefault();
+              alert('Form submitted!');
+            }}
+          >
+            <Dialog.Block>
+              <Heading data-size="xs">Enter Details</Heading>
+            </Dialog.Block>
+            <Dialog.Block>
+              <Textfield
+                label="Your Name"
+                name="your-name"
+                autoFocus 
+              />
+            </Dialog.Block>
+            <Dialog.Block>
+              <div style={{ display: 'flex', gap: 'var(--ds-size-3)' }}>
+                <Button variant="secondary" type="reset"> 
+                  Cancel
+                </Button>
+                <Button variant="primary" type="submit">
+                  Submit
+                </Button>
+              </div>
+            </Dialog.Block>
+          </form>
+        </Dialog>
+      </>
+    );
+  },
   args: {
     modal: true,
     closeButton: 'Lukk dialogvindu',
@@ -238,9 +281,9 @@ export const WithForm: Story = {
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
   render: () => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Open Dialog</Dialog.Trigger>
-      <Dialog modal={true} closeButton="Lukk dialogvindu">
+    <>
+      <Button command="show-modal" commandfor="dialog-test-interaction">Open Dialog</Button>
+      <Dialog id="dialog-test-interaction" modal={true} closeButton="Lukk dialogvindu">
         <Dialog.Block>
           <Heading data-size="xs">Test Dialog</Heading>
         </Dialog.Block>
@@ -248,7 +291,7 @@ export const TestInteraction: Story = {
           <Paragraph>Dialog content for testing.</Paragraph>
         </Dialog.Block>
       </Dialog>
-    </Dialog.TriggerContext>
+    </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -280,9 +323,9 @@ export const TestInteraction: Story = {
 export const TestKeyboardDismissAndFocusReturn: Story = {
   name: 'Test: Keyboard Close And Focus Return',
   render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Åpne registrering</Dialog.Trigger>
-      <Dialog {...args} modal closeButton="Lukk registrering">
+    <>
+      <Button command="show-modal" commandfor="dialog-test-keyboard">Åpne registrering</Button>
+      <Dialog id="dialog-test-keyboard" {...args} modal closeButton="Lukk registrering">
         <Dialog.Block>
           <Heading data-size="xs">Registrer navn</Heading>
         </Dialog.Block>
@@ -291,7 +334,7 @@ export const TestKeyboardDismissAndFocusReturn: Story = {
           <Button type="button">Lagre</Button>
         </Dialog.Block>
       </Dialog>
-    </Dialog.TriggerContext>
+    </>
   ),
   args: {
     onClose: fn(),
@@ -326,14 +369,14 @@ export const TestKeyboardDismissAndFocusReturn: Story = {
 export const TestLightDismiss: Story = {
   name: 'Test: Light Dismiss (Backdrop And Close Request)',
   render: (args) => (
-    <Dialog.TriggerContext>
-      <Dialog.Trigger>Åpne dialog</Dialog.Trigger>
-      <Dialog {...args} modal closeButton="Lukk">
+    <>
+      <Button command="show-modal" commandfor="dialog-test-light-dismiss">Åpne dialog</Button>
+      <Dialog id="dialog-test-light-dismiss" {...args} modal closeButton="Lukk">
         <Dialog.Block>
           <Heading data-size="xs">Lukk meg</Heading>
         </Dialog.Block>
       </Dialog>
-    </Dialog.TriggerContext>
+    </>
   ),
   args: {
     closedby: 'any',
@@ -388,15 +431,13 @@ export const TestModalContainsTabFocus: Story = {
   render: () => (
     <>
       <Button type="button">Før dialogen</Button>
-      <Dialog.TriggerContext>
-        <Dialog.Trigger>Åpne fokusdialog</Dialog.Trigger>
-        <Dialog modal closeButton="Lukk fokusdialog">
-          <Dialog.Block>
-            <Textfield label="Fornavn" autoFocus />
-            <Button type="button">Bekreft</Button>
-          </Dialog.Block>
-        </Dialog>
-      </Dialog.TriggerContext>
+      <Button command="show-modal" commandfor="dialog-test-focus">Åpne fokusdialog</Button>
+      <Dialog id="dialog-test-focus" modal closeButton="Lukk fokusdialog">
+        <Dialog.Block>
+          <Textfield label="Fornavn" autoFocus />
+          <Button type="button">Bekreft</Button>
+        </Dialog.Block>
+      </Dialog>
       <Button type="button">Etter dialogen</Button>
     </>
   ),

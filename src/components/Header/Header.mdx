@@ -42,6 +42,8 @@ const MyApp = () => (
 Viser "Logg inn" i stedet for brukerprofil.
 
 ```tsx
+import { Header } from '@norwegianredcross/designsystem';
+
 <Header showUser={false} showLogin={true} loginHref="/logg-inn" />
 ```
 
@@ -49,6 +51,8 @@ Viser "Logg inn" i stedet for brukerprofil.
 Skjuler søkeknappen hvis applikasjonen ikke har globalt søk.
 
 ```tsx
+import { Header } from '@norwegianredcross/designsystem';
+
 <Header showSearch={false} />
 ```
 
@@ -59,6 +63,8 @@ Skjuler søkeknappen hvis applikasjonen ikke har globalt søk.
 Eksisterende bruk med `secondaryLogo={true}`, `secondaryLogoSrc`, `secondaryLogoSrcDark` og `secondaryLogoAlt` fungerer fortsatt. `children` er fremdeles innholdet i menyen.
 
 ```tsx
+import { Header } from '@norwegianredcross/designsystem';
+
 <Header 
   secondaryLogo={
     <a href="/partner">
@@ -73,6 +79,8 @@ Eksisterende bruk med `secondaryLogo={true}`, `secondaryLogoSrc`, `secondaryLogo
 Headeren har en `children`-prop som rendres inne i den utvidbare menyen (burgermenyen). Du står fritt til å legge inn navigasjonslenker, lister eller annen informasjon her.
 
 ```tsx
+import { Header } from '@norwegianredcross/designsystem';
+
 <Header>
   <div style={{ padding: '2rem' }}>
     <h2>Min Meny</h2>
@@ -96,6 +104,8 @@ Alle tre er av som standard. `showUser` viser brukerblokken bare når `userName`
 Søket er et ekte `<form method="get">`. Med `searchHref="/sok"` går innsending til `/sok?q=<søk>` (parameteren kan endres med `searchParam`), og forslagene er lenker til `path`. Med `setPage` tar den over: innsending gir `setPage('search/<søk>')`, og et vanlig klikk på et forslag gir `setPage(path)`.
 
 ```tsx
+import { Header } from '@norwegianredcross/designsystem';
+
 <Header
   showSearch
   searchHref="/sok"

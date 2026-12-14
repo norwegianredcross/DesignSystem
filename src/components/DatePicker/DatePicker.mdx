@@ -15,6 +15,8 @@ sender inn én verdi i formatet `YYYY-MM-DD`. Vanlig skjematilbakestilling støt
 Ingen callback eller klientgrense er nødvendig i konsumentens side.
 
 ```tsx
+import { DatePicker } from '@norwegianredcross/designsystem';
+
 <form action="/appointments" method="get">
   <button type="submit">Bekreft dato</button>
   <DatePicker serverCalendar={{
@@ -60,6 +62,8 @@ håndhever et valg ved vanlig innsending; månedsbytte bruker fortsatt
 at dato er påkrevd; ikke stol på at `required` alene blir formidlet til brukeren.
 
 ```tsx
+import { DatePicker } from '@norwegianredcross/designsystem';
+
 <p id="appointment-label">Avtaledato</p>
 <p id="appointment-help">Du må velge en dato.</p>
 <p id="appointment-error">Datoen er ikke tilgjengelig. Velg en annen dato.</p>
@@ -185,17 +189,12 @@ const MyCalendar = () => {
 
 #### Denne komponenten bruker `date-picker.css` med stabile klasser og henter verdier fra design-tokenene.
 
-* `--ds-size-1`, `--ds-size-2`, `--ds-size-3`, `--ds-size-5`, `--ds-size-8`
-* `--ds-color-neutral-border-subtle`
-* `--ds-border-radius-md`
-* `--ds-color-neutral-background-default`
-* `--ds-font-family`
-* `--ds-color-neutral-text-default`
-* `--ds-heading-sm-font-size`, `--ds-heading-sm-font-weight`, etc.
+* `--ds-size-1` til `--ds-size-5`, `--ds-size-7`
+* `--ds-color-neutral-background-default`, `--ds-color-neutral-border-subtle`
+* `--ds-color-neutral-text-default`, `--ds-color-neutral-text-subtle`
+* `--ds-color-neutral-surface-tinted`, `--ds-color-neutral-surface-hover`
+* `--ds-color-base-default`, `--ds-color-base-contrast-default` (valgt dato, i fargeskalaen fra `data-color`)
+* `--ds-color-focus-outer`, `--ds-border-width-default`, `--ds-border-width-focus`
+* `--ds-font-family`, `--ds-font-size-1`, `--ds-font-weight-semibold`
+* `--ds-heading-sm-*`, `--ds-heading-xs-font-size`, `--ds-body-xs-*`, `--ds-body-short-xs-line-height`
 * `--ds-opacity-disabled`
-* `--ds-body-xs-font-size`, `--ds-body-xs-font-weight`, etc.
-* `--ds-color-neutral-text-subtle`
-* `--ds-color-neutral-surface-tinted`
-* `--ds-color-neutral-surface-hover` 
-* `--ds-color-primary-brand-base-active`
-* `--ds-color-primary-brand-base-contrast-default`

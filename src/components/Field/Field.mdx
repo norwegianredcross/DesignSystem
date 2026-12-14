@@ -18,10 +18,10 @@ import * as FieldStories from './Field.stories';
 import { Field, Label, Input, ValidationMessage } from '@norwegianredcross/designsystem';
 
 <Field>
-  <Label>Kort beskrivelse</Label>
-  <Field.Description>Beskrivende hjelptekst</Field.Description>
-  <Input />
-  <ValidationMessage>Feilmelding</ValidationMessage>
+  <Label htmlFor="kort">Kort beskrivelse</Label>
+  <Field.Description id="kort-hjelp">Beskrivende hjelptekst</Field.Description>
+  <Input id="kort" aria-describedby="kort-hjelp kort-feil" aria-invalid />
+  <ValidationMessage id="kort-feil">Feilmelding</ValidationMessage>
 </Field>
 ```
 
@@ -50,7 +50,7 @@ Bruk `Field.Counter` for å vise tilgjengelige/brukte tegn.
 - å sikre at beskrivelse, feilmelding og teller er riktig koblet til et felt
 
 **Passer ikke til**
-- å gruppere flere felt semantisk – bruk heller [`Fieldset`](/docs/komponenter-fieldset--docs)
+- å gruppere flere felt semantisk – bruk heller [`Fieldset`](/docs/components-fieldset--docs)
 
 ### Plassering
 For innstillinger og brytere kan du bruke `position="end"` slik at handlingen plasseres visuelt til høyre for `Label`.
@@ -62,11 +62,3 @@ Marker felt som påkrevde/valgfrie i henhold til retningslinjene. Hvis du plasse
 
 ## Kjente mangler
 VoiceOver kan i enkelte tilfeller lese `Field.Counter` to ganger når komponenten rendres i en iframe. Se relatert diskusjon hos Apple support.
-
----
-
-## CSS-variabler
-
-Ingen dedikerte CSS-variabler er dokumentert for `Field` i denne demoen.
-
-

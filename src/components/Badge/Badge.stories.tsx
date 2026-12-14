@@ -39,7 +39,8 @@ const meta: Meta<typeof Badge> = {
     'data-color': {
       control: 'select',
       options: [
-        'accent', 'brand1', 'brand2', 'brand3', 'neutral',
+        'primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink',
+        'additional-color-ocean', 'additional-color-jungle', 'neutral',
         'danger', 'info', 'success', 'warning',
       ],
       description: 'Color scheme',
@@ -196,19 +197,19 @@ export const Placements: Story = {
 
       <BadgePosition placement="top-right" overlap="circle">
         <Badge {...args} />
-        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-brand2-base-default)' }} />
+        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-additional-color-ocean-base-default)' }} />
       </BadgePosition>
       <BadgePosition placement="top-left" overlap="circle">
         <Badge {...args} />
-        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-brand2-base-default)' }} />
+        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-additional-color-ocean-base-default)' }} />
       </BadgePosition>
       <BadgePosition placement="bottom-right" overlap="circle">
         <Badge {...args} />
-        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-brand2-base-default)' }} />
+        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-additional-color-ocean-base-default)' }} />
       </BadgePosition>
       <BadgePosition placement="bottom-left" overlap="circle">
         <Badge {...args} />
-        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-brand2-base-default)' }} />
+        <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', backgroundColor: 'var(--ds-color-additional-color-ocean-base-default)' }} />
       </BadgePosition>
     </div>
   ),

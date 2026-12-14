@@ -6,7 +6,7 @@ import { Popover } from './';
 
 # Popover
 
-#### `Popover` vises over annet innhold og er forankret til et utløser‑element. Bruk den til tilleggsinformasjon eller enkle interaksjoner uten å forlate siden. Når [`Tooltip`](/docs/komponenter-tooltip--docs) ikke er tilstrekkelig, kan `Popover` være et godt alternativ.
+#### `Popover` vises over annet innhold og er forankret til et utløser‑element. Bruk den til tilleggsinformasjon eller enkle interaksjoner uten å forlate siden. Når [`Tooltip`](/docs/components-tooltip--docs) ikke er tilstrekkelig, kan `Popover` være et godt alternativ.
 
 <Primary />
 <Controls />
@@ -16,21 +16,13 @@ import { Popover } from './';
 ## Bruk
 
 ```tsx
-import { Popover } from '@norwegianredcross/designsystem';
+import { Button, Popover } from '@norwegianredcross/designsystem';
 
-// med context
-<Popover.TriggerContext>
-  <Popover.Trigger>Trigger</Popover.Trigger>
-  <Popover>Content</Popover>
-</Popover.TriggerContext>
-
-// uten context med egen trigger
-<Button popovertarget="my-popover">Trigger</Button>
-<Popover id="my-popover">Content</Popover>
+<Button popovertarget="my-popover">Vis mer</Button>
+<Popover id="my-popover">Innhold</Popover>
 ```
 
-### React og `popovertarget`
-Uten `Popover.TriggerContext` må du koble trigger og `Popover` selv. Bruk `popovertarget` i små bokstaver for kompatibilitet i alle React‑versjoner.
+Koble knappen til `Popover` med `popovertarget` satt til popoverens `id`. Bruk `popovertarget` i små bokstaver for kompatibilitet i alle React‑versjoner. `Popover.Trigger` og `Popover.TriggerContext` er utgått og fjernes i neste hovedversjon.
 
 ### Polyfill
 `Popover` benytter Popover‑attributtet fra HTML. Funksjonen er bredt støttet i moderne nettlesere, men vurder en polyfill dersom du må støtte eldre versjoner.
@@ -42,10 +34,6 @@ Uten `Popover.TriggerContext` må du koble trigger og `Popover` selv. Bruk `popo
 ### Interaktive elementer
 Popover kan inneholde knapper og andre interaktive elementer.
 <Canvas of={PopoverStories.InteractiveContent} />
-
-### Uten context
-Koble egen trigger via `popovertarget` og `id`.
-<Canvas of={PopoverStories.WithoutContext} />
 
 ### Farger og varianter
 Endre uttrykk med `data-color` og `variant`.
@@ -67,7 +55,7 @@ Bruk `Popover` for kontekstuell hjelp eller korte handlinger som ikke krever sid
 
 **Passer ikke til**
 - rene beskrivelser av symboler eller snarveier (bruk `Tooltip`)
-- navigasjon/valg av alternativer (vurder [`Dropdown`](/docs/komponenter-dropdown--docs))
+- navigasjon/valg av alternativer (vurder [`Dropdown`](/docs/components-dropdown--docs))
 - innhold som skal vises på `hover`
 
 ### Plassering

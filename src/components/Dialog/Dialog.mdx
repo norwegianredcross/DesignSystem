@@ -15,31 +15,25 @@ import { Dialog } from './';
 ## Bruk
 
 ```tsx
+import { Button, Dialog, Heading } from '@norwegianredcross/designsystem';
 
-<Dialog.TriggerContext>
+<Button command="show-modal" commandfor="my-dialog">Åpne dialog</Button>
+<Dialog id="my-dialog">
+  <Dialog.Block>
+    <Heading level={2} data-size="xs">Tittel</Heading>
+  </Dialog.Block>
+  <Dialog.Block>Innhold</Dialog.Block>
+  <Dialog.Block>
+    <Button variant="secondary" command="close" commandfor="my-dialog">Lukk</Button>
+  </Dialog.Block>
+</Dialog>
+```
 
-  <Dialog.Trigger>Open Dialog</Dialog.Trigger>
+Åpne dialogen med en `Button` som har `command="show-modal"` og `commandfor` satt til dialogens `id`. En ikke-modal dialog åpnes med `command="--show-non-modal"`, som krever JavaScript; `show-modal` og `close` virker uten. `Dialog.Trigger` og `Dialog.TriggerContext` er utgått og fjernes i neste hovedversjon.
 
-  <Dialog>
+Om du trenger programmatisk kontroll over åpning og lukking kan du bruke `open`-propen, eller en `ref` som gir tilgang på HTML-elementets [instance-metoder](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement#instance_methods) (f.eks. `.show()`, `.showModal()` og `.close()`). Les mer om [Dialog på MDN Docs](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog).
 
-    <Dialog.Block>
-
-      <Heading data-size="xs">Header</Heading>
-
-    </Dialog.Block>
-
-    <Dialog.Block>Content</Dialog.Block>
-
-    <Dialog.Block>Footer</Dialog.Block>
-
-  </Dialog>
-
-</Dialog.TriggerContext>
-``` 
-
-Dersom du kun trenger å åpne og lukke dialogen gjennom brukerinteraksSjon, kan du bruke `Trigger`-komponenten vår. Om du trenger programmatisk kontroll over åpning og lukking av modalen kan du bruke `open`-propen, eller en `ref` som gir tilgang på HTML-elementets [instance-metoder](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement#instance_methods) (f.eks. `.show()`, `.showModal()` og `.close()`). Les mer om [Dialog på MDN Docs](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog).
-
-Du bytter mellom modal og ikke-modal dialog ved å bruke `modal`-propen, som er satt til `true` som standard. Vi overstyrer hvordan `open` fungerer basert på verdien til `modal`.
+Når dialogen åpnes med en knapp, velger `command` mellom modal (`show-modal`) og ikke-modal (`--show-non-modal`) visning. `modal`-propen (standard `true`) styrer hvordan dialogen åpnes via `open`-propen.
 
 En modal `dialog` har innebygd "focus trap", som betyr at brukeren ikke kan navigere med tabulator til annet innhold på siden mens dialogen er åpen.
 
@@ -48,14 +42,19 @@ En modal `dialog` har innebygd "focus trap", som betyr at brukeren ikke kan navi
 Dersom du vil bruke en ekstern trigger, som for eksempel ligger en annen plass i treet, kan du bruke `ref` for å åpne dialogen.
 
 ```tsx
-const dialogRef = useRef<HTMLDialogElement>(null);
+import { Button, Dialog } from '@norwegianredcross/designsystem';
+import { useRef } from 'react';
 
-...
+const MyDialog = () => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-<Button onClick={() => dialogRef.current?.showModal()}>Open Dialog</Button>
-<Dialog ref={dialogRef}>
-  Content
-</Dialog>
+  return (
+    <>
+      <Button onClick={() => dialogRef.current?.showModal()}>Åpne dialog</Button>
+      <Dialog ref={dialogRef}>Innhold</Dialog>
+    </>
+  );
+};
 ```
 
 #### Med bruk av `ref`
@@ -64,20 +63,22 @@ const dialogRef = useRef<HTMLDialogElement>(null);
 
 ### Lukk knapp
 
-For å legge til egen lukk knapp, kan du enten bruke `ref` og `Dialog.close()` på en knapp du lager selv, eller legge på `data-command="close"` på en knapp inni dialogen.
+For å legge til egen lukk knapp kan du enten bruke `ref` og `Dialog.close()` på en knapp du lager selv, eller gi en knapp `command="close"` og `commandfor` satt til dialogens `id`.
 Dersom knappen er tom vil den få et ikon.
 Dersom knappen er direkte barn av dialogen og første element, vil den flyte til topp høyre.
 
-`data-command` er inspirert av [Invoker Commands (mozilla.org)](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API).
+`command` og `commandfor` kommer fra [Invoker Commands (mozilla.org)](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API).
 
-```tsx 
-<Dialog>
-  <Dialog.Block>
-    <Heading>Header</Heading>
-  </Dialog.Block>
-  <Dialog.Block>
-    <Button data-command="close">Lukk</Button>
-  </Dialog.Block>
+```tsx
+import { Button, Dialog, Heading } from '@norwegianredcross/designsystem';
+
+<Dialog id="my-dialog">
+  <Dialog.Block>
+    <Heading level={2}>Tittel</Heading>
+  </Dialog.Block>
+  <Dialog.Block>
+    <Button command="close" commandfor="my-dialog">Lukk</Button>
+  </Dialog.Block>
 </Dialog>
 ```
 
@@ -94,7 +95,7 @@ Dette fungerer kun når `modal={true}`, fordi en ikke-modal dialog ikke har noe 
 
 Bruk flere `Dialog.Block` hvis du vil dele opp dialogen med skillelinjer til for eksempel topp- og bunn-område. Merk at innhold kan ikke plasseres direkte i `Dialog` dersom du bruker `Dialog.Block`; da burde alt innholdet være inni en av av dialogens `Dialog.Block`-seksjoner.
 
-<Canvas of={DialogStories.DefaultTrigger} />
+<Canvas of={DialogStories.Basic} />
 
 ### Fokus
 
@@ -104,7 +105,7 @@ Vi bruker native `autoFocus` på `Textfield` for å fokusere inputen i skjemaet.
 
 ### Ikke-modal Dialog
 
-Bruk `modal={false}` for å lage en ikke-modal dialog.
+Åpne dialogen med `command="--show-non-modal"` og sett `modal={false}` på `Dialog`.
 
 <Canvas of={DialogStories.NonModal} />
 
@@ -126,7 +127,7 @@ En modal `Dialog` er et midlertidig vindu som åpnes over resten av innholdet p�
 
 **Passer ikke til**
 - omfattende eller komplekst innhold som krever langvarig interaksjon
-- å gi informasjon uten å avbryte brukerens arbeidsflyt - bruk heller [`Alert`](/docs/komponenter-alert--docs), [`Popover`](/docs/komponenter-popover--docs), eller "ikke-modal" `Dialog`
+- å gi informasjon uten å avbryte brukerens arbeidsflyt - bruk heller [`Alert`](/docs/components-alert--docs), [`Popover`](/docs/components-popover--docs), eller "ikke-modal" `Dialog`
 
 ### 2 Ikke-modal Dialog
 En "ikke-modal" `Dialog` lar brukeren fortsatt bruke resten av siden mens dialogen er åpen. Den bør brukes med varsomhet, og passer best når du skal gi støtteinformasjon eller ekstra funksjonalitet som ikke krever full oppmerksomhet.
@@ -147,10 +148,3 @@ En "ikke-modal" `Dialog` lar brukeren fortsatt bruke resten av siden mens dialog
 
 ### Tastaturnavigasjon
 * <kbd>Esc</kbd> lukker dialogen (fokus returnerer til utløser)
-
-## CSS Variabler
-
-{/* Denne seksjonen er fjernet for å stoppe krasjen. 
-  De andre filene dine (Checkbox, Breadcrumbs) bruker en 
-  statisk liste her, ikke den importerte CssVariables-komponenten.
-*/}

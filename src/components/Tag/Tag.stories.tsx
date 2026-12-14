@@ -31,7 +31,8 @@ const meta: Meta<typeof Tag> = {
       control: 'select',
       options: [
         'neutral', 'success', 'warning', 'danger', 'info',
-        'brand1', 'brand2', 'brand3', 'accent', 'main'
+        'primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink',
+        'additional-color-ocean', 'additional-color-jungle'
       ],
       description: 'Change the color scheme of the tag.',
       defaultValue: 'neutral',
@@ -80,10 +81,10 @@ export const Colors: Story = {
       <Tag data-color="warning" data-size={args['data-size']}>warning</Tag>
       <Tag data-color="danger" data-size={args['data-size']}>danger</Tag>
       <Tag data-color="info" data-size={args['data-size']}>info</Tag>
-      <Tag data-color="secondary-color-rust" data-size={args['data-size']}>brand1</Tag>
-      <Tag data-color="additional-color-ocean" data-size={args['data-size']}>brand2</Tag>
-      <Tag data-color="additional-color-jungle" data-size={args['data-size']}>brand3</Tag>
-      <Tag data-color="primary-color-red" data-size={args['data-size']}>accent</Tag>
+      <Tag data-color="secondary-color-rust" data-size={args['data-size']}>secondary-color-rust</Tag>
+      <Tag data-color="additional-color-ocean" data-size={args['data-size']}>additional-color-ocean</Tag>
+      <Tag data-color="additional-color-jungle" data-size={args['data-size']}>additional-color-jungle</Tag>
+      <Tag data-color="primary-color-red" data-size={args['data-size']}>primary-color-red</Tag>
     </div>
   ),
   args: {

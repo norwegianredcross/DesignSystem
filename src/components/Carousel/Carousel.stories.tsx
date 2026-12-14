@@ -1,7 +1,6 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import React from 'react';
 import { Carousel, type CarouselProps } from './index';
-import { Spinner } from '../SpinnerLoader';
 import { expect, within, userEvent, waitFor } from 'storybook/test';
 import demo1 from '../../assets/images/carousel-demo-1.svg';
 import demo2 from '../../assets/images/carousel-demo-2.svg';
@@ -71,22 +70,16 @@ const meta: Meta<typeof Carousel> = {
 export default meta;
 type Story = StoryObj<typeof Carousel>;
 
+// Lokale fixtures — testene skal ikke avhenge av eksterne bildetjenester.
+const localImages = [
+  { src: demo1, alt: 'Rød vinkelform på lys rosa bakgrunn' },
+  { src: demo2, alt: 'Rødt kors med mellomrom på lys beige bakgrunn' },
+  { src: demo3, alt: 'Rosa hjerte på mørk rød bakgrunn' },
+];
+
 export const Default: Story = {
   args: {
-    images: [
-      {
-        src: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop',
-        alt: 'Solnedgang',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1200&auto=format&fit=crop',
-        alt: 'Fjell',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop',
-        alt: 'Skog',
-      },
-    ],
+    images: localImages,
     autoPlay: false,
     autoDelay: 5,
     showArrows: true,
@@ -96,13 +89,7 @@ export const Default: Story = {
     cornerRadius: 0,
   },
   render: (args) => (
-    <div style={{ 
-      width: '900px', 
-      height: '520px', 
-      margin: '0 auto', // Center horizontally
-      display: 'flex',
-      justifyContent: 'center'
-    }}>
+    <div style={{ width: '100%', maxWidth: '900px', height: '520px', margin: '0 auto' }}>
       <Carousel {...args} />
     </div>
   ),
@@ -116,179 +103,14 @@ export const MultipleSlides: Story = {
     cornerRadius: 12,
   },
   render: (args) => (
-    <div style={{ 
-      width: '1000px', 
-      height: '400px', 
-      padding: '20px',
-      margin: '0 auto', // Center horizontally
-      display: 'flex',
-      justifyContent: 'center'
-    }}>
+    <div style={{ width: '100%', maxWidth: '1000px', height: '400px', margin: '0 auto' }}>
       <Carousel {...args} />
     </div>
   ),
 };
 
-// --- Supabase-powered Story (example feeding images in) ---
-type Page =
-  | 'Hd'
-  | 'Noytralitet'
-  | 'Frivillighet'
-  | 'Enhet'
-  | 'Uavhenighet'
-  | 'Humanitet'
-  | 'Upartiskhet'
-  | 'Konferanselokaler'
-  | 'Moterom';
-
-const DEFAULT_STORAGE_BASE_URL =
-  'https://fusvxvxrpryswlszwljt.supabase.co/storage/v1/object/public/rodekorskonferanse';
-
-const IMG_EXT = ['jpg', 'jpeg', 'png'];
-
-const folderByPage: Record<string, { path: string; isSpacesFolder: boolean }> = {
-  Hd: { path: 'images/spaces/Hd', isSpacesFolder: true },
-  Noytralitet: { path: 'images/spaces/Noytralitet', isSpacesFolder: true },
-  Frivillighet: { path: 'images/spaces/Frivillighet', isSpacesFolder: true },
-  Enhet: { path: 'images/spaces/Enhet', isSpacesFolder: true },
-  Uavhenighet: { path: 'images/spaces/Uavhenighet', isSpacesFolder: true },
-  Humanitet: { path: 'images/spaces/Humanitet', isSpacesFolder: true },
-  Upartiskhet: { path: 'images/spaces/Upartiskhet', isSpacesFolder: true },
-  Konferanselokaler: { path: 'images/Konferanselokaler', isSpacesFolder: false },
-  Moterom: { path: 'images/Moterom', isSpacesFolder: false },
-};
-
-const formatAltText = (filename: string) =>
-  filename
-    .replace(/\.[^.]+$/i, '')
-    .replace(/[-_]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-
-function getImageUrl(storageBaseUrl: string, page: string, filename: string): string {
-  const folderInfo = folderByPage[page];
-  if (!folderInfo) {
-    return `${storageBaseUrl}/images/spaces/${page}/${filename}`;
-  }
-  return `${storageBaseUrl}/${folderInfo.path}/${filename}`;
-}
-
-function createImageLoader() {
-  const cache = new Map<string, boolean>();
-  const pendingChecks = new Map<string, Promise<boolean>>();
-  return function checkImageUrl(url: string): Promise<boolean> {
-    if (cache.has(url)) return Promise.resolve(cache.get(url) as boolean);
-    if (pendingChecks.has(url)) return pendingChecks.get(url) as Promise<boolean>;
-    const p = new Promise<boolean>((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      const done = (ok: boolean) => {
-        cache.set(url, ok);
-        pendingChecks.delete(url);
-        resolve(ok);
-      };
-      const timeout = window.setTimeout(() => {
-        img.src = '';
-        done(false);
-      }, 5000);
-      img.onload = () => {
-        window.clearTimeout(timeout);
-        done(true);
-      };
-      img.onerror = () => {
-        window.clearTimeout(timeout);
-        done(false);
-      };
-      img.src = url;
-    });
-    pendingChecks.set(url, p);
-    return p;
-  };
-}
-const checkImageUrl = createImageLoader();
-
-async function discoverImagesForPage(storageBaseUrl: string, page: Page) {
-  const results: { src: string; alt: string }[] = [];
-  const expectedCount = 6;
-  for (let i = 1; i <= expectedCount; i++) {
-    const num = i.toString().padStart(2, '0');
-    // First extension/casing that resolves wins; the break ends the search
-    // for this slide number.
-    for (const ext of IMG_EXT) {
-      const filename = `${page}_${num}.${ext}`;
-      const url = getImageUrl(storageBaseUrl, page, filename);
-      if (await checkImageUrl(url)) {
-        results.push({ src: url, alt: formatAltText(filename) });
-        break;
-      }
-      const lowerFilename = `${page.toLowerCase()}_${num}.${ext}`;
-      const lowerUrl = getImageUrl(storageBaseUrl, page, lowerFilename);
-      if (await checkImageUrl(lowerUrl)) {
-        results.push({ src: lowerUrl, alt: formatAltText(lowerFilename) });
-        break;
-      }
-    }
-  }
-  return results;
-}
-
-export const WithSupabase: Story = {
-  args: {
-    autoPlay: false,
-    autoDelay: 4,
-    showArrows: true,
-    showDots: true,
-  },
-  render: (args) => <SupabaseExample {...args} />,
-};
-
-function SupabaseExample(args: Omit<CarouselProps, 'images'>) {
-  const [images, setImages] = React.useState<{ src: string; alt: string }[] | null>(null);
-  const page: Page = 'Konferanselokaler';
-  const base = DEFAULT_STORAGE_BASE_URL;
-
-  React.useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const found = await discoverImagesForPage(base, page);
-      if (!cancelled) setImages(found);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [base, page]);
-
-  return (
-    <div style={{
-      width: '900px',
-      height: '520px',
-      margin: '0 auto', // Center horizontally
-      display: 'flex',
-      justifyContent: 'center'
-    }}>
-      {images === null ? (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-          <Spinner aria-label="Laster bilder" aria-hidden={true} data-size="sm" />
-          Laster bilder…
-        </div>
-      ) : (
-        <Carousel {...(args as CarouselProps)} images={images} slidesPerView={1} />
-      )}
-    </div>
-  );
-}
-
 // --- INTERACTION TESTS ---
 
-// Lokale fixtures — testene skal ikke avhenge av eksterne bildetjenester.
-// Query-suffikset gir en tredje unik URL fra samme fil.
-const localImages = [
-  { src: demo1, alt: 'Test bilde 1' },
-  { src: demo2, alt: 'Test bilde 2' },
-  { src: demo3, alt: 'Test bilde 3' },
-];
-const testImages = localImages;
 
 /**
  * Tests that next/previous arrow buttons navigate between slides.
@@ -296,7 +118,7 @@ const testImages = localImages;
 export const TestArrowNavigation: Story = {
   name: 'Test: Arrow Navigation',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: true,
     showDots: true,
     autoPlay: false,
@@ -355,7 +177,7 @@ export const TestArrowNavigation: Story = {
 export const TestDotNavigation: Story = {
   name: 'Test: Dot Navigation',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: true,
     showDots: true,
     autoPlay: false,
@@ -400,7 +222,7 @@ export const TestDotNavigation: Story = {
 export const TestSingleImageDisabledArrows: Story = {
   name: 'Test: Single Image (Disabled Arrows)',
   args: {
-    images: [testImages[0]!],
+    images: [localImages[0]!],
     showArrows: true,
     showDots: true,
     autoPlay: false,
@@ -438,7 +260,7 @@ export const TestSingleImageDisabledArrows: Story = {
 export const TestHiddenArrows: Story = {
   name: 'Test: Hidden Arrows',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: false,
     showDots: true,
     autoPlay: false,
@@ -475,7 +297,7 @@ export const TestHiddenArrows: Story = {
 export const TestHiddenDots: Story = {
   name: 'Test: Hidden Dots',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: true,
     showDots: false,
     autoPlay: false,
@@ -531,7 +353,7 @@ export const TestEmptyState: Story = {
 export const TestImageAltText: Story = {
   name: 'Test: Image Alt Text',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: true,
     showDots: true,
     autoPlay: false,
@@ -564,7 +386,7 @@ export const TestImageAltText: Story = {
 export const TestDotsAccessibility: Story = {
   name: 'Test: Dots Accessibility',
   args: {
-    images: testImages,
+    images: localImages,
     showArrows: true,
     showDots: true,
     autoPlay: false,

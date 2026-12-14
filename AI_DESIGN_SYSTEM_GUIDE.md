@@ -662,11 +662,9 @@ import { Badge } from '@norwegianredcross/designsystem';
 
 #### Chip
 ```tsx
-import { Chip, Chip.Button, Chip.Checkbox, Chip.Radio } from '@norwegianredcross/designsystem';
+import { Chip } from '@norwegianredcross/designsystem';
 
-<Chip>
-  {/* Content */}
-</Chip>
+<Chip.Button>Tekst</Chip.Button>
 ```
 
 Use `<Chip.Button>`, `<Chip.Checkbox>`, or `<Chip.Radio>` for different variants.
@@ -710,11 +708,11 @@ import { Tag } from '@norwegianredcross/designsystem';
 
 #### List
 ```tsx
-import { List, List.Unordered, List.Ordered, List.Item } from '@norwegianredcross/designsystem';
+import { List } from '@norwegianredcross/designsystem';
 
-<List>
-  {/* Content */}
-</List>
+<List.Unordered>
+  <List.Item>Punkt</List.Item>
+</List.Unordered>
 ```
 
 Use `<List.Unordered>` or `<List.Ordered>` with `<List.Item>` for items.
@@ -834,7 +832,7 @@ import { ChipRemovable } from '@norwegianredcross/designsystem';
 
 #### Details
 ```tsx
-import { Details, Details.Summary, Details.Content } from '@norwegianredcross/designsystem';
+import { Details } from '@norwegianredcross/designsystem';
 
 <Details
   // children — valgfri: ReactNode
@@ -1069,10 +1067,10 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
 
 <Form action="/send" method="post">
   <Field>
-    <Label>
+    <Label htmlFor="navn">
       Navn <Tag data-size="sm">Valgfritt</Tag>
     </Label>
-    <Input name="navn" />
+    <Input id="navn" name="navn" />
   </Field>
   <Button type="submit">Send</Button>
 </Form>
@@ -1251,7 +1249,7 @@ import { SkipLink } from '@norwegianredcross/designsystem';
 
 #### Suggestion
 ```tsx
-import { Suggestion, Suggestion.Input, Suggestion.List, Suggestion.Option, Suggestion.Empty, Suggestion.Clear } from '@norwegianredcross/designsystem';
+import { Suggestion } from '@norwegianredcross/designsystem';
 
 <Suggestion
   creatable={false} // valgfri, default false: boolean
@@ -1565,9 +1563,11 @@ import { Header } from '@norwegianredcross/designsystem';
   - `--ds-color-info-*`
 
   **Brand Colors** (also valid `data-color` values):
-  - `--ds-color-primary-color-red-*` (default)
+  - `--ds-color-primary-color-red-*`
   - `--ds-color-secondary-color-orange-*`, `--ds-color-secondary-color-pink-*`, `--ds-color-secondary-color-rust-*`, `--ds-color-secondary-color-warm-beige-*`
   - `--ds-color-additional-color-jungle-*`, `--ds-color-additional-color-ocean-*`
+
+  Use one of the scales above. Without `data-color`, an element uses the theme's default scale (`hoved-beige`), also inside `data-color-scheme`.
 
   **Usage:**
   ```css
@@ -1786,7 +1786,7 @@ import { Header } from '@norwegianredcross/designsystem';
 
   1. **Always use tokens** - Never hardcode values
   2. **Follow the structure** - `--ds-{category}-{group}-{subgroup}-{property}`
-  3. **Use semantic names** - Prefer `--ds-color-neutral-text-default` over `--ds-color-gray-900`
+  3. **Use semantic names** - Use `--ds-color-neutral-text-default`, not a raw colour value
   4. **Use `--ds-size-*` NOT `--ds-spacing-*`** - There are no spacing tokens, only size tokens
   5. **Check available tokens** - Visit the tokens page in Storybook or inspect `theme.css`
 
@@ -2254,12 +2254,9 @@ import { Header } from '@norwegianredcross/designsystem';
   **Form Layout:**
   ```tsx
   <Fieldset>
-    <Field label="Name" description="Enter your full name">
-      <Textfield />
-    </Field>
-    <Field label="Email" error="Invalid email">
-      <Input type="email" />
-    </Field>
+    <Fieldset.Legend>Kontaktinformasjon</Fieldset.Legend>
+    <Textfield label="Navn" description="Skriv hele navnet ditt" autoComplete="name" />
+    <Textfield label="E-post" type="email" autoComplete="email" error="Skriv inn en gyldig e-postadresse" />
   </Fieldset>
   ```
 

@@ -6,7 +6,6 @@ import {
   Field as DigDirField,
   Input,
   Label,
-  Textfield,
   Textarea,
   Select,
   ValidationMessage,
@@ -46,7 +45,7 @@ const meta: Meta<typeof Field> = {
     children: {
       control: false,
       description:
-        'Field content, typically Label, Textfield, FieldDescription, etc.',
+        'Field content, typically Label, Input, Textarea or Select, with FieldDescription and ValidationMessage.',
     },
   } as ArgTypes<FieldProps>,
 };
@@ -64,10 +63,9 @@ export const DefaultTextfield: Story = {
         Label
       </Label>
       <FieldDescription>Short description for the field</FieldDescription>
-      <Textfield
+      <Input
         id="textfield-default"
         placeholder="Enter text..."
-        aria-labelledby="textfield-default-label"
       />
       <ValidationMessage>Error message</ValidationMessage>
     </Field>
@@ -110,7 +108,7 @@ export const AffixExamples: Story = {
         <Label id="affix-example1-label" htmlFor="affix-example1">
           Hvor mange kroner koster det per måned?
         </Label>
-        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content' }}>
+        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%' }}>
           <DigDirField.Affixes>
             <DigDirField.Affix>NOK</DigDirField.Affix>
             <Input
@@ -127,7 +125,7 @@ export const AffixExamples: Story = {
         <Label id="affix-example2-label" htmlFor="affix-example2">
           Hvor mange kilo veier eplene du har valgt?
         </Label>
-        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content' }}>
+        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%' }}>
           <DigDirField.Affixes>
             <Textarea
               id="affix-example2"
@@ -143,7 +141,7 @@ export const AffixExamples: Story = {
         <Label id="affix-example3-label" htmlFor="affix-example3">
           Hvor mange kroner koster det?
         </Label>
-        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content' }}>
+        <Field data-size={args['data-size']} style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%' }}>
           <DigDirField.Affixes>
             <DigDirField.Affix>NOK</DigDirField.Affix>
             <Select id="affix-example3" aria-labelledby="affix-example3-label">
@@ -161,7 +159,7 @@ export const AffixExamples: Story = {
           No affix
         </Label>
         <Field data-size={args['data-size']}>
-          <Textfield id="affix-example4" aria-labelledby="affix-example4-label" />
+          <Input id="affix-example4" />
         </Field>
       </>
 
@@ -170,7 +168,7 @@ export const AffixExamples: Story = {
           No affix and small size
         </Label>
         <Field data-size="sm">
-          <Textfield id="affix-example5" aria-labelledby="affix-example5-label" />
+          <Input id="affix-example5" />
         </Field>
       </>
 
@@ -179,7 +177,7 @@ export const AffixExamples: Story = {
           No affix and large size
         </Label>
         <Field data-size="lg">
-          <Textfield id="affix-example6" aria-labelledby="affix-example6-label" />
+          <Input id="affix-example6" />
         </Field>
       </>
 
@@ -187,7 +185,7 @@ export const AffixExamples: Story = {
         <Label id="affix-example7-label" htmlFor="affix-example7">
           Affix and small size
         </Label>
-        <Field data-size="sm" style={{ display: 'inline-block', width: 'max-content' }}>
+        <Field data-size="sm" style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%' }}>
           <DigDirField.Affixes>
             <DigDirField.Affix>NOK</DigDirField.Affix>
             <Input id="affix-example7" aria-labelledby="affix-example7-label" />
@@ -200,7 +198,7 @@ export const AffixExamples: Story = {
         <Label id="affix-example8-label" htmlFor="affix-example8">
           Affix and large size
         </Label>
-        <Field data-size="lg" style={{ display: 'inline-block', width: 'max-content' }}>
+        <Field data-size="lg" style={{ display: 'inline-block', width: 'max-content', maxWidth: '100%' }}>
           <DigDirField.Affixes>
             <DigDirField.Affix>NOK</DigDirField.Affix>
             <Input id="affix-example8" aria-labelledby="affix-example8-label" />

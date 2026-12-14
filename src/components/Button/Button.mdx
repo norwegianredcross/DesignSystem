@@ -92,7 +92,7 @@ Slett
 
 ### Laster (Loading)
 
-#### `loading`-propen viser en spinner og deaktiverer knappen. Dette er nyttig for å gi tilbakemelding til brukeren når en handling tar tid.
+#### `loading` viser en spinner og setter `aria-busy`. Knappen blir ikke deaktivert, så applikasjonen må selv hindre at handlingen sendes flere ganger.
 
 <Canvas of={ButtonStories.Loading} />
 
@@ -130,20 +130,5 @@ Slett
 
 * **Tekst:** En knapp må alltid ha en tilgjengelig tekst. Hvis den kun inneholder et ikon, må `aria-label` brukes.
 * **Ikoner:** Ikoner som brukes *sammen med* synlig tekst (f.eks. `<TrashIcon /> Slett`) skal ha `aria-hidden="true"` for å unngå at skjermlesere leser "Søppel Slett".
-* **Loading:** `loading`-propen setter knappen i en `disabled`-tilstand. Dette er en av de få situasjonene hvor `disabled` er anbefalt, da handlingen midlertidig er utilgjengelig.
+* **Loading:** `loading` viser en spinner og setter `aria-busy`, men knappen kan fortsatt trykkes. Hindre gjentatte innsendinger i applikasjonen, for eksempel ved å ignorere klikk mens forespørselen pågår.
 * **`asChild`:** Når du bruker `asChild` med en `<a>`-tag, sørg for at den oppfører seg som en lenke (navigerer). Hvis den utfører en handling (som en `<button>`), bør den være en `<button>`.
-
-## CSS-variabler
-
-#### Her er tilgjengelige CSS-variabler for `Button`.
-
-* `--button-background-color`
-* `--button-background-color-hover`
-* `--button-text-color`
-* `--button-border-color`
-* `--button-border-color-hover`
-* `--button-border-radius`
-* `--button-padding-inline`
-* `--button-padding-block`
-* `--button-font-size`
-* `--button-icon-spacing`

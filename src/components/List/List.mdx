@@ -73,6 +73,8 @@ Lister presenterer relaterte punkter. Tabeller lar brukeren sammenligne grupper 
 Hvis listen brukes til navigasjon (for eksempel i bunn eller sidemeny), pakk den inn i et `<nav aria-label="...">` i stedet for å sette `aria-label` direkte på `<ul>`/`<ol>`.
 
 ```tsx
+import { List } from '@norwegianredcross/designsystem';
+
 <nav aria-label="Snarveier">
   <List.Unordered>
     <List.Item>…</List.Item>
@@ -84,6 +86,8 @@ Hvis listen brukes til navigasjon (for eksempel i bunn eller sidemeny), pakk den
 `<menu>` er et semantisk alternativ til `<ul>` for lister av interaktive elementer.
 
 ```tsx
+import { List } from '@norwegianredcross/designsystem';
+
 <List.Unordered asChild>
   <menu>
     <List.Item>…</List.Item>

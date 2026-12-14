@@ -1,6 +1,6 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Popover, PopoverProps } from './index';
 import { Button, Paragraph } from '@digdir/designsystemet-react';
 
@@ -41,8 +41,8 @@ const meta: Meta<typeof Popover> = {
       defaultValue: 'neutral',
     },
     id: {
-      control: 'text',
-      description: 'Required ID when not using Popover.TriggerContext.',
+      control: false,
+      description: 'The id a `popovertarget` on the trigger points to.',
     },
     open: {
       control: 'boolean',
@@ -87,8 +87,27 @@ export default meta;
 
 type Story = StoryObj<typeof Popover>;
 
-// --- Basic Example with TriggerContext ---
+// --- Basic Example ---
 export const Default: Story = {
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button popovertarget={id}>Open Popover</Button>
+        <Popover {...args} id={id}>{args.children}</Popover>
+      </>
+    );
+  },
+  args: {
+    children: 'This is the default popover content.',
+    placement: 'bottom',
+    'data-color': 'neutral',
+    variant: 'default',
+  },
+};
+
+// Popover.Trigger and Popover.TriggerContext are deprecated; kept until they are removed.
+export const DefaultTrigger: Story = {
   render: (args) => (
     <Popover.TriggerContext>
       <Popover.Trigger>Open Popover</Popover.Trigger>
@@ -101,13 +120,14 @@ export const Default: Story = {
     'data-color': 'neutral',
     variant: 'default',
   },
+  name: 'Default (Trigger, deprecated)',
 };
 
 // --- Example without TriggerContext ---
 export const WithoutContext: Story = {
   render: (args) => (
     <>
-      <Button popovertarget="my-popover-example-no-context">
+      <Button popovertarget={args.id}>
         Open Popover (No Context)
       </Button>
       <Popover {...args}>{args.children}</Popover>
@@ -123,22 +143,25 @@ export const WithoutContext: Story = {
 
 // --- Example with Interactive Content ---
 export const InteractiveContent: Story = {
-  render: (args) => (
-    <Popover.TriggerContext>
-      <Popover.Trigger>Confirm Action</Popover.Trigger>
-      <Popover {...args}>
-        <Paragraph data-size="sm">Are you sure you want to proceed?</Paragraph>
-        <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-          <Button data-size="sm" variant="secondary" onClick={() => alert('Cancelled')}>
-            Cancel
-          </Button>
-          <Button data-size="sm" variant="primary" onClick={() => alert('Confirmed')}>
-            Confirm
-          </Button>
-        </div>
-      </Popover>
-    </Popover.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button popovertarget={id}>Confirm Action</Button>
+        <Popover {...args} id={id}>
+          <Paragraph data-size="sm">Are you sure you want to proceed?</Paragraph>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+            <Button data-size="sm" variant="secondary" onClick={() => alert('Cancelled')}>
+              Cancel
+            </Button>
+            <Button data-size="sm" variant="primary" onClick={() => alert('Confirmed')}>
+              Confirm
+            </Button>
+          </div>
+        </Popover>
+      </>
+    );
+  },
   args: {
     children: null, 
     placement: 'bottom-end',
@@ -150,12 +173,15 @@ export const InteractiveContent: Story = {
 
 // --- Example with Different Color/Variant ---
 export const DangerTinted: Story = {
-  render: (args) => (
-    <Popover.TriggerContext>
-      <Popover.Trigger>Show Danger Info</Popover.Trigger>
-      <Popover {...args}>{args.children}</Popover>
-    </Popover.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button popovertarget={id}>Show Danger Info</Button>
+        <Popover {...args} id={id}>{args.children}</Popover>
+      </>
+    );
+  },
   args: {
     children: 'This action cannot be undone.',
     placement: 'top',
@@ -198,10 +224,10 @@ export const Controlled: Story = {
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
   render: () => (
-    <Popover.TriggerContext>
-      <Popover.Trigger>Open Popover</Popover.Trigger>
-      <Popover placement="bottom">Popover test content</Popover>
-    </Popover.TriggerContext>
+    <>
+      <Button popovertarget="popover-test-interaction">Open Popover</Button>
+      <Popover id="popover-test-interaction" placement="bottom">Popover test content</Popover>
+    </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -228,12 +254,12 @@ export const TestInteraction: Story = {
 export const TestEscapeDismissAndCallbacks: Story = {
   name: 'Test: Escape Dismiss And Callbacks',
   render: (args) => (
-    <Popover.TriggerContext>
-      <Popover.Trigger>Vis hurtigtaster</Popover.Trigger>
-      <Popover {...args} placement="bottom">
+    <>
+      <Button popovertarget="popover-test-escape">Vis hurtigtaster</Button>
+      <Popover id="popover-test-escape" {...args} placement="bottom">
         <Button type="button">Utfør handling</Button>
       </Popover>
-    </Popover.TriggerContext>
+    </>
   ),
   args: {
     onOpen: fn(),
@@ -268,10 +294,8 @@ export const TestOutsideClickDismiss: Story = {
   name: 'Test: Outside Click Dismiss',
   render: (args) => (
     <>
-      <Popover.TriggerContext>
-        <Popover.Trigger>Åpne valg</Popover.Trigger>
-        <Popover {...args}>Valginnhold</Popover>
-      </Popover.TriggerContext>
+      <Button popovertarget="popover-test-outside">Åpne valg</Button>
+      <Popover id="popover-test-outside" {...args}>Valginnhold</Popover>
       <Button type="button">Utenfor</Button>
     </>
   ),

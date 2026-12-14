@@ -4,7 +4,6 @@ import { Field } from '../Field';
 import { Label } from '../Label';
 import { ValidationMessage } from '../ValidationMessage';
 import { EXPERIMENTAL_FileUpload, type FileUploadProps } from './index';
-import styles from './examples.module.css';
 
 type ExampleProps = {
   multiple?: boolean;
@@ -16,7 +15,7 @@ type ExampleProps = {
 export function UploadExample({ multiple, disabled, error, uploadProps }: ExampleProps) {
   const id = useId();
   return (
-    <form className={styles.example} action="/upload" method="post" encType="multipart/form-data">
+    <form style={{ display: 'grid', gap: 'var(--ds-size-4)' }} action="/upload" method="post" encType="multipart/form-data">
       <Field>
         <Label htmlFor={id}>Vedlegg</Label>
         <EXPERIMENTAL_FileUpload {...uploadProps}>

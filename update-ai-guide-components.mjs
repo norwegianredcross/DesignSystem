@@ -179,10 +179,10 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
 
 <Form action="/send" method="post">
   <Field>
-    <Label>
+    <Label htmlFor="navn">
       Navn <Tag data-size="sm">Valgfritt</Tag>
     </Label>
-    <Input name="navn" />
+    <Input id="navn" name="navn" />
   </Field>
   <Button type="submit">Send</Button>
 </Form>
@@ -261,15 +261,20 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
     subComponents.push('FieldDescription', 'FieldCounter');
   }
   
-  // Generate import statement
-  const imports = subComponents.length > 0
-    ? `import { ${component.componentName}${subComponents.map(sc => `, ${sc}`).join('')} } from '@norwegianredcross/designsystem';`
+  // Generate import statement; compound members such as Chip.Button come with their parent.
+  const importable = subComponents.filter((sc) => !sc.includes('.'));
+  const imports = importable.length > 0
+    ? `import { ${component.componentName}${importable.map(sc => `, ${sc}`).join('')} } from '@norwegianredcross/designsystem';`
     : `import { ${component.componentName} } from '@norwegianredcross/designsystem';`;
   
-  // Generate component usage example
-  const componentExample = subComponents.length > 0
+  // Chip and List are namespaces, not components, so the example uses their members.
+  const namespaceExamples = {
+    Chip: `<Chip.Button>Tekst</Chip.Button>`,
+    List: `<List.Unordered>\n  <List.Item>Punkt</List.Item>\n</List.Unordered>`,
+  };
+  const componentExample = namespaceExamples[component.componentName] ?? (subComponents.length > 0
     ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  {/* Content */}\n</${component.componentName}>`
-    : `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''} />`;
+    : `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''} />`);
   
   // Get special notes
   const notes = getComponentNotes(component.componentName);

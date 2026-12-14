@@ -16,36 +16,20 @@ import { Dropdown } from './';
 ## Bruk
 
 ```tsx
-import { Dropdown } from '@norwegianredcross/designsystem';
+import { Button, Dropdown } from '@norwegianredcross/designsystem';
 
-// med context
-<Dropdown.TriggerContext>
-  <Dropdown.Trigger>Trigger</Dropdown.Trigger>
-  <Dropdown>
-    <Dropdown.Heading>Heading</Dropdown.Heading>
-    <Dropdown.List>
-      <Dropdown.Item>
-        <Dropdown.Button>Item</Dropdown.Button>
-      </Dropdown.Item>
-    </Dropdown.List>
-  </Dropdown>
-  </Dropdown.TriggerContext>
-
-// uten context
-<Button popovertarget="my-dropdown">Trigger</Button>
+<Button popovertarget="my-dropdown">Handlinger</Button>
 <Dropdown id="my-dropdown">
-  <Dropdown.Heading>Heading</Dropdown.Heading>
+  <Dropdown.Heading>Overskrift</Dropdown.Heading>
   <Dropdown.List>
     <Dropdown.Item>
-      <Dropdown.Button>Item</Dropdown.Button>
+      <Dropdown.Button>Valg</Dropdown.Button>
     </Dropdown.Item>
   </Dropdown.List>
 </Dropdown>
 ```
 
-### React og `popovertarget`
-
-Når du ikke bruker `Dropdown.TriggerContext`, må du koble sammen utløser og popover selv. Bruk da attributtet `popovertarget` i små bokstaver slik at alle React-versjoner gjengir attributtet korrekt.
+Koble knappen til `Dropdown` med `popovertarget` satt til menyens `id`. Bruk `popovertarget` i små bokstaver slik at alle React-versjoner gjengir attributtet korrekt. `Dropdown.Trigger` og `Dropdown.TriggerContext` er utgått og fjernes i neste hovedversjon.
 
 ### Polyfill
 
@@ -61,10 +45,6 @@ Når du ikke bruker `Dropdown.TriggerContext`, må du koble sammen utløser og p
 ### Kontrollert
 Hvis du sender inn `open`, brukes `Dropdown` kontrollert. Du kan lytte på `onClose` for å få beskjed når komponenten ber om å lukkes.
 <Canvas of={DropdownStories.Controlled} />
-
-### Uten `Dropdown.Trigger`
-`Dropdown` bygger på Popover API, så du kan bruke den uten `Dropdown.Trigger`. Da må du legge på `popovertarget={id}` på utløseren, og `id` på `Dropdown`.
-<Canvas of={DropdownStories.WithoutContext} />
 
 ### Plassering
 Endre `placement` for å kontrollere hvor menyen åpner seg i forhold til utløseren.
@@ -88,14 +68,3 @@ Popover-API-et følger åpen/lukket-tilstand og fungerer med standard tastaturna
 
 ## `Dropdown.List`
 <ArgTypes of={Dropdown.List} />
-
-## `Dropdown.Trigger`
-<ArgTypes of={Dropdown.Trigger} />
-
----
-
-## CSS-variabler
-
-Ingen dedikerte CSS-variabler er dokumentert for `Dropdown` i denne demoen.
-
-

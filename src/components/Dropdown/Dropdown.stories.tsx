@@ -1,6 +1,6 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Dropdown, DropdownProps } from './index';
 import { Button } from '../Button';
 import { Paragraph } from '@digdir/designsystemet-react'; 
@@ -45,9 +45,8 @@ const meta: Meta<typeof Dropdown> = {
       defaultValue: 'neutral',
     },
     id: {
-      control: 'text',
-      description:
-        'id to connect the trigger with the popover - required when not using Popover.Context.',
+      control: false,
+      description: 'The id a `popovertarget` on the trigger points to.',
     },
     asChild: {
       control: 'boolean',
@@ -86,8 +85,44 @@ export default meta;
 
 type Story = StoryObj<typeof Dropdown>;
 
-// --- Basic Example with TriggerContext ---
+// --- Basic Example ---
 export const Default: Story = {
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button popovertarget={id}>Open Dropdown</Button>
+        <Dropdown {...args} id={id}>
+          <Dropdown.Heading>Options</Dropdown.Heading>
+          <Dropdown.List>
+            <Dropdown.Item>
+              <Dropdown.Button onClick={() => alert('Edit clicked')}>
+                Edit
+              </Dropdown.Button>
+            </Dropdown.Item>
+            <Dropdown.Item>
+              <Dropdown.Button onClick={() => alert('Copy clicked')}>
+                Copy
+              </Dropdown.Button>
+            </Dropdown.Item>
+            <Dropdown.Item>
+              <Dropdown.Button onClick={() => alert('Delete clicked')} data-color="danger">
+                Delete
+              </Dropdown.Button>
+            </Dropdown.Item>
+          </Dropdown.List>
+        </Dropdown>
+      </>
+    );
+  },
+  args: {
+    placement: 'bottom-start',
+    'data-color': 'neutral',
+  },
+};
+
+// Dropdown.Trigger and Dropdown.TriggerContext are deprecated; kept until they are removed.
+export const DefaultTrigger: Story = {
   render: (args) => (
     <Dropdown.TriggerContext>
       <Dropdown.Trigger>Open Dropdown</Dropdown.Trigger>
@@ -117,13 +152,14 @@ export const Default: Story = {
     placement: 'bottom-start',
     'data-color': 'neutral',
   },
+  name: 'Default (Trigger, deprecated)',
 };
 
-// --- Example without TriggerContext ---
+// --- Example with the id in args ---
 export const WithoutContext: Story = {
   render: (args) => (
     <>
-      <Button popovertarget="my-dropdown-example">Open Dropdown (No Context)</Button>
+      <Button popovertarget={args.id}>Open Dropdown (No Context)</Button>
       <Dropdown {...args}>
         <Dropdown.Heading>Menu</Dropdown.Heading>
         <Dropdown.List>
@@ -145,21 +181,24 @@ export const WithoutContext: Story = {
 
 // --- Example showing different placement ---
 export const TopPlacement: Story = {
-  render: (args) => (
-    <Dropdown.TriggerContext>
-      <Dropdown.Trigger>Open (Top)</Dropdown.Trigger>
-      <Dropdown {...args}>
-        <Dropdown.List>
-          <Dropdown.Item>
-            <Dropdown.Button>Item A</Dropdown.Button>
-          </Dropdown.Item>
-          <Dropdown.Item>
-            <Dropdown.Button>Item B</Dropdown.Button>
-          </Dropdown.Item>
-        </Dropdown.List>
-      </Dropdown>
-    </Dropdown.TriggerContext>
-  ),
+  render: function Render(args) {
+    const id = useId();
+    return (
+      <>
+        <Button popovertarget={id}>Open (Top)</Button>
+        <Dropdown {...args} id={id}>
+          <Dropdown.List>
+            <Dropdown.Item>
+              <Dropdown.Button>Item A</Dropdown.Button>
+            </Dropdown.Item>
+            <Dropdown.Item>
+              <Dropdown.Button>Item B</Dropdown.Button>
+            </Dropdown.Item>
+          </Dropdown.List>
+        </Dropdown>
+      </>
+    );
+  },
   args: {
     placement: 'top-start',
     'data-color': 'additional-color-ocean',
@@ -205,9 +244,9 @@ export const Controlled: Story = {
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
   render: () => (
-    <Dropdown.TriggerContext>
-      <Dropdown.Trigger>Open Dropdown</Dropdown.Trigger>
-      <Dropdown placement="bottom-start">
+    <>
+      <Button popovertarget="dropdown-test-interaction">Open Dropdown</Button>
+      <Dropdown id="dropdown-test-interaction" placement="bottom-start">
         <Dropdown.Heading>Options</Dropdown.Heading>
         <Dropdown.List>
           <Dropdown.Item>
@@ -218,7 +257,7 @@ export const TestInteraction: Story = {
           </Dropdown.Item>
         </Dropdown.List>
       </Dropdown>
-    </Dropdown.TriggerContext>
+    </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -253,22 +292,20 @@ export const TestKeyboardFlowAndDismiss: Story = {
 
     return (
       <>
-        <Dropdown.TriggerContext>
-          <Dropdown.Trigger>Handlinger</Dropdown.Trigger>
-          <Dropdown {...args} placement="bottom-start">
-            <Dropdown.Heading>Dokumenthandlinger</Dropdown.Heading>
-            <Dropdown.List>
-              <Dropdown.Item>
-                <Dropdown.Button onClick={() => setAction('Rediger valgt')}>
-                  Rediger
-                </Dropdown.Button>
-              </Dropdown.Item>
-              <Dropdown.Item>
-                <Dropdown.Button>Kopier</Dropdown.Button>
-              </Dropdown.Item>
-            </Dropdown.List>
-          </Dropdown>
-        </Dropdown.TriggerContext>
+        <Button popovertarget="dropdown-test-keyboard">Handlinger</Button>
+        <Dropdown id="dropdown-test-keyboard" {...args} placement="bottom-start">
+          <Dropdown.Heading>Dokumenthandlinger</Dropdown.Heading>
+          <Dropdown.List>
+            <Dropdown.Item>
+              <Dropdown.Button onClick={() => setAction('Rediger valgt')}>
+                Rediger
+              </Dropdown.Button>
+            </Dropdown.Item>
+            <Dropdown.Item>
+              <Dropdown.Button>Kopier</Dropdown.Button>
+            </Dropdown.Item>
+          </Dropdown.List>
+        </Dropdown>
         {action && <p role="status">{action}</p>}
       </>
     );
@@ -307,16 +344,14 @@ export const TestOutsideClickDismiss: Story = {
   name: 'Test: Outside Click Dismiss',
   render: (args) => (
     <>
-      <Dropdown.TriggerContext>
-        <Dropdown.Trigger>Åpne meny</Dropdown.Trigger>
-        <Dropdown {...args}>
-          <Dropdown.List>
-            <Dropdown.Item>
-              <Dropdown.Button>Last ned</Dropdown.Button>
-            </Dropdown.Item>
-          </Dropdown.List>
-        </Dropdown>
-      </Dropdown.TriggerContext>
+      <Button popovertarget="dropdown-test-outside">Åpne meny</Button>
+      <Dropdown id="dropdown-test-outside" {...args}>
+        <Dropdown.List>
+          <Dropdown.Item>
+            <Dropdown.Button>Last ned</Dropdown.Button>
+          </Dropdown.Item>
+        </Dropdown.List>
+      </Dropdown>
       <Button type="button">Utenfor menyen</Button>
     </>
   ),

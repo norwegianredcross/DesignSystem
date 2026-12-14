@@ -16,38 +16,24 @@ import * as DateInputStories from './DateInput.stories';
 ## Bruk
 
 ```tsx
-
 import { DateInput } from '@norwegianredcross/designsystem';
-
+import { CalendarIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
 
-
-
 const MyDateField = () => {
-
   const [value, setValue] = useState('12.05.2023');
 
-
-
   return (
-
     <DateInput
-
       label="Startdato"
-
       value={value}
-
-      onChange={(e, formattedValue) => setValue(formattedValue)}
-
-      suffixIcon={<CalendarIcon />}
-
+      onChange={(event, formattedValue) => setValue(formattedValue)}
+      suffixIcon={<CalendarIcon aria-hidden />}
       onSuffixClick={() => console.log('Åpne kalender')}
-
     />
-
   );
-
-}; ```
+};
+```
 
 DateInput formaterer fortløpende sifferinntasting og innliming av åtte sifre til `dd.mm.åååå`. Ved redigering av en eksisterende dato bevares delvis tekst og markørposisjon. Ugyldige datoer rettes ikke automatisk.
 
@@ -64,54 +50,61 @@ Ukontrollerte felt tilbakestilles til `defaultValue` ved vanlig skjematilbakesti
 
 ---
 
-Kodeeksempler
+## Kodeeksempler
 
-Standard bruk
+### Standard bruk
 <Canvas of={DateInputStories.Default} />
-Med beskrivelse
+### Med beskrivelse
 <Canvas of={DateInputStories.WithDescription} />
-Med feilmelding
+### Med feilmelding
 <Canvas of={DateInputStories.WithError} />
-Med suffiksikon (for eksempel kalenderknapp)
+### Med suffiksikon (for eksempel kalenderknapp)
 <Canvas of={DateInputStories.WithSuffix} />
-Deaktivert felt
+### Deaktivert felt
 <Canvas of={DateInputStories.Disabled} />
-Egendefinert størrelse / farge
+### Egendefinert størrelse / farge
 <Canvas of={DateInputStories.CustomSizeAndColor} />
-Kontrollert komponent
+### Kontrollert komponent
 <Canvas of={DateInputStories.Controlled} />
+
 ---
 
-Props
+### Props
 
-De viktigste prop-ene inkluderer:
+De viktigste prop-ene:
 
-Prop	Type	Beskrivelse
-label	React.ReactNode	Etiketten for feltet. Påkrevd for tilgjengelighet (eller bruk aria-label).
-description	React.ReactNode	Valgfri hjelpetekst som vises under etiketten.
-error	React.ReactNode	Viser feilmelding og setter aria-invalid.
-value	string | null	Kontrollert verdi (dd.mm.yyyy).
-defaultValue	string | null	Ukontrollert startverdi.
-onChange	(event, formattedValue) => void	Kalles ved endring. Tilbyr feltets verdi, inkludert ufullstendige endringer.
-suffixIcon	React.ReactNode	Et ikon (ofte en kalender).
-onSuffixClick	() => void	Klikkfunksjon for suffix-knapp.
-data-size	'sm' | 'md' | 'lg'	Visuell størrelse.
-data-color	'accent' | 'brand1' | 'brand2' | 'brand3' | 'neutral'	Fargetema.
+| Prop | Type | Beskrivelse |
+| --- | --- | --- |
+| `label` | `ReactNode` | Etiketten for feltet. Påkrevd for tilgjengelighet (eller bruk `aria-label`). |
+| `description` | `ReactNode` | Valgfri hjelpetekst som vises under etiketten. |
+| `error` | `ReactNode` | Viser feilmelding og setter `aria-invalid`. |
+| `value` | `string \| null` | Kontrollert verdi (`dd.mm.åååå`). |
+| `defaultValue` | `string \| null` | Ukontrollert startverdi. |
+| `onChange` | `(event, formattedValue) => void` | Kalles ved endring, også med ufullstendig verdi. |
+| `onValidationChange` | `(valid, formattedValue) => void` | Rapporterer om datoen er gyldig. |
+| `suffixIcon` | `ReactNode` | Et ikon, ofte en kalender. |
+| `onSuffixClick` | `MouseEventHandler<HTMLButtonElement>` | Klikkfunksjon for suffix-knappen. |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | Visuell størrelse. |
+| `data-color` | fargeskala fra temaet | For eksempel `primary-color-red` eller `neutral`. |
 
 ---
 
 ## Mønstre
 
-Kombinert med DatePicker
+### Kombinert med DatePicker
 
 Behold inntastet tekst separat fra valgt kalenderdato. Oppdater teksten direkte når brukeren velger i kalenderen; ikke bruk en effekt som overskriver ufullstendig inntasting.
 
 ```tsx
+import { DateInput, DatePicker } from '@norwegianredcross/designsystem';
+import { format, isValid, parse } from 'date-fns';
+import { useState, type ChangeEvent } from 'react';
+
 const DateInputCombo = () => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [inputValue, setInputValue] = useState('');
 
-  const handleInputChange = (_event, value: string) => {
+  const handleInputChange = (_event: ChangeEvent<HTMLInputElement>, value: string) => {
     setInputValue(value);
     const parsed = parse(value, 'dd.MM.yyyy', new Date());
     setSelectedDate(/^\d{2}\.\d{2}\.\d{4}$/.test(value) && isValid(parsed) ? parsed : null);
@@ -172,7 +165,7 @@ Dette sikrer visuell konsistens med andre felter i designsystemet.
 
 ## Retningslinjer
 
-Gjør dette
+### Gjør dette
 
 - Bruk DateInput når brukeren skal skrive datoer direkte.
 
@@ -180,7 +173,7 @@ Gjør dette
 
 - Gi alltid en label eller aria-label.
 
-Unngå dette
+### Unngå dette
 
 - Ikke bruk DateInput alene i situasjoner der en bruker forventer en visuell kalender – kombiner med DatePicker.
 

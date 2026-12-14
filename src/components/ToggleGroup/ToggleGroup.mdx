@@ -31,8 +31,8 @@ import { ToggleGroup } from '@norwegianredcross/designsystem';
 ## Kodeeksempler
 
 ### Kun ikoner
-Bruk kun ikoner når de er lett forståelige. Forklar gjerne med [`Tooltip`](/docs/komponenter-tooltip--docs).
-<Canvas of={ToggleGroupStories.IconOnlyWithTooltip} />
+Bruk kun ikoner når de er lett forståelige. Gi hvert ikon en `title` og gruppen en `aria-label`, så har alle valgene et navn.
+<Canvas of={ToggleGroupStories.IconOnly} />
 
 ### Kontrollert
 Styr valgt verdi via `value`/`onChange` på `ToggleGroup`.
@@ -61,7 +61,7 @@ Bruk `ToggleGroup` når valget har direkte og synlig effekt i grensesnittet (fil
 
 ## Tekst
 
-Gi gruppen en forklarende ledetekst. Skriv korte, tydelige tekster for hvert valg og vær konsistent i språk og form. Ved ikon‑kun, bruk `Tooltip` for forklaring.
+Gi gruppen en forklarende ledetekst. Skriv korte, tydelige tekster for hvert valg og vær konsistent i språk og form. Ved ikon‑kun, gi hvert ikon en beskrivende `title` og gruppen en `aria-label`.
 
 ---
 

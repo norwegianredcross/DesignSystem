@@ -14,7 +14,7 @@ import * as TextfieldStories from './Textfield.stories';
 
 ## Bruk
 
-`Textfield` er bygd på [`Field`](/docs/komponenter-field--docs) og kan rendre som `Input` eller `Textarea` via `multiline`. Ikke pakk `Textfield` inn i `Field` – det er allerede inkludert.
+`Textfield` er bygd på [`Field`](/docs/components-field--docs) og kan rendre som `Input` eller `Textarea` via `multiline`. Ikke pakk `Textfield` inn i `Field` – det er allerede inkludert.
 
 ```tsx
 import { Textfield } from '@norwegianredcross/designsystem';
@@ -35,7 +35,7 @@ Vis enheter eller ekstra informasjon. Ikke bruk uten label – skjermlesere lese
 <Canvas of={TextfieldStories.WithAffixes} />
 
 ### Antall tegn
-Bruk `counter` for å vise og begrense tegn.
+Bruk `counter` for å vise antall tegn. Sett `maxLength` separat hvis inntastingen skal begrenses, og valider lengden på serveren.
 <Canvas of={TextfieldStories.WithCounter} />
 
 ### Beskrivelse og feil
