@@ -41,30 +41,22 @@ export const Default: Story = {
   args: {
     'aria-label': 'Laster innhold',
     'data-size': 'md',
-    'aria-hidden': true, 
   },
 };
 
 // --- Size Variants ---
 export const Sizes: Story = {
-  render: (args) => (
+  render: () => (
     <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-      {/* FIX: Add aria-hidden={true} to all instances */}
-      <Spinner aria-label={args['aria-label']} data-size="2xs" aria-hidden={true} />
-      <Spinner aria-label={args['aria-label']} data-size="xs" aria-hidden={true} />
-      <Spinner aria-label={args['aria-label']} data-size="sm" aria-hidden={true} />
-      <Spinner aria-label={args['aria-label']} data-size="md" aria-hidden={true} />
-      <Spinner aria-label={args['aria-label']} data-size="lg" aria-hidden={true} />
-      <Spinner aria-label={args['aria-label']} data-size="xl" aria-hidden={true} />
-      {/* --- END FIX --- */}
+      {(['2xs', 'xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
+        // One name per spinner, so a screen reader can tell the six apart.
+        <Spinner key={size} aria-label={`Laster (${size})`} data-size={size} />
+      ))}
     </div>
   ),
-  args: {
-    'aria-label': 'Laster...',
-  },
   argTypes: {
     'data-size': { control: false },
-    'aria-label': { control: 'text' }, 
+    'aria-label': { control: false },
   },
 };
 

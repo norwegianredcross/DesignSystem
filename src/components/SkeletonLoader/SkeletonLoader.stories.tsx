@@ -99,7 +99,7 @@ export const ComposedLayout: Story = {
             empty level-3 heading and axe flags the level jump
             (heading-order). aria-hidden removes both problems. */}
         <Heading level={3} data-size="md" aria-hidden>
-          <SkeletonLoader variant="text" width="80%" />
+          <SkeletonLoader variant="text" width={14} />
         </Heading>
       </div>
       <SkeletonLoader variant="text" width={140} />
@@ -148,7 +148,7 @@ export const MimickingText: Story = {
         {/* Placeholder heading: sizing only, no text - hidden from the
             accessibility tree (see Composed Layout). */}
         <Heading level={2} data-size="xs" aria-hidden>
-          <SkeletonLoader variant="text" width="60%" />
+          <SkeletonLoader variant="text" width={10} />
         </Heading>
         <Paragraph data-size="sm">
           <SkeletonLoader variant="text" width={40} />

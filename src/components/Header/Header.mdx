@@ -93,7 +93,7 @@ import { Header } from '@norwegianredcross/designsystem';
 ```
 
 ## Tilgjengelighet (A11y)
-- **ARIA-labels:** Alle knapper har beskrivende `aria-label` attributter.
+- **Tilgjengelige navn:** Logoen heter «Norges Røde Kors Hjem». Søkeknappen heter «Åpne søk» eller «Lukk søk», menyknappen «Meny» og støtteknappen teksten i `ctaLabel` (ellers «Støtt oss»); de har `aria-label` også når de viser tekst. Lukkeknappen i menyen har ingen `aria-label` og heter det den viser, «Lukk meny».
 - **Tastaturnavigasjon:** Menyer og søk kan åpnes og lukkes med tastatur.
 - **Fokus-styring:** Menyen er en native, ikke-modal popover. Nettleseren håndterer åpning, Escape og lukking ved klikk utenfor. Menyen har også en egen lukkeknapp. Tab følger vanlig rekkefølge uten en egendefinert fokusfelle.
 

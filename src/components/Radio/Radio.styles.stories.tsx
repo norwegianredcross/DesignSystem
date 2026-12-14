@@ -70,6 +70,7 @@ type Story = StoryObj<typeof Radio>;
 export const Single: Story = {
   render: (args) => (
     <Fieldset>
+      <Fieldset.Legend>Velg et alternativ</Fieldset.Legend>
       <Radio {...args} />
     </Fieldset>
   ),
@@ -92,33 +93,38 @@ export const RadioGroup: Story = {
       readOnly: args.readOnly,
     });
 
+    // useRadioGroup sets `checked` through a ref, after the page has loaded; defaultChecked puts the starting
+    // choice in the server HTML too.
+    const radio = (value: string) => getRadioProps({ value, defaultChecked: value === selectedValue });
+
     return (
       <Fieldset>
+        <Fieldset.Legend>Hvilken iskremsmak liker du best?</Fieldset.Legend>
         <Fieldset.Description>
           Velg din favorittsmak blant alternativene.
         </Fieldset.Description>
         <Radio
           label="Vanilje"
-          {...getRadioProps('vanilje')}
+          {...radio('vanilje')}
           data-size={args['data-size']} 
           data-color={args['data-color']}
         />
         <Radio
           label="Jordbær"
-          description="Jordbær er best" 
-          {...getRadioProps('jordbaer')}
+          description="Jordbær er best"
+          {...radio('jordbaer')}
           data-size={args['data-size']}
           data-color={args['data-color']}
         />
         <Radio
           label="Sjokolade"
-          {...getRadioProps('sjokolade')}
+          {...radio('sjokolade')}
           data-size={args['data-size']}
           data-color={args['data-color']}
         />
         <Radio
           label="Jeg spiser ikke iskrem"
-          {...getRadioProps('ingen')}
+          {...radio('ingen')}
           data-size={args['data-size']}
           data-color={args['data-color']}
         />
@@ -159,6 +165,7 @@ export const WithError: Story = {
 
     return (
       <Fieldset>
+        <Fieldset.Legend>Hvilken iskremsmak liker du best?</Fieldset.Legend>
         <Fieldset.Description>
           Velg din favorittsmak blant alternativene.
         </Fieldset.Description>
@@ -200,14 +207,17 @@ export const Inline: Story = {
       onChange: setSelectedValue,
     });
 
+    const radio = (value: string) => getRadioProps({ value, defaultChecked: value === selectedValue });
+
     return (
       <Fieldset>
+        <Fieldset.Legend>Vil du bli kontaktet?</Fieldset.Legend>
         <Fieldset.Description>
           Bekreft om du ønsker å bli kontaktet per e-post.
         </Fieldset.Description>
         <div style={{ display: 'flex', gap: '1rem' }}>
-          <Radio label="Ja" {...getRadioProps('ja')} data-size={args['data-size']} />
-          <Radio label="Nei" {...getRadioProps('nei')} data-size={args['data-size']} />
+          <Radio label="Ja" {...radio('ja')} data-size={args['data-size']} />
+          <Radio label="Nei" {...radio('nei')} data-size={args['data-size']} />
         </div>
       </Fieldset>
     );

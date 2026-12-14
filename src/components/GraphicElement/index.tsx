@@ -45,7 +45,7 @@ export type GraphicElementProps = MergeRight<
      * @default 'md'
      */
     size?: GraphicElementSize;
-    /** Color scope from the theme. Inherits from the surrounding scope, red by default. */
+    /** Color scope from the theme. Without it the graphic inherits the surrounding scope: hoved-beige on a page that sets none. */
     'data-color'?: Color;
     className?: string;
     /** Accessible name, used together with `aria-hidden={false}`. */

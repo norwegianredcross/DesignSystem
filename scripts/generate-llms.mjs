@@ -87,6 +87,9 @@ const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
   .filter(Boolean);
 const webAttrs = ['data-tooltip', 'focusgroup', 'commandfor', 'data-clickdelegatefor'];
 
+// Upstream descriptions that name a prop that does not exist; agents copy them.
+const descriptionFixes = { FieldCounter: [['`maxCount`', '`limit`']] };
+
 // What plain HTML does without the JavaScript, and what to write instead.
 const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
@@ -98,8 +101,14 @@ const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus, and it gets no role or name. Add `role="group"` to `<ds-error-summary>`, give its heading an `id` and point `aria-labelledby` to it. Render it at the top of the form after server-side validation, with links to the fields.'],
   [({ needsAttrs }) => needsAttrs.includes('data-tooltip'), 'Tooltip: it does not appear. Do not put information only in a tooltip; the button still needs an `aria-label`.'],
   [({ needsAttrs }) => needsAttrs.includes('commandfor'), 'Buttons with `commandfor`: the built-in commands (`show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`) work without JavaScript in current browsers; older browsers get them from the JavaScript. Custom commands that start with `--`, such as `--show-non-modal`, need JavaScript: use `show-modal` instead.'],
-  [({ needsAttrs }) => needsAttrs.includes('focusgroup'), 'Arrow keys do not move between the items; Tab and the native controls still work.'],
-  [({ clickableCard }) => clickableCard, 'Card: only the link itself is clickable, not the whole card.'],
+  [
+    ({ needsAttrs }) => needsAttrs.includes('focusgroup'),
+    'Arrow keys: items that are radio buttons with one `name` (ToggleGroup) move and select with the arrow keys in every browser. Other items in a `focusgroup` get arrow keys only in browsers that support `focusgroup` natively; elsewhere Tab moves between them.',
+  ],
+  [
+    ({ clickableCard }) => clickableCard,
+    'Card: a card with a link in its heading is clickable as a whole only with the JavaScript (`data-clickdelegatefor` set to the link\'s `id`); without it only the link is. A card that is itself a link (`<a class="ds-card">`, `asChild` in React) is clickable as a whole without JavaScript.',
+  ],
   [({ needsTags }) => needsTags.includes('ds-suggestion'), 'Suggestion: the list does not open or filter. Use a native `<select name>` with `<option>`s, or `<input name list>` with a `<datalist>`, so the choice is sent with the form.'],
   [({ classes }) => (classes.has('ds-dropdown') || classes.has('ds-popover')) && !classes.has('rk-header'), 'Dropdown and popover: a button with `popovertarget` pointing to their `id` opens them, but they are not placed next to the button (they open in the top left corner), and `popover="manual"` ones do not close with Escape. Show the content in the page instead, or link to a page with it.'],
   [({ readonlyChoice }) => readonlyChoice, 'Read-only checkboxes, radios, switches and selects: `readonly` does not stop the user from changing them. Show the value as text; if it must be sent with the form, use a hidden field and check it on the server.'],
@@ -324,7 +333,7 @@ for (const [folder, ex] of folders) {
       ...fromTypes
         .filter((p) => !known.some((k) => k.name === p.name))
         .map((p) => (known.length && p.fromDigdir ? { ...p, description: '' } : p)),
-    ];
+    ].map((p) => ({ ...p, description: (descriptionFixes[name] ?? []).reduce((d, [from, to]) => d?.replaceAll(from, to), p.description) }));
     if (!props?.length) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
         warnings.push(`${folder}: no props for ${name}`);

@@ -25,7 +25,7 @@ import { Button, Popover } from '@norwegianredcross/designsystem';
 Koble knappen til `Popover` med `popovertarget` satt til popoverens `id`. Bruk `popovertarget` i små bokstaver for kompatibilitet i alle React‑versjoner. `Popover.Trigger` og `Popover.TriggerContext` er utgått og fjernes i neste hovedversjon.
 
 ### Polyfill
-`Popover` benytter Popover‑attributtet fra HTML. Funksjonen er bredt støttet i moderne nettlesere, men vurder en polyfill dersom du må støtte eldre versjoner.
+`Popover` benytter Popover‑attributtet fra HTML, som er støttet i alle moderne nettlesere. Ikke legg til en polyfill.
 
 ---
 
@@ -40,7 +40,7 @@ Endre uttrykk med `data-color` og `variant`.
 <Canvas of={PopoverStories.DangerTinted} />
 
 ### Kontrollert
-Styr åpen/lukket tilstand via `open` og `onClose`.
+I React: styr åpen/lukket tilstand med `open`, og oppdater tilstanden i både `onOpen` og `onClose`. Med `open` åpner ikke knappen popoveren selv: den kaller `onOpen`, og uten den forblir popoveren lukket. Knappen trenger `popovertarget` med popoverens `id`.
 <Canvas of={PopoverStories.Controlled} />
 
 ---
@@ -69,6 +69,6 @@ Popover‑API følger åpen/lukket‑tilstand og standard tastaturnavigasjon.
 
 ### Tastaturnavigasjon
 * <kbd>Enter</kbd> / <kbd>Space</kbd> åpner/lukker
-* <kbd>Esc</kbd> lukker
+* <kbd>Esc</kbd> lukker. Det gjør React-komponenten: popoveren er `popover="manual"`, så i ren HTML uten JavaScript lukker ikke Esc den.
 
 

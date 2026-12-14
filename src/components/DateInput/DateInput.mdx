@@ -26,6 +26,7 @@ const MyDateField = () => {
   return (
     <DateInput
       label="Startdato"
+      name="startdato"
       value={value}
       onChange={(event, formattedValue) => setValue(formattedValue)}
       suffixIcon={<CalendarIcon aria-hidden />}
@@ -112,7 +113,7 @@ const DateInputCombo = () => {
 
   return (
     <>
-      <DateInput label="Velg dato" value={inputValue} onChange={handleInputChange} />
+      <DateInput label="Velg dato" name="dato" value={inputValue} onChange={handleInputChange} />
       <DatePicker
         selectedDate={selectedDate}
         onDateSelect={(date) => {

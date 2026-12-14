@@ -198,17 +198,22 @@ export const Controlled: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        <Button onClick={() => setIsOpen((o) => !o)}>
+        {/* popovertarget ties the button to the popover: it positions the popover and opens or closes it
+            through onOpen and onClose. */}
+        <Button popovertarget="popover-controlled">
           {isOpen ? 'Close Controlled Popover' : 'Open Controlled Popover'}
         </Button>
-        {/* Pass open and onClose */}
         <Popover
           {...args}
+          id="popover-controlled"
           open={isOpen}
-          onClose={() => setIsOpen(false)} 
+          onOpen={() => setIsOpen(true)}
+          onClose={() => setIsOpen(false)}
         >
           <Paragraph data-size="sm">This popover is controlled externally.</Paragraph>
-          <Button data-size="sm" onClick={() => setIsOpen(false)} style={{marginTop: '8px'}}>Close Me</Button>
+          <Button data-size="sm" commandfor="popover-controlled" command="hide-popover" style={{ marginTop: '8px' }}>
+            Close Me
+          </Button>
         </Popover>
       </>
     );

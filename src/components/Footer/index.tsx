@@ -106,7 +106,7 @@ export interface FooterProps extends React.ComponentPropsWithoutRef<'footer'> {
   primaryLogoSrc?: string;
   /** Primary logo alt text */
   primaryLogoAlt?: string;
-  /** Slot content for the white section */
+  /** Content beside the logo in the white section (`default` and `contact`; `columns` does not render it) */
   whiteSectionSlot?: React.ReactNode;
   /** Social media links with icons (contact variant) */
   socialLinks?: SocialLink[];

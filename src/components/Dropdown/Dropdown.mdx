@@ -33,7 +33,7 @@ Koble knappen til `Dropdown` med `popovertarget` satt til menyens `id`. Bruk `po
 
 ### Polyfill
 
-`Dropdown` benytter Popover API. Dette er bredt støttet i moderne nettlesere (Baseline ca. april 2024). Dersom du må støtte eldre nettlesere, kan en polyfill være aktuelt: `https://github.com/oddbird/popover-polyfill`.
+`Dropdown` benytter Popover API, som er støttet i alle moderne nettlesere. Ikke legg til en polyfill.
 
 ---
 
@@ -43,7 +43,7 @@ Koble knappen til `Dropdown` med `popovertarget` satt til menyens `id`. Bruk `po
 <Canvas of={DropdownStories.Default} />
 
 ### Kontrollert
-Hvis du sender inn `open`, brukes `Dropdown` kontrollert. Du kan lytte på `onClose` for å få beskjed når komponenten ber om å lukkes.
+I React: hvis du sender inn `open`, brukes `Dropdown` kontrollert: oppdater tilstanden i både `onOpen` og `onClose`. Knappen åpner ikke menyen selv, men kaller `onOpen`; uten den forblir menyen lukket. Knappen trenger `popovertarget` med menyens `id`.
 <Canvas of={DropdownStories.Controlled} />
 
 ### Plassering
@@ -59,7 +59,7 @@ Popover-API-et følger åpen/lukket-tilstand og fungerer med standard tastaturna
 ### Tastaturnavigasjon
 * <kbd>Enter</kbd> eller <kbd>Space</kbd> åpner/lukker menyen
 * <kbd>Enter</kbd> eller <kbd>Space</kbd> aktiverer markert element
-* <kbd>Esc</kbd> lukker menyen
+* <kbd>Esc</kbd> lukker menyen. Det gjør React-komponenten: menyen er `popover="manual"`, så i ren HTML uten JavaScript lukker ikke Esc den.
 
 ### Tastatur
 `Dropdown` har ikke innebygd piltast-navigasjon for menyer. For mer avansert mønster kan du supplere med en fokusstyringshjelper (f.eks. roving focus).

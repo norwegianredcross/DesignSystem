@@ -133,7 +133,7 @@ const MyCalendar = () => {
 
 ### Standardkalender
 
-#### En interaktiv kalender. `initialDate` bestemmer hvilken måned som vises først, og `selectedDate` bestemmer hvilken dag som er markert.
+#### En interaktiv kalender. `selectedDate` bestemmer hvilken dag som er markert, og kalenderen åpner på måneden til den. Uten en gyldig `selectedDate` bestemmer `initialDate` hvilken måned som vises først.
 
 <Canvas of={DatePickerStories.DefaultCalendar} />
 
@@ -167,7 +167,7 @@ const MyCalendar = () => {
 
 #### Gjør dette
  * **Synkroniser state:** Sørg for at `DateInput`-verdien og `DatePicker`-valget er synkronisert.
- * **Bruk `initialDate`:** Sett `initialDate` til den valgte datoen (hvis den finnes) slik at kalenderen åpnes på riktig måned.
+ * **Riktig måned:** Kalenderen åpner på måneden til en gyldig `selectedDate`. `initialDate` brukes bare når det ikke er valgt noen dato.
 
 #### Unngå dette
 * **Ikke for tid:** Denne komponenten er kun for å velge dato (dag, måned, år).

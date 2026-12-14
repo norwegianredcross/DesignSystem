@@ -71,6 +71,10 @@ import { Chip } from '@norwegianredcross/designsystem';
 
 <Canvas of={ChipStories.Removable} />
 
+`Chip.Removable` fjerner ingenting selv: appen må gjøre det. I React gjør du det i `onClick`. I ren HTML er den en vanlig
+`<button class="ds-chip" data-removable="true">`, så la fjerningen gå via serveren: sett `type="submit"`, `name` og
+`value` på knappen i et skjema, eller bruk en lenke (`<a class="ds-chip" data-removable="true">`) til siden uten filteret.
+
 ### Knapp
 
 #### `Chip.Button` fungerer som en standard knapp, men med `Chip`-utseendet. Bruk denne for handlinger, som å utløse et søk eller tømme filtre.

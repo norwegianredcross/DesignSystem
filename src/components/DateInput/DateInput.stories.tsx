@@ -49,6 +49,7 @@ type Story = StoryObj<typeof DateInput>;
 export const Default: Story = {
   args: {
     label: 'Dato',
+    name: 'dato',
     id: 'default-date',
   },
 };
@@ -56,6 +57,7 @@ export const Default: Story = {
 export const WithDescription: Story = {
   args: {
     label: 'Fødselsdato',
+    name: 'fodselsdato',
     id: 'desc-date',
     description: 'Vennligst oppgi fødselsdatoen din.',
   },
@@ -64,6 +66,7 @@ export const WithDescription: Story = {
 export const WithError: Story = {
   args: {
     label: 'Frist',
+    name: 'frist',
     id: 'error-date',
     description: 'Datoen må være i fremtiden.',
     error: 'Datoen du har valgt er ugyldig.',
@@ -74,6 +77,7 @@ export const WithError: Story = {
 export const WithSuffix: Story = {
   args: {
     label: 'Velg dato',
+    name: 'dato',
     id: 'suffix-date',
     suffixIcon: <CalendarIcon aria-hidden />,
     onSuffixClick: () => alert('Kalender-knapp klikket!'),
@@ -83,6 +87,7 @@ export const WithSuffix: Story = {
 export const Disabled: Story = {
   args: {
     label: 'Startdato',
+    name: 'startdato',
     id: 'disabled-date',
     disabled: true,
     defaultValue: '24.12.2024',
@@ -93,6 +98,7 @@ export const Disabled: Story = {
 export const CustomSizeAndColor: Story = {
   args: {
     label: 'Stor dato i rust',
+    name: 'dato',
     id: 'custom-date',
     'data-size': 'lg',
     'data-color': 'secondary-color-rust',
@@ -127,6 +133,7 @@ export const Controlled: Story = {
   },
   args: {
     label: 'Kontrollert Dato',
+    name: 'dato',
     id: 'controlled-date',
   },
 };

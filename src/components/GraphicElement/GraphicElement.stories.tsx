@@ -69,7 +69,7 @@ const meta: Meta<typeof GraphicElement> = {
       description:
         'Color scope from the @norwegianredcross/design-tokens theme: primary-color-red, secondary-color-orange, secondary-color-rust, secondary-color-pink, additional-color-ocean, additional-color-jungle or neutral.',
       table: {
-        defaultValue: { summary: 'inherits scope (resolves to primary-color-red)' },
+        defaultValue: { summary: 'inherits the surrounding scope (hoved-beige on a page without data-color; primary-color-red in this Storybook)' },
       },
     },
     'aria-hidden': {

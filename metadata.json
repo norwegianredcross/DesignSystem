@@ -2020,7 +2020,7 @@
       {
         "name": "data-color",
         "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
-        "description": "Color scope from the theme. Inherits from the surrounding scope, red by default.",
+        "description": "Color scope from the theme. Without it the graphic inherits the surrounding scope: hoved-beige on a page that sets none.",
         "defaultValue": null,
         "required": false
       },
@@ -2267,7 +2267,7 @@
       {
         "name": "whiteSectionSlot",
         "type": "ReactNode",
-        "description": "Slot content for the white section",
+        "description": "Content beside the logo in the white section (`default` and `contact`; `columns` does not render it)",
         "defaultValue": null,
         "required": false
       },

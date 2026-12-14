@@ -247,6 +247,7 @@ const DatePickerInputCombo: React.FC<DatePickerProps> = (args) => {
         {/* The Date Input Component */}
         <DateInput
           aria-label="Velg dato (dd.mm.åååå)"
+          name="dato"
           value={inputValue} // Controlled by inputValue state
           onChange={handleInputChange} // Use the input change handler
           placeholder="dd.mm.åååå"

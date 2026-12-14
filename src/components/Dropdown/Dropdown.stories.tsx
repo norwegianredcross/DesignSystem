@@ -212,17 +212,21 @@ export const Controlled: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        <Button onClick={() => setIsOpen((o) => !o)}>
+        {/* popovertarget ties the button to the menu: it positions the menu and opens or closes it through
+            onOpen and onClose. */}
+        <Button popovertarget="dropdown-controlled">
           {isOpen ? 'Close Controlled' : 'Open Controlled'}
         </Button>
         <Dropdown
           {...args}
+          id="dropdown-controlled"
           open={isOpen}
-          onClose={() => setIsOpen(false)} 
+          onOpen={() => setIsOpen(true)}
+          onClose={() => setIsOpen(false)}
         >
           <Dropdown.List>
             <Dropdown.Item>
-              <Dropdown.Button onClick={() => setIsOpen(false)}>
+              <Dropdown.Button commandfor="dropdown-controlled" command="hide-popover">
                 Close Me
               </Dropdown.Button>
             </Dropdown.Item>
