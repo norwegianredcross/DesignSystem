@@ -215,3 +215,29 @@ test('the plain-HTML notes cover the names and landmarks the JavaScript adds', (
   assert.match(read('pagination'), /^- Pagination: .*role="navigation"/m);
   assert.match(read('checkbox'), /^- "Select all" checkboxes/m);
 });
+
+test('no section heading is left empty', () => {
+  for (const file of llmsFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^## .*\n+(---\n|## )/m, file);
+  }
+  assert.doesNotMatch(fs.readFileSync('dist/llms/components/select.md', 'utf8'), /^## Props$/m);
+});
+
+test('the HTML examples use HTML attribute names, not JSX ones', () => {
+  const form = fs.readFileSync('dist/llms/components/form.md', 'utf8').split('```html')[1];
+  assert.match(form, / novalidate=""/);
+  assert.doesNotMatch(form, /autoComplete=|noValidate=/);
+});
+
+test('no two rules in a row', () => {
+  for (const file of llmsFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^---\n\s*---$/m, file);
+  }
+});
+
+test('stories kept only for a deprecated API are not examples', () => {
+  for (const name of ['dialog', 'dropdown', 'popover']) {
+    const text = fs.readFileSync(`dist/llms/components/${name}.md`, 'utf8');
+    assert.doesNotMatch(text, /^### Default Trigger$/m, name);
+  }
+});

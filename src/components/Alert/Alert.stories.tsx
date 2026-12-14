@@ -108,6 +108,16 @@ export const MedLenke: Story = {
   ),
 };
 
+export const MedOverskrift: Story = {
+  name: 'Med overskrift',
+  args: {
+    'data-color': 'info',
+    title: 'Endringer i åpningstidene',
+    titleLevel: 4,
+    children: 'Kontoret er stengt 24. desember.',
+  },
+};
+
 export const SmallSize: Story = {
   name: 'Liten størrelse',
   args: {

@@ -115,6 +115,29 @@ const vite = await createServer({
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'components'), { recursive: true });
 
+// A heading with nothing under it before a rule or a heading of its own level or higher, such as "## Props" over the
+// removed <Primary /> <Controls />.
+const dropEmptyHeadings = (text) => {
+  const once = dropEmptyHeadingsOnce(text);
+  // Again, for a heading whose only subsection was empty.
+  return once === text ? text : dropEmptyHeadings(once);
+};
+const dropEmptyHeadingsOnce = (text) => {
+  const lines = text.split('\n');
+  const level = (l) => l.match(/^(#{1,6}) /)?.[1].length;
+  let inFence = false;
+  return lines
+    .filter((line, i) => {
+      if (line.startsWith('```')) inFence = !inFence;
+      const next = lines.slice(i + 1).find((l) => l.trim());
+      // Two rules in a row, left where an empty section between them went.
+      if (!inFence && line === '---' && next === '---') return false;
+      // ##### and deeper are used as styled text in the MDX, not as section headings.
+      if (inFence || !level(line) || level(line) > 4) return true;
+      return next !== undefined && next !== '---' && !(level(next) <= level(line));
+    })
+    .join('\n');
+};
 const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 // Whole description on one table line; @deprecated stays visible, internal @TODO notes go.
 const cell = (s) =>
@@ -155,7 +178,8 @@ for (const [folder, ex] of folders) {
       const mod = await vite.ssrLoadModule('/' + path.join(dir, storiesFile));
       const section = i === 0 ? '' : (mod.default?.title ?? storiesFile).split('/').at(-1).replace(/\W/g, '');
       for (const [name, story] of Object.entries(composeStories(mod))) {
-        if (!name.startsWith('Test')) stories[section + name] = story;
+        // Stories kept only to show a deprecated API (named "… deprecated") are no example to copy.
+        if (!name.startsWith('Test') && !/deprecated/i.test(mod[name]?.name ?? '')) stories[section + name] = story;
       }
     } catch (e) {
       warnings.push(`${folder}: stories in ${storiesFile} could not be loaded (${e.message.split('\n')[0]})`);
@@ -185,6 +209,11 @@ for (const [folder, ex] of folders) {
               seenSvg.add(svg);
               return svg;
             })
+            // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
+            // SVG keeps its own (viewBox).
+            .split(/(<svg[\s\S]*?<\/svg>)/)
+            .map((part) => (part.startsWith('<svg') ? part : part.replace(/(<[a-z][\w-]*\b[^>]*)/g, (tag) => tag.replace(/ ([a-z]+[A-Z][\w]*)(?==)/g, (_, a) => ' ' + a.toLowerCase()))))
+            .join('')
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
             .replace(/><(?!\/)/g, '>\n<') ||
             // A component that waits for the browser (DatePicker with callbacks) renders nothing on the server.
@@ -286,6 +315,7 @@ for (const [folder, ex] of folders) {
         return '```html\n' + html(s) + '\n```';
       })
       .replace(/\n{3,}/g, '\n\n');
+    md = dropEmptyHeadings(md);
   }
   const rest = exampleStories.filter((n) => !shown.has(n));
   if (rest.length) {

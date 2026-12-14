@@ -26,11 +26,14 @@ export interface ButtonProps
   'data-color'?: Color | Extract<SeverityColors, 'danger'>;
   'data-size'?: 'sm' | 'md' | 'lg';
   icon?: boolean;
+  /**
+   * `true` shows a spinner in the button; pass an element to show your own loader instead.
+   */
   loading?: boolean | ReactNode;
   asChild?: boolean;
   /**
    * Tilbakeknapp over en tittel. Trekker knappen ut til venstre med sin egen luft, så pilen står på
-   * linje med tittelen. Bruk den på `variant="tertiary"`.
+   * linje med tittelen. Bruk den på `variant="tertiary"`. I ren HTML: `data-back` på `.ds-button`.
    * @default false
    */
   back?: boolean;

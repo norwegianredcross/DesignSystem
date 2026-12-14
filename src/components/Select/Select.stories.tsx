@@ -143,6 +143,8 @@ export const WithError: Story = {
   ),
   args: {
     name: 'error-select',
+    // Without a selected value the browser picks the first enabled option, and `required` never fails.
+    defaultValue: '',
     'data-size': 'md',
     'aria-invalid': true,
     width: 'full',
