@@ -144,3 +144,34 @@ test('npm pack ships every llms file', () => {
   const packed = new Set(files.map((f) => f.path));
   for (const file of llmsFiles()) assert.ok(packed.has(file), `${file} is not in the package`);
 });
+
+test('components.md says what every component is for, and lists every deprecated export and member', () => {
+  const text = fs.readFileSync('dist/llms/components.md', 'utf8');
+  const section = (title) => text.split(`\n## ${title}\n`)[1]?.split('\n## ')[0] ?? '';
+  for (const line of text.split('\n').filter((l) => /^- \[\w+\]\(components\//.test(l))) {
+    assert.match(line, /\): \S.{10,}/, `no purpose: ${line}`);
+    assert.doesNotMatch(line.replace(/`[^`]*`/g, ''), /#|<\w/, `purpose with Markdown or MDX left in it: ${line}`);
+  }
+  const deprecatedList = section('Deprecated, do not use');
+  const deprecated = [...publishedDeprecations(pkg.types).keys()].filter((n) => !n.endsWith('Props'));
+  for (const name of deprecated) {
+    assert.ok(deprecatedList.includes(`\`${name}\``) || deprecatedList.includes(`[${name}]`), `${name} is not in the deprecated list`);
+  }
+  // Deprecated exports are only in that list, not with the components to use.
+  const stable = text.split('\n## ')[0];
+  for (const name of DEPRECATED) assert.doesNotMatch(stable, new RegExp(`\\[${name}\\]`), `${name} is listed as stable`);
+  // Every data-color value metadata.json marks deprecated.
+  const values = section('Deprecated prop values, do not use');
+  for (const c of JSON.parse(fs.readFileSync('metadata.json', 'utf8'))) {
+    for (const p of c.props ?? []) {
+      for (const v of p.deprecatedValues ?? []) assert.match(values, new RegExp(`\`${c.componentName}\` \`${p.name}\`:.*'${v}'`), `${c.componentName} ${p.name} ${v}`);
+    }
+  }
+});
+
+test('an export the types mark experimental is listed as experimental', () => {
+  const text = fs.readFileSync('dist/llms/components.md', 'utf8');
+  const experimental = text.split('## Experimental')[1].split('\n## ')[0];
+  for (const name of ['Suggestion', 'EXPERIMENTAL_FileUpload']) assert.match(experimental, new RegExp(`\\b${name}\\b`), name);
+  assert.match(fs.readFileSync('dist/llms/components/suggestion.md', 'utf8'), /^status: experimental$/m);
+});

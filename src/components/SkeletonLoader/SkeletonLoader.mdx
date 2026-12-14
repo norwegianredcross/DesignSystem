@@ -6,7 +6,7 @@ import { SkeletonLoader } from './';
 
 # Skeleton
 
-#### `Skeleton` brukes for å indikere at innhold er i ferd med å lastes inn. I stedet for en ren spinner gir skeleton et visuelt hint om hvordan det ferdige innholdet vil se ut.
+#### `SkeletonLoader` brukes for å indikere at innhold er i ferd med å lastes inn. I stedet for en ren spinner gir skeleton et visuelt hint om hvordan det ferdige innholdet vil se ut.
 
 <Primary />
 <Controls />
@@ -15,7 +15,7 @@ import { SkeletonLoader } from './';
 
 ## Bruk
 
-`Skeleton` har tre varianter: `rectangle`, `circle` og `text`.
+`SkeletonLoader` har tre varianter: `rectangle`, `circle` og `text`.
 
 <Canvas of={SkeletonStories.Variants} />
 
@@ -48,7 +48,7 @@ Bruk `asChild` når du vil at skeleton skal overta størrelsen til et spesifikt 
 
 ## Retningslinjer
 
-Bruk `Skeleton` når du vil forberede brukeren på hvordan innholdet kommer til å se ut, og når ventetiden er merkbar. Velg variant basert på typen innhold (bilde, tekst, avatar osv.), og forsøk å speile den faktiske strukturen for en sømløs overgang når innholdet er lastet.
+Bruk `SkeletonLoader` når du vil forberede brukeren på hvordan innholdet kommer til å se ut, og når ventetiden er merkbar. Velg variant basert på typen innhold (bilde, tekst, avatar osv.), og forsøk å speile den faktiske strukturen for en sømløs overgang når innholdet er lastet.
 
 **Passer til**
 - å indikere at innhold lastes

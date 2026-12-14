@@ -2311,7 +2311,7 @@
   {
     "componentName": "EXPERIMENTAL_FileUpload",
     "importPath": "@norwegianredcross/designsystem",
-    "description": "Experimental Digdir file-upload container. Provide a labelled native file input.\nUses Digdir's appearance unchanged. Selected-file feedback is consumer-owned.\nUpload handling and server validation belong to the consumer application.",
+    "description": "Eksperimentell filopplasting fra Digdir: en flate rundt et native filfelt med ledetekst.\nBruker Digdirs utseende uendret. Visning av valgte filer, opplasting og validering på serveren\nhåndterer appen selv.",
     "props": [
       {
         "name": "data-size",
@@ -3996,7 +3996,7 @@
   {
     "componentName": "AvatarStack",
     "importPath": "@norwegianredcross/designsystem",
-    "description": "Digdir's avatar stack. Supply list items with labelled avatars; prefer a short list and a trailing count.",
+    "description": "Digdirs `AvatarStack` viser flere avatarer samlet i én rad. Gi hver avatar en ledetekst, hold listen kort og\navslutt med et antall for resten.",
     "props": [
       {
         "name": "gap",

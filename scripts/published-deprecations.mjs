@@ -34,3 +34,22 @@ export function publishedDeprecations(typesFile) {
   }
   return result;
 }
+
+// Doc comment and experimental status of each export. An export is experimental when it is tagged @experimental,
+// its comment starts with "Experimental", or it is declared as one of Digdir's EXPERIMENTAL_ components under a
+// plain name (Suggestion).
+export function publishedDocs(typesFile) {
+  const program = ts.createProgram([typesFile], { noEmit: true, skipLibCheck: true });
+  const checker = program.getTypeChecker();
+  const entry = checker.getSymbolAtLocation(program.getSourceFile(typesFile));
+  const result = new Map();
+  for (const exported of checker.getExportsOfModule(entry)) {
+    const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+    const doc = ts.displayPartsToString(symbol.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim();
+    const tags = symbol.getJsDocTags(checker).map((t) => t.name);
+    const declared = symbol.valueDeclaration?.type?.getText() ?? '';
+    const experimental = tags.includes('experimental') || /^experimental\b/i.test(doc) || /\bEXPERIMENTAL_/.test(declared);
+    result.set(exported.name, { doc, experimental });
+  }
+  return result;
+}

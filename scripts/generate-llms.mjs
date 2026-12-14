@@ -17,7 +17,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
-import { publishedDeprecations } from './published-deprecations.mjs';
+import { publishedDeprecations, publishedDocs } from './published-deprecations.mjs';
 import { CANVAS, missingCanvasStories, nestsField, reportWarnings, resolveDocsLink, storybookIds } from './llms-drift.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -55,6 +55,16 @@ const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map(
 
 // @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
 const deprecation = publishedDeprecations(typesFile);
+const docs = publishedDocs(typesFile);
+const isExperimental = (name) => name.startsWith('EXPERIMENTAL_') || docs.get(name)?.experimental;
+// The first sentence, or the first two when the first is too short to say what the component is for. A sentence
+// ends at . ! or ? before a capital or the end, so abbreviations such as "f.eks. uleste" do not end it.
+const sentence = (s) => {
+  const text = s.replace(/\s+/g, ' ').trim();
+  const ends = [...text.matchAll(/[.!?](?=\s+[A-ZÆØÅ`]|$)/g)].map((m) => m.index + 1);
+  const end = ends.find((e) => e >= 40) ?? ends.at(-1) ?? text.length;
+  return text.slice(0, end);
+};
 
 // Custom elements and attributes whose behaviour comes from Digdir's web package, which React loads.
 const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
@@ -185,9 +195,9 @@ for (const [folder, ex] of folders) {
   if (!exampleStories.length) warnings.push(`${folder}: no example stories, so no HTML`);
 
   const deprecated = ex.values.filter((v) => DEPRECATED.includes(v));
-  const experimental = ex.values.filter((v) => v.startsWith('EXPERIMENTAL_') && !deprecated.includes(v));
+  const experimental = ex.values.filter((v) => isExperimental(v) && !deprecated.includes(v));
   const main = ex.values.find((v) => v === folder) ?? ex.values.find((v) => !v.startsWith('EXPERIMENTAL_')) ?? ex.values[0];
-  const status = deprecated.includes(main) ? 'deprecated' : main.startsWith('EXPERIMENTAL_') ? 'experimental' : 'stable';
+  const status = deprecated.includes(main) ? 'deprecated' : isExperimental(main) ? 'experimental' : 'stable';
   const rkClasses = [...classes].filter((c) => c.startsWith('rk-'));
   const dsClasses = [...classes].filter((c) => c.startsWith('ds-'));
 
@@ -223,8 +233,12 @@ for (const [folder, ex] of folders) {
 
   // MDX prose, with every <Canvas of={X.Story} /> replaced by that story's HTML.
   const shown = new Set();
+  let purpose = '';
   if (mdxFile) {
     const mdx = fs.readFileSync(path.join(dir, mdxFile), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    // The lead under the title says what the component is for.
+    const lead = mdx.split(/^# .*$/m)[1]?.split(/\n\s*\n/).map((p) => p.trim()).find(Boolean) ?? '';
+    if (!/^[<`]{3}|^</.test(lead)) purpose = sentence(lead.replace(/^#+\s*/gm, ''));
     for (const s of missingCanvasStories(mdx, Object.keys(stories))) {
       warnings.push(`${folder}: ${mdxFile} shows story ${s}, which does not exist`);
     }
@@ -274,9 +288,13 @@ for (const [folder, ex] of folders) {
     }
   }
 
+  // Without an MDX lead: the doc comment on the export, or on its props type.
+  purpose ||= sentence(docs.get(main)?.doc || docs.get(`${main}Props`)?.doc || '');
+  if (!purpose) warnings.push(`${folder}: no purpose for components.md (an MDX lead under the title, or a doc comment on ${main})`);
+
   const file = `components/${slug(folder)}.md`;
   fs.writeFileSync(path.join(OUT, file), md.trim().replace(/\n{3,}/g, '\n\n') + '\n');
-  rows.push({ main, status, file, replacement: deprecation.get(main) });
+  rows.push({ main, status, file, purpose, values: ex.values, replacement: deprecation.get(main) });
 }
 await vite.close();
 
@@ -292,14 +310,47 @@ for (const r of rows) {
 }
 
 const link = (r, from = '') => `[${r.main}](${from}${r.file})`;
-const list = (status) =>
-  rows
-    .filter((r) => r.status === status)
-    .map((r) => `- ${link(r)}${status === 'deprecated' && r.replacement ? ': ' + r.replacement : ''}`)
-    .join('\n') || '- none';
+const list = (items) => items.join('\n') || '- none';
+const rowOf = (name) => rows.find((r) => r.values.includes(name) || r.values.includes(name.split('.')[0]));
+const inFile = (name, r) => (r && r.main !== name ? ` (in ${link(r)})` : '');
+// Experimental exports that are not the main export of their file (EXPERIMENTAL_FileUpload is; none else yet).
+const experimentalOther = rows.flatMap((r) => r.values.filter((v) => v !== r.main && isExperimental(v) && !DEPRECATED.includes(v)).map((v) => [v, r]));
+// Every deprecated export and compound member in the published types (props types are listed with their component).
+const deprecatedNames = [...deprecation.keys()].filter((n) => !n.endsWith('Props') && rowOf(n));
+const deprecatedValues = [...metadata.values()].flatMap((c) =>
+  (c.props ?? []).filter((p) => p.deprecatedValues?.length).map((p) => [c.componentName, p.name, p.deprecatedValues]),
+);
 fs.writeFileSync(
   path.join(OUT, 'components.md'),
-  `# Components in ${pkg.name}@${pkg.version}\n\n${list('stable')}\n\n## Experimental\n\n${list('experimental')}\n\n## Deprecated, do not use\n\n${list('deprecated')}\n\n## Other exports\n\nSee setup.md for how to use them.\n\n${otherExports}\n`,
+  `# Components in ${pkg.name}@${pkg.version}
+
+What each component is for. Read its file before using it.
+
+${list(rows.filter((r) => r.status === 'stable').map((r) => `- ${link(r)}: ${r.purpose}`))}
+
+## Experimental
+
+The API can change in a minor release.
+
+${list([
+    ...rows.filter((r) => r.status === 'experimental').map((r) => `- ${link(r)}: ${r.purpose}`),
+    ...experimentalOther.map(([v, r]) => `- ${code(v)}${inFile(v, r)}`),
+  ])}
+
+## Deprecated, do not use
+
+${list(deprecatedNames.map((n) => `- ${rowOf(n).main === n ? link(rowOf(n)) : code(n) + inFile(n, rowOf(n))}: ${deprecation.get(n)}`))}
+
+## Deprecated prop values, do not use
+
+${list(deprecatedValues.map(([c, p, v]) => `- ${code(c)} ${code(p)}: ${v.map((x) => code(`'${x}'`)).join(', ')}${inFile(c, rowOf(c))}`))}
+
+## Other exports
+
+See setup.md for how to use them.
+
+${otherExports}
+`,
 );
 fs.writeFileSync(
   path.join(OUT, 'colors.md'),
