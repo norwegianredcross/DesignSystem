@@ -48,7 +48,7 @@ const LEGACY_COLORS = { primary: 'primary-color-red', additional: 'additional-co
 /**
  * @deprecated `'primary'` and `'additional'` were bespoke values; they now map
  * to `'primary-color-red'` and `'additional-color-ocean'` and the aliases will
- * be removed in a later minor — pass the real scope name instead.
+ * be removed in the next major — pass the real scope name instead.
  */
 export type FooterLegacyColor = keyof typeof LEGACY_COLORS;
 

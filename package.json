@@ -2,7 +2,7 @@
   "name": "@norwegianredcross/designsystem",
   "version": "2.0.0",
   "description": "A React component library built on top of Digdir Design System",
-  "author": "daniel@tunetek.no",
+  "author": "Norwegian Red Cross",
   "license": "MIT",
   "keywords": [
     "react",

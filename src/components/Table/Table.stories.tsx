@@ -68,10 +68,10 @@ const simpleData = [
 ];
 
 const sortableData = [
-  { id: 1, name: 'Lise Nordmann', email: 'lise@nordmann.no', phone: '22345678' },
-  { id: 2, name: 'Kari Nordmann', email: 'kari@nordmann.no', phone: '87654321' },
-  { id: 3, name: 'Ola Nordmann', email: 'ola@nordmann.no', phone: '32345678' },
-  { id: 4, name: 'Per Nordmann', email: 'per@nordmann.no', phone: '12345678' },
+  { id: 1, name: 'Lise Nordmann', email: 'lise.nordmann@example.com', phone: '40000002' },
+  { id: 2, name: 'Kari Nordmann', email: 'kari.nordmann@example.com', phone: '40000008' },
+  { id: 3, name: 'Ola Nordmann', email: 'ola.nordmann@example.com', phone: '40000003' },
+  { id: 4, name: 'Per Nordmann', email: 'per.nordmann@example.com', phone: '40000001' },
 ];
 
 // --- Basic Example ---

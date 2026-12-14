@@ -141,7 +141,7 @@ Kanariens `upstream-latest`-legg rapporterer fortsatt ukentlig hva nyeste
 
 **Produksjonssetting (npm-release):**
 - [ ] Release-workflow kjøres kun fra grønn `main`
-- [ ] Versjonsbump følger semver (breaking = major). **Unntak i før-produksjonsfasen:** så lenge biblioteket ikke har reelle produksjonskonsumenter, shippes breaking changes som minor-versjoner (besluttet for 1.3.0 og 1.4.0); migrasjonsnotatene i README dokumenterer dem uansett. Regelen breaking = major trer i kraft ved produksjonsadopsjon.
+- [ ] Versjonsbump følger semver (breaking = major). I 1.x, før produksjon, kom breaking changes som minor-versjoner (besluttet for 1.3.0 og 1.4.0). Fra 2.0.0 kommer de i en major; migrasjonsnotatene i README dokumenterer dem.
 - [ ] Rollback-plan: `npm deprecate` av defekt versjon + ny patch; Storybook deployes på nytt fra forrige release
 - [ ] Verifisering etter publisering: installer pakken i et konsumentprosjekt eller kjør `npm pack`-sjekk
 

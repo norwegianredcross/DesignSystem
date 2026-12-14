@@ -353,9 +353,9 @@ npm install @digdir/designsystemet-react@^1.24 @digdir/designsystemet-css@^1.24
 
 ## Migration notes (1.3.0 / 1.4.0)
 
-The library is pre-production, so breaking changes ship as minor versions
-until it has real production consumers. The breaking changes below landed in
-1.3.0 unless marked otherwise. (Note: 1.2.5 already contained the
+During 1.x the library was pre-production, so these breaking changes shipped
+as minor versions. From 2.0.0, breaking changes ship in a major version. The
+breaking changes below landed in 1.3.0 unless marked otherwise. (Note: 1.2.5 already contained the
 Button prop removals, mislabeled as a patch — 1.2.5 is deprecated.)
 
 - **Peer dependencies (1.4.0):** `@digdir/designsystemet-react` and

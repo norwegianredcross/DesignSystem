@@ -205,7 +205,7 @@ export const WithRealUser: Story = {
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: false,
-    userName: 'Daniel Barlag',
+    userName: 'Ola Nordmann',
   },
   parameters: {
     docs: {
@@ -258,7 +258,7 @@ export const ClickableUser: Story = {
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: false,
-    userName: 'Daniel Barlag',
+    userName: 'Ola Nordmann',
     onUserClick: fn(),
   },
   parameters: {

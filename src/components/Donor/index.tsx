@@ -17,7 +17,7 @@ const LEGACY_COLORS = { primary: 'primary-color-red' } as const;
 /**
  * @deprecated `'primary'` was a bespoke value that matched no real theme
  * scope, so it silently inherited the surrounding theme. It now maps to
- * `'primary-color-red'` and the alias will be removed in a later minor —
+ * `'primary-color-red'` and the alias will be removed in the next major —
  * pass the real scope name instead.
  */
 export type DonorLegacyColor = keyof typeof LEGACY_COLORS;

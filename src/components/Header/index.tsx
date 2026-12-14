@@ -31,7 +31,7 @@ const LEGACY_COLORS = { primary: 'primary-color-red' } as const;
 
 /**
  * @deprecated `'primary'` was a bespoke value; it now maps to
- * `'primary-color-red'` and the alias will be removed in a later minor —
+ * `'primary-color-red'` and the alias will be removed in the next major —
  * pass the real scope name instead.
  */
 export type HeaderLegacyColor = keyof typeof LEGACY_COLORS;
