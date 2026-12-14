@@ -2065,7 +2065,7 @@
   {
     "componentName": "Form",
     "importPath": "@norwegianredcross/designsystem",
-    "description": "Form-komponent for skjemaer med Røde Kors' oppsett: feltene fyller kolonnen og har luft mellom\nledetekst, felt og feilmelding, og en ledetekst med «Valgfritt» (Tag) har merket til høyre.\nKnapper beholder sin egen bredde. Lenkene i en ErrorSummary glir mykt til feltene.",
+    "description": "Form-komponent for skjemaer med Røde Kors' oppsett: feltene fyller kolonnen og har luft mellom\nledetekst, felt og feilmelding, og en ledetekst med «Valgfritt» (Tag) har merket rett etter teksten.\nKnapper beholder sin egen bredde. Lenkene i en ErrorSummary glir mykt til feltene.",
     "props": []
   },
   {

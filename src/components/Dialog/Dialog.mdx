@@ -29,7 +29,7 @@ import { Button, Dialog, Heading } from '@norwegianredcross/designsystem';
 </Dialog>
 ```
 
-Åpne dialogen med en `Button` som har `command="show-modal"` og `commandfor` satt til dialogens `id`. En ikke-modal dialog åpnes med `command="--show-non-modal"`, som krever JavaScript; `show-modal` og `close` virker uten. `Dialog.Trigger` og `Dialog.TriggerContext` er utgått og fjernes i neste hovedversjon.
+Åpne dialogen med en `Button` som har `command="show-modal"` og `commandfor` satt til dialogens `id`. En ikke-modal dialog åpnes med `command="--show-non-modal"`, som krever JavaScript; `show-modal` og `close` virker uten i nettlesere som støtter Invoker Commands. `Dialog.Trigger` og `Dialog.TriggerContext` er utgått og fjernes i neste hovedversjon.
 
 Om du trenger programmatisk kontroll over åpning og lukking kan du bruke `open`-propen, eller en `ref` som gir tilgang på HTML-elementets [instance-metoder](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement#instance_methods) (f.eks. `.show()`, `.showModal()` og `.close()`). Les mer om [Dialog på MDN Docs](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog).
 

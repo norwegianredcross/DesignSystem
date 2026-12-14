@@ -1060,7 +1060,7 @@ import { FieldsetLegend } from '@norwegianredcross/designsystem';
 
 #### Form
 
-The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag has the tag at its right edge.
+The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag shows the tag on the same line, right after the text.
 
 ```tsx
 import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/designsystem';
@@ -1567,7 +1567,7 @@ import { Header } from '@norwegianredcross/designsystem';
   - `--ds-color-secondary-color-orange-*`, `--ds-color-secondary-color-pink-*`, `--ds-color-secondary-color-rust-*`, `--ds-color-secondary-color-warm-beige-*`
   - `--ds-color-additional-color-jungle-*`, `--ds-color-additional-color-ocean-*`
 
-  Use one of the scales above. Without `data-color`, an element uses the theme's default scale (`hoved-beige`), also inside `data-color-scheme`.
+  The scales above are the ones the components use. Without `data-color`, an element uses the theme's default scale (`hoved-beige`), also inside `data-color-scheme`.
 
   **Usage:**
   ```css

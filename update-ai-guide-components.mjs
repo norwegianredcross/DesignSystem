@@ -172,7 +172,7 @@ import { AvatarStack, Avatar } from '@norwegianredcross/designsystem';
   if (component.componentName === 'Form') {
     return `#### Form
 
-The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag has the tag at its right edge.
+The fields fill the column and the buttons keep their own width. A label with a «Valgfritt» tag shows the tag on the same line, right after the text.
 
 \`\`\`tsx
 import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/designsystem';
