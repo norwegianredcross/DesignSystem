@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { findProblems, knownNames } from './check-docs-claims.mjs';
-import { blocks, toModule } from './check-docs-examples.mjs';
+import { blocks, exampleFiles, toModule } from './check-docs-examples.mjs';
+import { syncTokenValues } from '../update-ai-guide-components.mjs';
 import {
   addStories,
   canvasKey,
@@ -309,4 +310,27 @@ test('llms: a Canvas finds its story in the stories file its namespace imports',
   assert.equal(canvasKey(mdx, 'Unknown', 'WithError', sections), 'Unknown.WithError');
   const shown = `${mdx}<Canvas of={AdvancedStories.RadioGroup} />\n<Canvas of={RadioStories.Gone} />`;
   assert.deepEqual(missingCanvasStories(shown, ['AdvancedRadioGroup', 'RadioGroup'], sections), ['Gone']);
+});
+
+test('examples: indented tsx blocks are found, and the AI guide is checked', () => {
+  const [block] = blocks('  text\n  ```tsx\n  <Button>Hei</Button>\n  ```\n');
+  assert.equal(block.code, '<Button>Hei</Button>\n');
+  assert.equal(block.line, 3);
+  assert.ok(exampleFiles().includes('AI_DESIGN_SYSTEM_GUIDE.md'));
+  assert.equal(blocks('```tsx \r\n<A />\r\n  ```\r\n')[0].code, '<A />\n');
+  assert.throws(() => blocks('```tsx\n<A />\n'), /1 tsx fences but 0 closed blocks/);
+});
+
+test('AI guide: token values come from the theme', () => {
+  const theme = ':root { --ds-a: 2px; --ds-base: 9rem; --ds-b: var(--ds-base); --ds-c: var(--ds-a); --ds-d: red; } .x { --ds-d: blue; }';
+  const guide = (lines) => `intro --ds-a: 1px\n## Design Tokens\n${lines}\n## Figma MCP Integration\n`;
+  assert.equal(
+    syncTokenValues(guide('- `--ds-a`: 3px\n- `--ds-b`: 1rem\n- `--ds-c` (uses `--ds-b`)\n- `--ds-d` — prose'), theme),
+    guide('- `--ds-a`: 2px\n- `--ds-b`: 9rem\n- `--ds-c` (uses `--ds-a`)\n- `--ds-d` — prose'),
+  );
+  assert.throws(() => syncTokenValues(guide('- `--ds-gone`: 1px'), theme), /--ds-gone has no values/);
+  assert.throws(() => syncTokenValues(guide('- `--ds-d`: red'), theme), /--ds-d has 2 values/);
+  assert.throws(() => syncTokenValues(guide('- `--ds-d` (uses `--ds-a`)'), theme), /--ds-d is not one alias/);
+  const gone = ':root { --ds-c: var(--ds-gone); }';
+  assert.throws(() => syncTokenValues(guide('- `--ds-c` (uses `--ds-gone`)'), gone), /--ds-gone has no values/);
 });

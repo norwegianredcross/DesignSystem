@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 const ROOT_DIR = process.cwd();
 const METADATA_FILE = path.join(ROOT_DIR, 'metadata.json');
 const GUIDE_FILE = path.join(ROOT_DIR, 'AI_DESIGN_SYSTEM_GUIDE.md');
+const THEME_FILE = path.join(ROOT_DIR, 'node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css');
 
 // Component categories mapping
 const COMPONENT_CATEGORIES = {
@@ -78,7 +80,9 @@ function firstSentence(text) {
   return text;
 }
 
-function formatPropLine(prop) {
+function formatPropLine(rawProp) {
+  // docgen writes a missing default as the text "undefined".
+  const prop = rawProp.defaultValue === 'undefined' ? { ...rawProp, defaultValue: null } : rawProp;
   const type = formatPropType(prop.type);
   // Deprecated props get no usage example, so agents don't copy them into new code.
   const deprecated = /@deprecated\b(.*?)(?=\n\s*@\w|$)/s.exec(prop.description ?? '');
@@ -117,9 +121,8 @@ function examplePropValue(prop, type) {
   // (e.g. `(f: 'one-time' | 'monthly') => void`) and must not be mistaken
   // for a literal union.
   if (type.includes('=>')) {
-    const funcMatch = type.match(/\(([^()]*)\)\s*=>/);
-    const params = funcMatch ? funcMatch[1].replace(/:\s*[^,)]+/g, '').trim() : '';
-    return `{(${params}) => {}}`;
+    if (def && String(def).includes('=>')) return `{${String(def).replace(/\s+/g, ' ').trim()}}`;
+    return `{(${callbackParams(type)}) => ${/=> void\b/.test(type) ? '{}' : 'null'}}`;
   }
 
   // Literal unions ('a' | 'b' | …): use the default if it is one of the
@@ -129,6 +132,16 @@ function examplePropValue(prop, type) {
     const pick = def && literals.includes(String(def).replace(/['"]/g, '')) ? String(def).replace(/['"]/g, '') : literals[0];
     return `"${pick}"`;
   }
+  const numbers = /^\d+( \| \d+)*$/.test(type) ? type.split(' | ') : [];
+  // A heading level of 2 adds no extra h1 to the page.
+  const fallback = prop.name === 'level' && numbers.includes('2') ? '2' : numbers[0];
+  if (numbers.length > 0) return `{${numbers.includes(String(def)) ? def : fallback}}`;
+  // An array of objects with string fields, such as Carousel's images.
+  const objects = /^\{((?: \w+: string;)+) \}\[\]$/.exec(type);
+  if (objects) {
+    const fields = [...objects[1].matchAll(/(\w+): string;/g)].map((m) => `${m[1]}: '…'`);
+    return `{[{ ${fields.join(', ')} }]}`;
+  }
   if (type === 'boolean') return `{${def === 'true' ? 'true' : 'false'}}`;
   if (type === 'number') return `{${def !== null && def !== undefined && !isNaN(Number(def)) ? Number(def) : 0}}`;
   if (type === 'string') {
@@ -137,6 +150,65 @@ function examplePropValue(prop, type) {
   }
   return null;
 }
+
+// The parameter names of the first callback in a type, split at the top level so that
+// generics such as ChangeEvent<HTMLInputElement, Element> stay inside their parameter.
+function callbackParams(type) {
+  const start = type.search(/\((?!\()/);
+  const names = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of type.slice(start + 1)) {
+    if ('(<{['.includes(ch)) depth++;
+    if (')>}]'.includes(ch)) {
+      if (depth === 0) break;
+      depth--;
+    }
+    if (ch === ',' && depth === 0) {
+      names.push(current);
+      current = '';
+    } else current += ch;
+  }
+  names.push(current);
+  return names
+    .map((p) => p.split(':')[0].replace('?', '').trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
+// Props that cannot go in the same example as another prop the example sets. They stay as
+// comments that say when to use them.
+const EXCLUSIVE_PROPS = {
+  'aria-labelledby': { with: 'aria-label', note: 'i stedet for aria-label' },
+  value: { with: 'defaultValue', note: 'kontrollert, i stedet for defaultValue' },
+  open: { with: 'defaultOpen', note: 'kontrollert, i stedet for defaultOpen' },
+  // Without a "with", the prop is always a comment: a placeholder value would teach the wrong thing.
+  command: { note: 'for eksempel "show-modal", sammen med commandfor' },
+  commandfor: { note: 'id-en til elementet command styrer' },
+  commandFor: { note: 'samme som commandfor' },
+  // Avatar takes aria-label or data-tooltip.
+  'data-tooltip': { with: 'aria-label', note: 'i stedet for aria-label' },
+  // GraphicElement is named only when it is not hidden.
+  'aria-label': { with: 'aria-hidden', note: 'sammen med aria-hidden={false}' },
+  mirrored: { with: 'variant', note: 'bare med variant="isometric" og shape="heart"' },
+};
+
+// metadata.json leaves out props declared in Digdir's types, so it does not know these need children.
+// The text components are here too, so that a copied example is not an empty heading or button.
+const CHILDREN_FROM_DIGDIR = [
+  'BreadcrumbsLink',
+  'ErrorSummaryLink',
+  'Button',
+  'DropdownButton',
+  'DropdownHeading',
+  'ErrorSummaryHeading',
+  'Heading',
+  'Label',
+  'PaginationButton',
+  'Paragraph',
+];
+// Nor that these links need a destination.
+const LINK_HREF = { Link: '/om-oss', BreadcrumbsLink: '/om-oss', ErrorSummaryLink: '#e-post' };
 
 // Special notes for specific components
 function getComponentNotes(componentName) {
@@ -238,7 +310,19 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
   });
   
   // Generate props documentation — every line is valid JSX or a comment.
-  const propsLines = sortedProps.map((prop) => formatPropLine(prop));
+  const lines = sortedProps.map((prop) => formatPropLine(prop));
+  const shown = new Set(sortedProps.filter((_, i) => !lines[i].trimStart().startsWith('//')).map((p) => p.name));
+  const href = LINK_HREF[component.componentName] && !shown.has('href') ? [`  href="${LINK_HREF[component.componentName]}"`] : [];
+  const propsLines = [...href, ...sortedProps.map((prop, i) => {
+    const rule = EXCLUSIVE_PROPS[prop.name];
+    return rule && (!rule.with || shown.has(rule.with))
+      ? `  // ${prop.name} — ${rule.note}: ${formatPropType(prop.type)}`
+      : lines[i];
+  })];
+  // A required child gets placeholder text, so the example closes the tag instead of self-closing.
+  const needsChildren =
+    CHILDREN_FROM_DIGDIR.includes(component.componentName) ||
+    sortedProps.some((prop) => prop.name === 'children' && prop.required);
   
   // Check for sub-components (like CardBlock, BreadcrumbsList, etc.)
   const subComponents = [];
@@ -276,8 +360,10 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
     List: `<List.Unordered>\n  <List.Item>Punkt</List.Item>\n</List.Unordered>`,
   };
   const componentExample = namespaceExamples[component.componentName] ?? (subComponents.length > 0
-    ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  {/* Content */}\n</${component.componentName}>`
-    : `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''} />`);
+    ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  …\n</${component.componentName}>`
+    : needsChildren
+      ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  …\n</${component.componentName}>`
+      : `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''} />`);
   
   // Get special notes
   const notes = getComponentNotes(component.componentName);
@@ -424,6 +510,36 @@ function generateComponentsSection(metadata) {
   return sections.join('\n');
 }
 
+// Token values in the Design Tokens section come from the theme, so they cannot drift from it.
+// A line `- \`--ds-x\`: value` gets the theme's value; `(uses \`--ds-y\`)` must match the theme too.
+export function syncTokenValues(guide, themeCss) {
+  const values = new Map();
+  for (const [, name, value] of themeCss.matchAll(/(--ds-[\w-]+)\s*:\s*([^;]+);/g)) {
+    if (!values.has(name)) values.set(name, new Set());
+    values.get(name).add(value.replace(/\s+/g, ' ').trim());
+  }
+  const valueOf = (name) => {
+    const found = [...(values.get(name) ?? [])];
+    if (found.length !== 1) throw new Error(`${name} has ${found.length || 'no'} values in theme.css`);
+    const alias = /^var\((--ds-[\w-]+)\)$/.exec(found[0]);
+    return alias ? valueOf(alias[1]) : found[0];
+  };
+  const start = guide.indexOf('## Design Tokens');
+  const end = guide.indexOf('## Figma MCP Integration');
+  if (start === -1 || end === -1) throw new Error('Could not find the Design Tokens section in the guide');
+  const section = guide
+    .slice(start, end)
+    .replace(/^(\s*- `)(--ds-[\w-]+)(`: ).*$/gm, (_, pre, name, sep) => `${pre}${name}${sep}${valueOf(name)}`)
+    .replace(/^(\s*- `)(--ds-[\w-]+)(` \(uses `)(--ds-[\w-]+)(`\))/gm, (all, pre, name, mid, used, post) => {
+      const found = [...(values.get(name) ?? [])];
+      const alias = found.length === 1 && /^var\((--ds-[\w-]+)\)$/.exec(found[0]);
+      if (!alias) throw new Error(`${name} is not one alias in theme.css`);
+      valueOf(alias[1]);
+      return `${pre}${name}${mid}${alias[1]}${post}`;
+    });
+  return guide.slice(0, start) + section + guide.slice(end);
+}
+
 // Main function
 function main() {
   console.log('🔄 Updating AI Design System Guide with component documentation...\n');
@@ -473,7 +589,10 @@ All components are exported from \`@norwegianredcross/designsystem\`. Below is a
   // Replace the section
   const beforeSection = guideContent.substring(0, startIndex);
   const afterSection = guideContent.substring(endIndex);
-  const updatedContent = beforeSection + newComponentsSection + '\n\n' + afterSection;
+  const updatedContent = syncTokenValues(
+    beforeSection + newComponentsSection + '\n\n' + afterSection,
+    fs.readFileSync(THEME_FILE, 'utf8'),
+  );
   
   // Write updated guide
   try {
@@ -488,4 +607,4 @@ All components are exported from \`@norwegianredcross/designsystem\`. Below is a
   console.log('\n✨ Component documentation update complete!');
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

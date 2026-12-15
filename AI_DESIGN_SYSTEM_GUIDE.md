@@ -148,17 +148,6 @@
   # "@AI_DESIGN_SYSTEM_GUIDE.md implement a component based on this Figma design..."
   ```
 
-  **For .cursorrules:**
-  Add this to your `.cursorrules` file:
-  ```
-  When working with Figma designs or the Røde Kors Design System:
-  1. Fetch the AI guide: curl -o AI_DESIGN_SYSTEM_GUIDE.md https://storybook.lunix.cloud/AI_DESIGN_SYSTEM_GUIDE.md
-  2. Reference component metadata: https://storybook.lunix.cloud/metadata.json
-  3. Use design tokens from: https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css
-  4. Always use existing components from @norwegianredcross/designsystem when possible
-  5. Never use hardcoded values - always use design tokens (var(--ds-*))
-  ```
-
   ### Integration with Figma MCP Workflow
 
   When using Figma MCP with this guide:
@@ -285,16 +274,18 @@ import { Button } from '@norwegianredcross/designsystem';
 <Button
   asChild={false} // valgfri: boolean
   back={false} // valgfri, default false: boolean
-  command="…" // valgfri: string
-  commandfor="…" // valgfri: string
-  commandFor="…" // valgfri: string
+  // command — for eksempel "show-modal", sammen med commandfor: string
+  // commandfor — id-en til elementet command styrer: string
+  // commandFor — samme som commandfor: string
   data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust' | 'danger'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   icon={false} // valgfri: boolean
   // loading — valgfri: ReactNode
   type="button" // valgfri: 'button' | 'submit' | 'reset'
   variant="primary" // valgfri, default 'primary': 'primary' | 'secondary' | 'tertiary'
- />
+>
+  …
+</Button>
 ```
 
 #### Checkbox
@@ -303,7 +294,7 @@ import { Checkbox } from '@norwegianredcross/designsystem';
 
 <Checkbox
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   data-indeterminate={false} // valgfri, default false: boolean
   // data-size — valgfri: Size | (string & {})
@@ -324,7 +315,7 @@ import { DateInput } from '@norwegianredcross/designsystem';
 
 <DateInput
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
   // defaultValue — valgfri: string | null
@@ -333,7 +324,7 @@ import { DateInput } from '@norwegianredcross/designsystem';
   inputClassName="…" // valgfri: string
   inputWrapperClassName="…" // valgfri: string
   // label — valgfri: ReactNode
-  onChange={(event, Element>, formattedValue) => {}} // valgfri: ((event: ChangeEvent<HTMLInputElement, Element>, formattedValue: string) => void)
+  onChange={(event, formattedValue) => {}} // valgfri: ((event: ChangeEvent<HTMLInputElement, Element>, formattedValue: string) => void)
   // onSuffixClick — valgfri: MouseEventHandler<HTMLButtonElement>
   onValidationChange={(valid, formattedValue) => {}} // valgfri: ((valid: boolean | null, formattedValue: string) => void)
   // suffixIcon — valgfri: ReactNode
@@ -377,7 +368,7 @@ import { Radio } from '@norwegianredcross/designsystem';
 
 <Radio
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   data-indeterminate={false} // valgfri, default false: boolean
   // data-size — valgfri: Size | (string & {})
@@ -410,7 +401,7 @@ import { Switch } from '@norwegianredcross/designsystem';
 
 <Switch
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   // description — valgfri: ReactNode
@@ -437,7 +428,7 @@ import { Textfield } from '@norwegianredcross/designsystem';
 
 <Textfield
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   className="…" // valgfri: string
   // counter — valgfri: number | FieldCounterProps
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
@@ -449,7 +440,7 @@ import { Textfield } from '@norwegianredcross/designsystem';
   multiline={false} // valgfri: boolean
   prefix="…" // valgfri: string
   size={0} // valgfri: number
-  // style — valgfri, default undefined: CSSProperties
+  // style — valgfri: CSSProperties
   suffix="…" // valgfri: string
   type="text" // valgfri, default 'text': 'number' | 'hidden' | 'color' | 'search' | 'text' | 'tel' | 'url' | 'email' | 'date' | 'time' | 'datetime-local' | 'file' | 'month' | 'password' | 'week'
  />
@@ -468,7 +459,7 @@ import { Card, CardBlock } from '@norwegianredcross/designsystem';
   // data-size — valgfri: Size | (string & {})
   variant="default" // valgfri, default 'default': 'default' | 'tinted'
 >
-  {/* Content */}
+  …
 </Card>
 ```
 
@@ -491,7 +482,7 @@ import { Field, FieldDescription, FieldCounter } from '@norwegianredcross/design
   // data-size — valgfri: Size | (string & {})
   position="start" // valgfri, default start: 'start' | 'end'
 >
-  {/* Content */}
+  …
 </Field>
 ```
 
@@ -518,7 +509,7 @@ import { Breadcrumbs, BreadcrumbsList, BreadcrumbsItem, BreadcrumbsLink } from '
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
 >
-  {/* Content */}
+  …
 </Breadcrumbs>
 ```
 
@@ -545,9 +536,9 @@ import { Tabs } from '@norwegianredcross/designsystem';
 <Tabs
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  defaultValue="undefined" // valgfri, default undefined: string
-  onChange={(value) => {}} // valgfri, default undefined: ((value: string) => void)
-  value="undefined" // valgfri, default undefined: string
+  defaultValue="…" // valgfri: string
+  onChange={(value) => {}} // valgfri: ((value: string) => void)
+  // value — kontrollert, i stedet for defaultValue: string
  />
 ```
 
@@ -561,7 +552,7 @@ import { Alert } from '@norwegianredcross/designsystem';
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   title="…" // valgfri: string
-  // titleLevel — valgfri: 2 | 3 | 4 | 5 | 6
+  titleLevel={2} // valgfri: 2 | 3 | 4 | 5 | 6
  />
 ```
 
@@ -605,7 +596,7 @@ import { Popover } from '@norwegianredcross/designsystem';
   id="…" // valgfri: string
   onClose={() => {}} // valgfri: (() => void)
   onOpen={() => {}} // valgfri: (() => void)
-  open={false} // valgfri, default undefined: boolean
+  open={false} // valgfri: boolean
   placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
   variant="default" // valgfri, default 'default': 'default' | 'tinted'
  />
@@ -624,7 +615,9 @@ import { Tooltip } from '@norwegianredcross/designsystem';
   // open — deprecated, ikke bruk: This should not be used on Tooltip
   placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
   // type — deprecated, ikke bruk: This prop has no effect
- />
+>
+  …
+</Tooltip>
 ```
 
 ### Display Components
@@ -641,7 +634,7 @@ import { Avatar } from '@norwegianredcross/designsystem';
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-initials — deprecated, ikke bruk: Please use text content as children instead
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg' | 'xs'
-  data-tooltip="…" // valgfri: string
+  // data-tooltip — i stedet for aria-label: string
   // initials — deprecated, ikke bruk: Please use text content as children instead
   // variant — deprecated, ikke bruk: Please use `style={{ '--dsc-avatar-radius': VALUE }}` instead
  />
@@ -769,10 +762,13 @@ import { BreadcrumbsItem } from '@norwegianredcross/designsystem';
 import { BreadcrumbsLink } from '@norwegianredcross/designsystem';
 
 <BreadcrumbsLink
+  href="/om-oss"
   asChild={false} // valgfri: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
- />
+>
+  …
+</BreadcrumbsLink>
 ```
 
 #### BreadcrumbsList
@@ -840,10 +836,10 @@ import { Details } from '@norwegianredcross/designsystem';
   // data-size — valgfri: Size | (string & {})
   defaultOpen={false} // valgfri, default false: boolean
   onToggle={(event) => {}} // valgfri: (((event: Event) => void) & ((event: Event) => void)) | (((event: Event) => void) & ((event: Event) => void))
-  open={false} // valgfri, default undefined: boolean
+  // open — kontrollert, i stedet for defaultOpen: boolean
   variant="default" // valgfri, default 'default': 'default' | 'tinted'
 >
-  {/* Content */}
+  …
 </Details>
 ```
 
@@ -894,7 +890,7 @@ import { Dropdown } from '@norwegianredcross/designsystem';
   id="…" // valgfri: string
   onClose={() => {}} // valgfri: (() => void)
   onOpen={() => {}} // valgfri: (() => void)
-  open={false} // valgfri, default undefined: boolean
+  open={false} // valgfri: boolean
   placement="bottom-end" // valgfri, default bottom-end: 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
  />
 ```
@@ -905,15 +901,17 @@ import { DropdownButton } from '@norwegianredcross/designsystem';
 
 <DropdownButton
   asChild={false} // valgfri, default false: boolean
-  command="…" // valgfri: string
-  commandfor="…" // valgfri: string
-  commandFor="…" // valgfri: string
+  // command — for eksempel "show-modal", sammen med commandfor: string
+  // commandfor — id-en til elementet command styrer: string
+  // commandFor — samme som commandfor: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   icon={false} // valgfri, default false: boolean
   // loading — valgfri, default false: ReactNode
   type="button" // valgfri, default 'button': 'button' | 'submit' | 'reset'
- />
+>
+  …
+</DropdownButton>
 ```
 
 #### DropdownHeading
@@ -923,8 +921,10 @@ import { DropdownHeading } from '@norwegianredcross/designsystem';
 <DropdownHeading
   asChild={false} // valgfri: boolean
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg' | '2xs' | 'xs' | 'xl' | '2xl'
-  // level — valgfri: 1 | 2 | 3 | 4 | 5 | 6
- />
+  level={2} // valgfri: 1 | 2 | 3 | 4 | 5 | 6
+>
+  …
+</DropdownHeading>
 ```
 
 #### DropdownItem
@@ -956,8 +956,10 @@ import { ErrorSummaryHeading } from '@norwegianredcross/designsystem';
 <ErrorSummaryHeading
   asChild={false} // valgfri: boolean
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg' | '2xs' | 'xs' | 'xl' | '2xl'
-  // level — valgfri: 1 | 2 | 3 | 4 | 5 | 6
- />
+  level={2} // valgfri: 1 | 2 | 3 | 4 | 5 | 6
+>
+  …
+</ErrorSummaryHeading>
 ```
 
 #### ErrorSummaryItem
@@ -974,10 +976,13 @@ import { ErrorSummaryItem } from '@norwegianredcross/designsystem';
 import { ErrorSummaryLink } from '@norwegianredcross/designsystem';
 
 <ErrorSummaryLink
+  href="#e-post"
   asChild={false} // valgfri: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
- />
+>
+  …
+</ErrorSummaryLink>
 ```
 
 #### ErrorSummaryList
@@ -1081,10 +1086,12 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
 import { Heading } from '@norwegianredcross/designsystem';
 
 <Heading
-  // level — PÅKREVD: 1 | 2 | 3 | 4 | 5 | 6
+  level={2} // PÅKREVD: 1 | 2 | 3 | 4 | 5 | 6
   asChild={false} // valgfri, default false: boolean
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg' | '2xs' | 'xs' | 'xl' | '2xl'
- />
+>
+  …
+</Heading>
 ```
 
 **Important:** The `level` prop is **required** and determines the semantic HTML heading level (`<h1>` through `<h6>`). Use `data-size` to control visual appearance independently of semantic level.
@@ -1098,7 +1105,9 @@ import { Label } from '@norwegianredcross/designsystem';
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   // weight — deprecated, ikke bruk: as field now automatically changes font-weight based on input type
- />
+>
+  …
+</Label>
 ```
 
 #### Link
@@ -1106,12 +1115,15 @@ import { Label } from '@norwegianredcross/designsystem';
 import { Link } from '@norwegianredcross/designsystem';
 
 <Link
+  href="/om-oss"
   // children — PÅKREVD: ReactNode
   asChild={false} // valgfri, default false: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   layout="inline" // valgfri, default inline: 'row' | 'inline'
- />
+>
+  …
+</Link>
 ```
 
 #### ListItem
@@ -1152,14 +1164,16 @@ import { PaginationButton } from '@norwegianredcross/designsystem';
 <PaginationButton
   aria-current="false" // valgfri, default false: boolean | 'true' | 'false' | 'page' | 'step' | 'location' | 'date' | 'time'
   asChild={false} // valgfri, default false: boolean
-  command="…" // valgfri: string
-  commandfor="…" // valgfri: string
-  commandFor="…" // valgfri: string
+  // command — for eksempel "show-modal", sammen med commandfor: string
+  // commandfor — id-en til elementet command styrer: string
+  // commandFor — samme som commandfor: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   type="button" // valgfri, default 'button': 'button' | 'submit' | 'reset'
   variant="primary" // valgfri, default 'primary': 'primary' | 'secondary' | 'tertiary'
- />
+>
+  …
+</PaginationButton>
 ```
 
 #### PaginationItem
@@ -1190,7 +1204,9 @@ import { Paragraph } from '@norwegianredcross/designsystem';
   italic={false} // valgfri, default false: boolean
   variant="default" // valgfri, default 'default': 'default' | 'long' | 'short'
   weight="regular" // valgfri: 'regular' | 'medium' | 'bold'
- />
+>
+  …
+</Paragraph>
 ```
 
 #### PopoverTrigger
@@ -1244,7 +1260,9 @@ import { SkipLink } from '@norwegianredcross/designsystem';
   href="…" // PÅKREVD: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
- />
+>
+  …
+</SkipLink>
 ```
 
 #### Suggestion
@@ -1256,13 +1274,13 @@ import { Suggestion } from '@norwegianredcross/designsystem';
   // defaultSelected — valgfri: string | SuggestionItem | (string | SuggestionItem)[]
   // filter — valgfri, default true: boolean | Filter
   multiple={false} // valgfri, default false: boolean
-  name="undefined" // valgfri, default undefined: string
+  name="…" // valgfri: string
   onBeforeMatch={(event) => {}} // valgfri: ((event: EventBeforeMatch) => void)
   onSelectedChange={(value) => {}} // valgfri: ((value: SuggestionItem | null) => void) | ((value: SuggestionItem[]) => void)
-  renderSelected={(args) => {}} // valgfri, default ({ label }) => label: ((args: { label: string; value: string; }) => ReactNode)
+  renderSelected={({ label }) => label} // valgfri, default ({ label }) => label: ((args: { label: string; value: string; }) => ReactNode)
   // selected — valgfri: string | SuggestionItem | (string | SuggestionItem)[] | null
 >
-  {/* Content */}
+  …
 </Suggestion>
 ```
 
@@ -1301,7 +1319,7 @@ import { TableHead } from '@norwegianredcross/designsystem';
 import { TableHeaderCell } from '@norwegianredcross/designsystem';
 
 <TableHeaderCell
-  sort="none" // valgfri, default undefined: 'none' | 'ascending' | 'descending' | 'other'
+  sort="none" // valgfri: 'none' | 'ascending' | 'descending' | 'other'
  />
 ```
 
@@ -1343,14 +1361,14 @@ import { ToggleGroup } from '@norwegianredcross/designsystem';
 
 <ToggleGroup
   aria-label="…" // valgfri: string
-  aria-labelledby="…" // valgfri: string
+  // aria-labelledby — i stedet for aria-label: string
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
   // data-toggle-group — deprecated, ikke bruk: Use aria-label or aria-labelledby instead
   defaultValue="…" // valgfri: string
   name="…" // valgfri: string
   onChange={(value) => {}} // valgfri: ((value: string) => void)
-  value="…" // valgfri: string
+  // value — kontrollert, i stedet for defaultValue: string
   variant="primary" // valgfri, default 'primary': 'primary' | 'secondary'
  />
 ```
@@ -1385,7 +1403,7 @@ import { ValidationMessage } from '@norwegianredcross/designsystem';
 import { Carousel } from '@norwegianredcross/designsystem';
 
 <Carousel
-  // images — PÅKREVD: { src: string; alt: string; }[]
+  images={[{ src: '…', alt: '…' }]} // PÅKREVD: { src: string; alt: string; }[]
   aria-label="…" // valgfri: string
   autoDelay={5} // valgfri, default 5: number
   autoPlay={false} // valgfri, default false: boolean
@@ -1474,11 +1492,11 @@ import { GraphicElement } from '@norwegianredcross/designsystem';
 
 <GraphicElement
   aria-hidden={true} // valgfri, default true: boolean
-  aria-label="…" // valgfri: string
+  // aria-label — sammen med aria-hidden={false}: string
   className="…" // valgfri: string
   data-color="hoved-beige" // valgfri: 'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'
   data-size="sm" // valgfri: 'sm' | 'md' | 'lg'
-  mirrored={false} // valgfri, default false: boolean
+  // mirrored — bare med variant="isometric" og shape="heart": boolean
   position="top-left" // valgfri, default top-left: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
   shape="corner" // valgfri, default corner: 'square' | 'corner' | 'angle' | 'heart' | 'tee' | 'bar' | 'cross'
   size="md" // valgfri, default md: 'sm' | 'md' | 'lg'
@@ -1500,7 +1518,7 @@ import { Header } from '@norwegianredcross/designsystem';
   extensionColor="neutral" // valgfri: 'neutral' | 'primary' | 'tinted'
   // languageHrefs — valgfri: Partial<Record<Language, string>>
   loginHref="…" // valgfri: string
-  // navItems — valgfri: { label: string; href: string; }[]
+  navItems={[{ label: '…', href: '…' }]} // valgfri: { label: string; href: string; }[]
   onColorSchemeChange={(scheme) => {}} // valgfri: ((scheme: 'light' | 'dark') => void)
   onCtaClick={() => {}} // valgfri: (() => void)
   onLoginClick={() => {}} // valgfri: (() => void)
@@ -1632,16 +1650,17 @@ import { Header } from '@norwegianredcross/designsystem';
   - `--ds-body-sm-font-size` (uses `--ds-font-size-3`)
   - `--ds-body-xs-font-size` (uses `--ds-font-size-2`)
 
-  **Body Short Font Sizes** (line-height: 1.3):
+  **Body Short Font Sizes** (line height `--ds-body-short-*-line-height`):
   - `--ds-body-short-xl-font-size` through `--ds-body-short-xs-font-size`
 
-  **Body Long Font Sizes** (line-height: 1.7):
+  **Body Long Font Sizes** (line height `--ds-body-long-*-line-height`):
   - `--ds-body-long-xl-font-size` through `--ds-body-long-xs-font-size`
 
   **Font Weights:**
   - `--ds-font-weight-regular`: 400
   - `--ds-font-weight-medium`: 500
-  - `--ds-font-weight-semibold`: 700
+  - `--ds-font-weight-semibold`: 600
+  - `--ds-font-weight-bold`: 700
 
   **Line Heights:**
   - `--ds-line-height-sm`: 1.3
@@ -1649,7 +1668,7 @@ import { Header } from '@norwegianredcross/designsystem';
   - `--ds-line-height-lg`: 1.7
 
   **Letter Spacing:**
-  - `--ds-letter-spacing-1` through `--ds-letter-spacing-9` (ranging from -0.01em to 0.015em)
+  - `--ds-letter-spacing-1` (tightest) through `--ds-letter-spacing-9` (widest)
 
   **Typography Variants:**
   - Use `data-typography="primary"` (default) or `data-typography="secondary"` to switch typography scales
@@ -1667,16 +1686,16 @@ import { Header } from '@norwegianredcross/designsystem';
   #### 4. Borders (`--ds-border-*`)
 
   **Border Radius:**
-  - `--ds-border-radius-sm`: min(0.125rem, 0.25rem)
-  - `--ds-border-radius-md`: min(0.25rem, 0.5rem)
-  - `--ds-border-radius-lg`: min(0.5rem, 1.25rem)
-  - `--ds-border-radius-xl`: min(0.75rem, 1.75rem)
-  - `--ds-border-radius-default`: 0.25rem
+  - `--ds-border-radius-sm`: 0.25rem
+  - `--ds-border-radius-md`: 0.5rem
+  - `--ds-border-radius-lg`: 1.25rem
+  - `--ds-border-radius-xl`: 1.75rem
+  - `--ds-border-radius-default`: 624.9375rem
   - `--ds-border-radius-full`: 624.9375rem
 
   **Border Width:**
   - `--ds-border-width-default`: 1px
-  - `--ds-border-width-focus`: 3px
+  - `--ds-border-width-focus`: 2px
 
   **Usage:**
   ```css
@@ -1718,7 +1737,6 @@ import { Header } from '@norwegianredcross/designsystem';
 
   For a complete list of all available design tokens, refer to the theme CSS file:
   - **URL**: https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css
-  - **Local**: Import from `@norwegianredcross/design-tokens/design-tokens-build/theme.css`
 
   **Key Token Categories Available:**
 
@@ -1751,9 +1769,9 @@ import { Header } from '@norwegianredcross/designsystem';
   - Danger: `--ds-color-danger-*` (same variants as red)
 
   **Special Colors:**
-  - `--ds-color-focus-inner`: Focus ring inner color
-  - `--ds-color-focus-outer`: Focus ring outer color
-  - `--ds-link-color-visited`: Visited link color
+  - `--ds-color-focus-inner` — focus ring inner color
+  - `--ds-color-focus-outer` — focus ring outer color
+  - `--ds-link-color-visited` — visited link color
 
   **Color Scheme:**
   - Use `data-color-scheme="light"` (default), `"dark"`, or `"auto"` on root element
@@ -1774,8 +1792,8 @@ import { Header } from '@norwegianredcross/designsystem';
   **Size Configuration:**
   - `--ds-size-base`: 18
   - `--ds-size-step`: 4
-  - `--ds-size-unit`: Calculated unit based on size mode
-  - `--ds-size`: Current size mode value (set via `data-size` attribute)
+  - `--ds-size-unit` — calculated unit based on size mode
+  - `--ds-size` — current size mode value (set via `data-size` attribute)
 
   **Size Mode:**
   - `--ds-size-mode-font-size--sm`: 1
@@ -1806,121 +1824,12 @@ import { Header } from '@norwegianredcross/designsystem';
   - Shadow definitions
   - Opacity values
 
-  **To include in your project (recommended):**
+  **To include in your project:**
   ```tsx
-  import '@norwegianredcross/designsystem/styles'; // Includes base styles, theme, and font
+  import '@norwegianredcross/designsystem/styles'; // Digdir's styles, the theme, the Røde Kors components and the font
   ```
 
-  **Or manually (advanced):**
-  ```tsx
-  import '@digdir/designsystemet-css/index.css';
-  import '@norwegianredcross/design-tokens/design-tokens-build/theme.css';
-  ```
-
-  **Complete Theme CSS File:**
-
-  The full theme.css file contains all design tokens. The complete file is provided below for reference. Note: This is a large file - you can also view it online at the URL above.
-
-  <details>
-  <summary>Click to expand complete theme.css file</summary>
-
-  ```css
-  @charset "UTF-8";
-  /*
-  build: v1.9.0
-  design-tokens: v1.7.1
-  */
-
-  @layer ds.theme.size-mode {
-  :root /* small */ {
-    --ds-size-mode-font-size--sm: 1;
-  }
-  }
-
-  @layer ds.theme.size-mode {
-  :root /* medium */ {
-    --ds-size-mode-font-size--md: 1.125;
-  }
-  }
-
-  @layer ds.theme.size-mode {
-  :root /* large */ {
-    --ds-size-mode-font-size--lg: 1.3125;
-  }
-  }
-
-  @layer ds.theme.size-mode {
-  :root, [data-size] {
-    --ds-size: var(--ds-size--md);
-    --ds-size--sm: var(--ds-size,);
-    --ds-size--md: var(--ds-size,);
-    --ds-size--lg: var(--ds-size,);
-    --ds-size-mode-font-size:
-      var(--ds-size--sm, var(--ds-size-mode-font-size--sm))
-      var(--ds-size--md, var(--ds-size-mode-font-size--md))
-      var(--ds-size--lg, var(--ds-size-mode-font-size--lg));
-  }
-
-  [data-size='sm'] { --ds-size: var(--ds-size--sm); }
-  [data-size='md'] { --ds-size: var(--ds-size--md); }
-  [data-size='lg'] { --ds-size: var(--ds-size--lg); }
-  }
-
-  @layer ds.theme.type-scale {
-  :root, [data-size] {
-    --_ds-font-size-factor: calc(var(--ds-size-mode-font-size) / (var(--ds-size-base) / 16));
-    --ds-font-size-1: calc(0.75rem * var(--_ds-font-size-factor));
-    --ds-font-size-2: calc(0.875rem * var(--_ds-font-size-factor));
-    --ds-font-size-3: calc(1rem * var(--_ds-font-size-factor));
-    --ds-font-size-4: calc(1.125rem * var(--_ds-font-size-factor));
-    --ds-font-size-5: calc(1.3125rem * var(--_ds-font-size-factor));
-    --ds-font-size-6: calc(1.5rem * var(--_ds-font-size-factor));
-    --ds-font-size-7: calc(1.875rem * var(--_ds-font-size-factor));
-    --ds-font-size-8: calc(2.25rem * var(--_ds-font-size-factor));
-    --ds-font-size-9: calc(3rem * var(--_ds-font-size-factor));
-    --ds-font-size-10: calc(3.75rem * var(--_ds-font-size-factor));
-    --ds-heading-2xl-font-size: var(--ds-font-size-10);
-    --ds-heading-xl-font-size: var(--ds-font-size-9);
-    --ds-heading-lg-font-size: var(--ds-font-size-8);
-    --ds-heading-md-font-size: var(--ds-font-size-7);
-    --ds-heading-sm-font-size: var(--ds-font-size-6);
-    --ds-heading-xs-font-size: var(--ds-font-size-5);
-    --ds-heading-2xs-font-size: var(--ds-font-size-4);
-    --ds-body-xl-font-size: var(--ds-font-size-6);
-    --ds-body-lg-font-size: var(--ds-font-size-5);
-    --ds-body-md-font-size: var(--ds-font-size-4);
-    --ds-body-sm-font-size: var(--ds-font-size-3);
-    --ds-body-xs-font-size: var(--ds-font-size-2);
-    --ds-body-short-xl-font-size: var(--ds-font-size-6);
-    --ds-body-short-lg-font-size: var(--ds-font-size-5);
-    --ds-body-short-md-font-size: var(--ds-font-size-4);
-    --ds-body-short-sm-font-size: var(--ds-font-size-3);
-    --ds-body-short-xs-font-size: var(--ds-font-size-2);
-    --ds-body-long-xl-font-size: var(--ds-font-size-6);
-    --ds-body-long-lg-font-size: var(--ds-font-size-5);
-    --ds-body-long-md-font-size: var(--ds-font-size-4);
-    --ds-body-long-sm-font-size: var(--ds-font-size-3);
-    --ds-body-long-xs-font-size: var(--ds-font-size-2);
-
-    @supports (width: round(down, .1em, 1px)) {
-      --ds-font-size-1: round(calc(0.75rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-2: round(calc(0.875rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-3: round(calc(1rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-4: round(calc(1.125rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-5: round(calc(1.3125rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-6: round(calc(1.5rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-7: round(calc(1.875rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-8: round(calc(2.25rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-9: round(calc(3rem * var(--_ds-font-size-factor)), 1px);
-      --ds-font-size-10: round(calc(3.75rem * var(--_ds-font-size-factor)), 1px);
-    }
-  }
-  }
-  ```
-
-  > **Note:** The complete CSS file includes extensive color definitions for light and dark modes (hundreds of color tokens). The full file with all color definitions is available at: https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css. The sections shown above demonstrate the size-mode and type-scale structure. All color tokens follow the patterns documented in the "Color Tokens" section above.
-
-  </details>
+  Do not import `theme.css` or `@digdir/designsystemet-css` yourself: that leaves out the styles of the Røde Kors components and the font.
 
   **Key Points:**
   - All tokens are prefixed with `--ds-`
@@ -2021,7 +1930,7 @@ import { Header } from '@norwegianredcross/designsystem';
   Requirements:
   - Strictly use tokens from the design system (colors, spacing) - no magic numbers
   - Map design elements to existing components where possible (Button, Heading, Card, etc.)
-  - Use CSS Modules for custom styling
+  - Use CSS Modules only for layout, never to restyle design system components
   - Follow accessibility best practices
   - Use semantic HTML
   ```
@@ -2077,6 +1986,9 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Example - ✅ Correct:**
   ```tsx
+  import { Card, CardBlock, Heading, Paragraph } from '@norwegianredcross/designsystem';
+  import styles from './page.module.css';
+
   <div className={styles.cardGrid}>
     <Card data-size="md" data-color="neutral">
       <CardBlock>
@@ -2089,6 +2001,9 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Example - ❌ Incorrect:**
   ```tsx
+  import { Card, CardBlock, Heading } from '@norwegianredcross/designsystem';
+  import styles from './page.module.css';
+
   <Card className={styles.customCard} style={{ padding: '20px' }}>
     <CardBlock>
       <Heading level={2} className={styles.customHeading}>Title</Heading>
@@ -2105,6 +2020,8 @@ import { Header } from '@norwegianredcross/designsystem';
     backgroundColor: 'var(--ds-color-neutral-background-default)',
     borderRadius: 'var(--ds-border-radius-md)'
   }}>
+    Innhold
+  </div>
   ```
 
   **❌ DON'T:**
@@ -2114,19 +2031,25 @@ import { Header } from '@norwegianredcross/designsystem';
     backgroundColor: '#ffffff',
     borderRadius: '8px'
   }}>
+    Innhold
+  </div>
   ```
 
   ### 4. Size and Color Variants
 
   **Use data attributes:**
   ```tsx
-  <Button data-size="lg" data-color="secondary-color-orange">
-    Large Orange Button
-  </Button>
+  import { Button, Card } from '@norwegianredcross/designsystem';
 
-  <Card data-size="md" data-color="neutral">
-    Content
-  </Card>
+  <>
+    <Button data-size="lg" data-color="secondary-color-orange">
+      Large Orange Button
+    </Button>
+
+    <Card data-size="md" data-color="neutral">
+      Content
+    </Card>
+  </>
   ```
 
   ### 5. Accessibility
@@ -2140,8 +2063,11 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Example:**
   ```tsx
-  <Button aria-label="Close dialog">
-    <CloseIcon aria-hidden />
+  import { XMarkIcon } from '@navikt/aksel-icons';
+  import { Button } from '@norwegianredcross/designsystem';
+
+  <Button aria-label="Lukk dialogen">
+    <XMarkIcon aria-hidden />
   </Button>
   ```
 
@@ -2154,9 +2080,10 @@ import { Header } from '@norwegianredcross/designsystem';
 
   ```tsx
   import { AirplaneIcon } from '@navikt/aksel-icons';
+  import { Button } from '@norwegianredcross/designsystem';
 
   <Button>
-    <AirplaneIcon aria-hidden style={{ marginRight: 'var(--ds-size-1)' }} />
+    <AirplaneIcon aria-hidden />
     Fly
   </Button>
   ```
@@ -2165,6 +2092,7 @@ import { Header } from '@norwegianredcross/designsystem';
   - Icon + text: Set `aria-hidden` on icon
   - Icon-only: Add `aria-label` to button, keep icon `aria-hidden`
   - Size: Use `fontSize` prop or inline style
+  - Spacing: `Button` already puts a gap between icon and text
 
   ### 7. CSS Modules
 
@@ -2194,6 +2122,7 @@ import { Header } from '@norwegianredcross/designsystem';
   **Import:**
   ```tsx
   import styles from './styles.module.css';
+  import { Card } from '@norwegianredcross/designsystem';
 
   <div className={styles.container}>
     <Card data-size="md">Content</Card>
@@ -2204,19 +2133,24 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Always type props:**
   ```tsx
+  import { Card, CardBlock, Heading, Paragraph } from '@norwegianredcross/designsystem';
+
   interface MyComponentProps {
     title: string;
     description?: string;
-    data-size?: 'sm' | 'md' | 'lg';
+    'data-size'?: 'sm' | 'md' | 'lg';
   }
 
-  export const MyComponent: React.FC<MyComponentProps> = ({ 
-    title, 
-    description,
-    'data-size': dataSize 
-  }) => {
-    // ...
-  };
+  export function MyComponent({ title, description, 'data-size': dataSize }: MyComponentProps) {
+    return (
+      <Card data-size={dataSize}>
+        <CardBlock>
+          <Heading level={2}>{title}</Heading>
+          {description && <Paragraph>{description}</Paragraph>}
+        </CardBlock>
+      </Card>
+    );
+  }
   ```
 
   ---
@@ -2254,8 +2188,10 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Form Layout:**
   ```tsx
+  import { Fieldset, FieldsetLegend, Textfield } from '@norwegianredcross/designsystem';
+
   <Fieldset>
-    <Fieldset.Legend>Kontaktinformasjon</Fieldset.Legend>
+    <FieldsetLegend>Kontaktinformasjon</FieldsetLegend>
     <Textfield label="Navn" description="Skriv hele navnet ditt" autoComplete="name" />
     <Textfield label="E-post" type="email" autoComplete="email" error="Skriv inn en gyldig e-postadresse" />
   </Fieldset>
@@ -2263,6 +2199,8 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Card Grid:**
   ```tsx
+  import { Card, CardBlock } from '@norwegianredcross/designsystem';
+
   <div style={{ display: 'grid', gap: 'var(--ds-size-4)' }}>
     <Card><CardBlock>Card 1</CardBlock></Card>
     <Card><CardBlock>Card 2</CardBlock></Card>
@@ -2271,6 +2209,8 @@ import { Header } from '@norwegianredcross/designsystem';
 
   **Button Group:**
   ```tsx
+  import { Button } from '@norwegianredcross/designsystem';
+
   <div style={{ display: 'flex', gap: 'var(--ds-size-2)' }}>
     <Button variant="primary">Primary</Button>
     <Button variant="secondary">Secondary</Button>
@@ -2338,7 +2278,7 @@ import { Header } from '@norwegianredcross/designsystem';
   ## Quick Reference
 
   ### Import Pattern
-  ```tsx
+  ```text
   import { ComponentName } from '@norwegianredcross/designsystem';
   ```
 
@@ -2348,12 +2288,12 @@ import { Header } from '@norwegianredcross/designsystem';
   ```
 
   ### Size Pattern
-  ```tsx
+  ```text
   <Component data-size="sm" | "md" | "lg" />
   ```
 
   ### Color Pattern
-  ```tsx
+  ```text
   <Component data-color="primary-color-red" | "neutral" | "danger" | etc. />
   ```
 

@@ -1,4 +1,5 @@
-// Type-checks every ```tsx block in the .mdx under src against src/index.ts, so a copied example compiles.
+// Type-checks every ```tsx block in the .mdx under src and in AI_DESIGN_SYSTEM_GUIDE.md against src/index.ts, so a
+// copied example compiles.
 // An example imports what it uses. Loose JSX is wrapped in a component on the same lines, so an error's line
 // number is the line in the .mdx.
 import { execFileSync } from 'node:child_process';
@@ -20,25 +21,37 @@ export function toModule(code) {
 }
 
 export function blocks(mdx) {
-  return [...mdx.matchAll(/^```tsx\n([\s\S]*?)^```/gm)].map((m) => ({
-    code: m[1],
-    line: mdx.slice(0, m.index).split('\n').length + 1,
+  const text = mdx.replace(/\r\n?/g, '\n');
+  const found = [...text.matchAll(/^( *)```tsx[ \t]*\n([\s\S]*?)^ *```[ \t]*$/gm)].map((m) => ({
+    code: m[2].replace(new RegExp(`^ {0,${m[1].length}}`, 'gm'), ''),
+    line: text.slice(0, m.index).split('\n').length + 1,
   }));
+  // A tsx fence the pattern misses would otherwise go unchecked.
+  const opened = text.match(/^ *```tsx\b/gm)?.length ?? 0;
+  if (opened !== found.length) throw new Error(`${opened} tsx fences but ${found.length} closed blocks`);
+  return found;
 }
 
-export const mdxFiles = () =>
+export const exampleFiles = () =>
   fs
     .readdirSync('src', { recursive: true })
     .filter((f) => f.endsWith('.mdx'))
-    .map((f) => path.join('src', f));
+    .map((f) => path.join('src', f))
+    .concat('AI_DESIGN_SYSTEM_GUIDE.md');
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.rmSync(OUT, { recursive: true, force: true });
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(path.join(OUT, 'stubs'), { recursive: true });
+  // The examples import the stylesheet and set up Next.js, which is not installed here.
+  fs.writeFileSync(path.join(OUT, 'stubs/styles.ts'), 'export {};\n');
+  fs.writeFileSync(
+    path.join(OUT, 'stubs/next.d.ts'),
+    "declare module 'next/app' {\n  export type AppProps = { Component: React.ComponentType<object>; pageProps: object };\n}\n",
+  );
   const origin = new Map();
-  for (const mdxPath of mdxFiles()) {
+  for (const mdxPath of exampleFiles()) {
     blocks(fs.readFileSync(mdxPath, 'utf8')).forEach(({ code, line }, i) => {
-      const name = `${mdxPath.replace(/[/\\]/g, '_').replace(/\.mdx$/, '')}-${i + 1}.tsx`;
+      const name = `${mdxPath.replace(/[/\\]/g, '_').replace(/\.mdx?$/, '')}-${i + 1}.tsx`;
       fs.writeFileSync(path.join(OUT, name), toModule(code));
       origin.set(name, { mdxPath, line });
     });
@@ -54,9 +67,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
           noUnusedLocals: false,
           noUnusedParameters: false,
           tsBuildInfoFile: null,
-          paths: { '@norwegianredcross/designsystem': [path.join(root, 'src/index.ts')] },
+          paths: {
+            '@norwegianredcross/designsystem': [path.join(root, 'src/index.ts')],
+            '@norwegianredcross/designsystem/styles': [path.join(root, OUT, 'stubs/styles.ts')],
+          },
         },
-        include: [...files, path.join(root, 'src/vite-env.d.ts')],
+        include: [...files, path.join(root, 'src/vite-env.d.ts'), path.join(root, OUT, 'stubs/next.d.ts')],
       }),
     );
     try {
@@ -84,8 +100,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     );
   if (errors.length) {
     for (const l of errors) console.error(`✖ ${l}`);
-    console.error(`\nThe tsx examples in the .mdx do not type-check (generated in ${OUT}).`);
+    console.error(`\nThe tsx examples do not type-check (generated in ${OUT}).`);
     process.exit(1);
   }
-  console.log(`✅ ${origin.size} tsx examples in the .mdx type-check`);
+  console.log(`✅ ${origin.size} tsx examples in the .mdx and the AI guide type-check`);
 }
