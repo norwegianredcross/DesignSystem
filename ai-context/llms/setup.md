@@ -31,6 +31,9 @@ ship one browser-ready file yet.
     font-weight: 200 900;
     font-display: swap;
     src: url('https://cdn.jsdelivr.net/npm/{{name}}@{{version}}/dist/fonts/source-sans-3-latin.woff2') format('woff2');
+    ascent-override: 104.2%;
+    descent-override: 38.2%;
+    line-gap-override: 0%;
   }
   @font-face {
     font-family: 'Source Sans 3';
@@ -38,11 +41,17 @@ ship one browser-ready file yet.
     font-weight: 200 900;
     font-display: swap;
     src: url('https://cdn.jsdelivr.net/npm/{{name}}@{{version}}/dist/fonts/source-sans-3-latin-italic.woff2') format('woff2');
+    ascent-override: 104.2%;
+    descent-override: 38.2%;
+    line-gap-override: 0%;
   }
   :root { --ds-font-family: 'Source Sans 3', sans-serif; }
   body { font-family: var(--ds-font-family); }
 </style>
 ```
+
+Keep the three `*-override` lines: they centre text vertically in buttons, fields and chips. Safari and every
+browser on iOS ignore them and use the font's own metrics.
 
 Serving the files yourself works the same: they are in `node_modules/@digdir/designsystemet-css/dist/src/`,
 `node_modules/@norwegianredcross/design-tokens/design-tokens-build/` and `node_modules/{{name}}/dist/`.
