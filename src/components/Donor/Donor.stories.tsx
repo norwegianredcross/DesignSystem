@@ -357,6 +357,30 @@ export const TestAmountsChange: Story = {
 };
 
 /**
+ * Tests that focusing the empty custom field does not stop an off-list default from being filled in when
+ * the selected preset disappears.
+ */
+export const TestAmountsChangeAfterFocus: Story = {
+  name: 'Test: Amounts Change After Focus',
+  args: {
+    amounts: [{ value: 345, label: '345 kr' }],
+    defaultAmount: 345,
+    showImpactMessage: false,
+    onVippsClick: fn(),
+  },
+  render: (args) => <ChangingAmounts {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const customInput = canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' });
+    await userEvent.click(customInput);
+    await userEvent.click(canvas.getByRole('button', { name: 'Bytt beløp' }));
+    expect(customInput).toHaveValue(345);
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(345, 'monthly');
+  },
+};
+
+/**
  * Tests that the preset Vipps falls back to while the custom field is invalid stays pressed.
  */
 export const TestInvalidCustomKeepsPresetPressed: Story = {

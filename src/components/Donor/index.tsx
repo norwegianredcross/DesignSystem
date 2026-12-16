@@ -202,7 +202,8 @@ export const Donor = ({
   if (presetGone || (selectedAmount === null && !isCustom && validAmounts.length > 0)) {
     const next = initialSelection(validAmounts, defaultAmount);
     setSelectedAmount(next.preset);
-    if (next.custom !== null && !isCustom) {
+    // Only a valid typed amount is kept; a field that was only focused takes the default.
+    if (next.custom !== null && parseDonationAmount(customAmount) === null) {
       setCustomAmount(next.custom);
       setIsCustom(true);
     }
