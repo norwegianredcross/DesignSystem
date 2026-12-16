@@ -9,6 +9,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import { DEPRECATED } from './deprecated-exports.mjs';
+import { numberSvgs } from './llms-drift.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const llmsFiles = () =>
@@ -330,6 +331,11 @@ test('props the published types require are in the tables (known cases)', () => 
   assert.match(table('date-input', 'DateInput'), /^\| `className` \|/m);
   // <Spinner /> fails to compile (TS2322): it needs a name or aria-hidden.
   assert.match(table('spinner-loader', 'Spinner'), /^One of these is required: `aria-label`, `aria-hidden`\.$/m);
+  // Avatar takes a name, a tooltip or aria-hidden (Digdir's AriaAttributes union).
+  assert.match(table('avatar', 'Avatar'), /^One of these is required: `aria-label`, `data-tooltip`, `aria-hidden=\{true\}`\.$/m);
+  // Suggestion's multiple and defaultSelected, Textfield's multiline and counter: some props only go together.
+  assert.match(table('suggestion', 'Suggestion'), /^The props of `Suggestion` are a union of 2 forms, so some only go together\./m);
+  assert.match(table('textfield', 'Textfield'), /^The props of `Textfield` are a union of 6 forms, so some only go together\./m);
 });
 
 test('every required prop in the published types is in the props table', () => {
@@ -343,6 +349,8 @@ test('every required prop in the published types is in the props table', () => {
     for (const p of (props.get(name) ?? []).filter((p) => p.required)) {
       assert.match(table, new RegExp(`^\\| \`${p.name}\` \\(required\\)`, 'm'), `${name}: required ${p.name} is missing`);
     }
+    const variants = props.get(name)?.variants;
+    if (variants) assert.ok(table.includes(`The props of \`${name}\` are a union of ${variants} forms`), `${name}: union note is missing`);
   }
 });
 
@@ -368,14 +376,26 @@ test('a repeated SVG names the numbered SVG it repeats', () => {
   let repeats = 0;
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8');
-    const shown = new Set([...text.matchAll(/<!-- SVG (\d+) -->/g)].map((m) => m[1]));
-    for (const comment of text.match(/<!-- same SVG content[^>]*-->/g) ?? []) {
+    // The opening tag of each numbered SVG; a repeat has the same content, so the same tag.
+    const shown = new Map([...text.matchAll(/(<svg[^>]*>)\n<!-- SVG (\d+) -->/g)].map((m) => [m[2], m[1]]));
+    for (const [, tag, comment] of text.matchAll(/(<svg[^>]*>)\n(?:<(?:title|desc)\b[\s\S]*?\n)?(<!-- same SVG content[^>]*-->)/g)) {
       const n = comment.match(/^<!-- same SVG content as SVG (\d+) in this file -->$/)?.[1];
       assert.ok(n && shown.has(n), `${file}: ${comment}`);
+      assert.equal(tag, shown.get(n), `${file}: ${comment} does not repeat that SVG`);
       repeats += 1;
     }
   }
   assert.ok(repeats > 0, 'no repeated SVG found: the Footer stories repeat their icons');
+});
+
+test('a repeated SVG names the SVG with the same content, not just any number', () => {
+  const a = '<svg viewBox="0 0 1 1"><path d="M0 0"></path></svg>';
+  const b = '<svg viewBox="0 0 1 1"><path d="M1 1"></path></svg>';
+  const html = numberSvgs(a + b + a + b, new Map());
+  assert.deepEqual(
+    [...html.matchAll(/<!-- (SVG \d+|same SVG content as SVG \d+) /g)].map((m) => m[1]),
+    ['SVG 1', 'SVG 2', 'same SVG content as SVG 1', 'same SVG content as SVG 2'],
+  );
 });
 
 test('a deprecated component keeps its purpose next to the replacement', () => {

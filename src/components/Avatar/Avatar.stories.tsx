@@ -1,4 +1,5 @@
 // src/components/Avatar/Avatar.stories.tsx
+import type { CSSProperties } from 'react';
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { Avatar, AvatarProps } from './index';
@@ -84,7 +85,7 @@ export const Square: Story = {
   name: 'Example Square',
   args: {
     'aria-label': 'Ola Nordmann',
-    variant: 'square',
+    style: { '--dsc-avatar-radius': 'var(--ds-border-radius-sm)' } as CSSProperties,
     children: 'ON',
   },
 };

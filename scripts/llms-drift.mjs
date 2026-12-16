@@ -134,3 +134,16 @@ export function emptyRender(name, html, tags, warn) {
   warn(`story ${name} renders nothing on the server (tag it client-only if that is intended)`);
   return html;
 }
+
+// Each SVG is shown once with a number; a repeat in the same file names that number. `seen` lives per file.
+// Icons from @navikt/aksel-icons (`iconName` returns a name) are named instead of shown.
+export const numberSvgs = (html, seen, iconName = () => undefined) =>
+  html.replace(/<svg([^>]*)>([\s\S]*?)<\/svg>/g, (svg, attrs, inner) => {
+    const name = iconName(svg);
+    // <title> and <desc> are the accessible name aria-labelledby points to; they stay.
+    const label = (inner.match(/<(title|desc)\b[\s\S]*?<\/\1>/g) ?? []).join('');
+    if (name) return `<svg${attrs}>${label}<!-- @navikt/aksel-icons ${name} --></svg>`;
+    if (seen.has(svg)) return `<svg${attrs}>${label}<!-- same SVG content as SVG ${seen.get(svg)} in this file --></svg>`;
+    seen.set(svg, seen.size + 1);
+    return `<svg${attrs}><!-- SVG ${seen.size} -->${inner}</svg>`;
+  });

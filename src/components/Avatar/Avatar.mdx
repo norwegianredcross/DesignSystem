@@ -71,7 +71,7 @@ import { Avatar } from '@norwegianredcross/designsystem';
 
 ### Form
 
-#### Komponenten er sirkulær som standard. Den kan også gjøres firkantet ved å sette `variant="square"`.
+#### Komponenten er sirkulær som standard. For firkantet form, sett CSS-variabelen `--dsc-avatar-radius`, f.eks. `style={{ '--dsc-avatar-radius': 'var(--ds-border-radius-sm)' }}`. `variant="square"` er utgått.
 <Canvas of={AvatarStories.Square} />
 
 ### Størrelser og farger
@@ -85,8 +85,8 @@ import { Avatar } from '@norwegianredcross/designsystem';
 #### Bruk `Avatar` for å bygge gjenkjennelse og personliggjøre et grensesnitt.
 
 #### Gjør dette
- * **Bruk `aria-label`:** Sørg for at alle avatarer har et `aria-label` som identifiserer personen (f.eks. "Ola Nordmann").
- * **Bruk tom `alt`:** Når du bruker et `<img>` inni Avataren, skal det ha `alt=""`. Skjermleseren får navnet fra `aria-label` på selve Avataren.
+ * **Gi avataren et navn:** Bruk `aria-label` som identifiserer personen (f.eks. "Ola Nordmann"), eller `data-tooltip` hvis navnet også skal vises som tooltip.
+ * **Bruk tom `alt`:** Når du bruker et `<img>` inni Avataren, skal det ha `alt=""`. Skjermleseren får navnet fra selve Avataren.
  * **Bruk initialer:** Bruk initialer som en god, identifiserbar fallback når bilder mangler.
 
 #### Unngå dette
@@ -97,5 +97,8 @@ import { Avatar } from '@norwegianredcross/designsystem';
 
 Tilgjengelighet er kritisk for `Avatar` siden den representerer informasjon visuelt.
 
-* **Alltid `aria-label`:** En `Avatar` må *alltid* ha et `aria-label` som beskriver hvem den representerer (f.eks. `aria-label="Kari Nordmann"`).
-* **Tom `alt`-attributt:** Når et `<img>`-element brukes som `children`, **må** det ha en tom `alt=""`. Dette forhindrer at skjermlesere leser innholdet to ganger (én gang fra `alt`-teksten og én gang fra `aria-label`).
+* **Navn eller skjult:** En `Avatar` må ha ett av disse:
+  * `aria-label` som beskriver hvem den representerer (f.eks. `aria-label="Kari Nordmann"`).
+  * `data-tooltip` med navnet. Det blir både tooltip og tilgjengelig navn, og avataren blir fokuserbar.
+  * `aria-hidden={true}` når avataren er dekorativ, f.eks. når navnet står som tekst rett ved siden av.
+* **Tom `alt`-attributt:** Når et `<img>`-element brukes som `children`, **må** det ha en tom `alt=""`. Dette forhindrer at skjermlesere leser navnet to ganger (én gang fra `alt`-teksten og én gang fra avataren).

@@ -27,6 +27,7 @@ import {
   htmlAttributeNames,
   missingCanvasStories,
   nestsField,
+  numberSvgs,
   reportWarnings,
   resolveDocsLink,
   sentence,
@@ -182,21 +183,15 @@ for (const [folder, ex] of folders) {
           name,
           // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
           htmlAttributeNames(
-          renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
-            // CSS-module classes from the stories' own layout are not in the package stylesheet.
-            .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
-            // Storybook's own asset paths are not in the package.
-            .replace(/(src|href)="\/src\/assets\/(?:[\w-]+\/)*([^"/]+)"/g, '$1="/images/$2"')
-            .replace(/<svg([^>]*)>([\s\S]*?)<\/svg>/g, (svg, attrs, inner) => {
-              const name = iconNames.get(iconKey(svg));
-              // <title> and <desc> are the accessible name aria-labelledby points to; they stay.
-              const label = (inner.match(/<(title|desc)\b[\s\S]*?<\/\1>/g) ?? []).join('');
-              if (name) return `<svg${attrs}>${label}<!-- @navikt/aksel-icons ${name} --></svg>`;
-              // Each SVG is shown once with a number; a repeat names that number.
-              if (seenSvg.has(svg)) return `<svg${attrs}>${label}<!-- same SVG content as SVG ${seenSvg.get(svg)} in this file --></svg>`;
-              seenSvg.set(svg, seenSvg.size + 1);
-              return `<svg${attrs}><!-- SVG ${seenSvg.size} -->${inner}</svg>`;
-            }),
+            numberSvgs(
+              renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
+                // CSS-module classes from the stories' own layout are not in the package stylesheet.
+                .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
+                // Storybook's own asset paths are not in the package.
+                .replace(/(src|href)="\/src\/assets\/(?:[\w-]+\/)*([^"/]+)"/g, '$1="/images/$2"'),
+              seenSvg,
+              (svg) => iconNames.get(iconKey(svg)),
+            ),
           )
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
             .replace(/><(?!\/)/g, '>\n<'),
@@ -464,7 +459,7 @@ fs.writeFileSync(
 
 > React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet ${digdirCssVersion} and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
 
-Read the version installed in the project (package.json or the lockfile) and use the llms.txt of that version:
+Use the llms.txt of the exact version installed in the project. Take that version from \`node_modules/${pkg.name}/package.json\` or the exact version in the lockfile, never from the range in the project's package.json (such as \`^2.0.0\`). For a project not yet installed, use the exact version you are about to install:
 \`node_modules/${pkg.name}/dist/llms.txt\`, or \`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`.
 This file is ${CDN} on jsDelivr. The links below are relative to it.
 Do not invent components, props, classes, data attributes or tokens. These files list the components and their own props; native HTML attributes and the full token set are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
