@@ -203,7 +203,13 @@ export const TestErrorAboveFields: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const color = (text: string) => getComputedStyle(canvas.getByText(text)).color;
-    expect(color('Beløpet må være minst 1 000 kr')).toBe(color('Feilmelding under feltene'));
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--ds-color-danger-text-subtle)';
+    canvasElement.appendChild(probe);
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    expect(color('Beløpet må være minst 1 000 kr')).toBe(danger);
+    expect(color('Feilmelding under feltene')).toBe(danger);
   },
 };
 
