@@ -99,6 +99,11 @@
   --dsc-alert-border-radius: var(--ds-border-radius-lg);
 }
 
+/* max-height alone lets Firefox stretch chips in mixed-size flex rows. */
+.ds-chip {
+  height: fit-content;
+}
+
 /* Figma draws every Tag as a pill; Digdir uses sm. */
 .ds-tag {
   --dsc-tag-border-radius: var(--ds-border-radius-default);

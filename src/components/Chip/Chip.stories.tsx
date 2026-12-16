@@ -38,6 +38,12 @@ export const Radio: StoryObj = {
     </div>
   ),
   name: 'Example Radio Variant', // Renamed
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const medium = canvas.getByText('Bokmål');
+    const large = canvas.getByText('Engelsk (Large)');
+    expect(medium.getBoundingClientRect().height).toBeLessThan(large.getBoundingClientRect().height);
+  },
 };
 
 // --- Example Checkbox Variant ---

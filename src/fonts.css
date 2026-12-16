@@ -12,12 +12,16 @@
  * documentation never show different fonts.
  */
 
+/* Use the same metrics on every platform to centre capitals in the line box. */
 @font-face {
   font-family: 'Source Sans 3';
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
   src: url('./fonts/source-sans-3-latin.woff2') format('woff2');
+  ascent-override: 104.2%;
+  descent-override: 38.2%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -26,4 +30,7 @@
   font-weight: 200 900;
   font-display: swap;
   src: url('./fonts/source-sans-3-latin-italic.woff2') format('woff2');
+  ascent-override: 104.2%;
+  descent-override: 38.2%;
+  line-gap-override: 0%;
 }
