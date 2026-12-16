@@ -6,9 +6,9 @@
   section) it recolours every component inside, buttons included. Give an inner component its own
   `data-color` when it should keep another scale.
 - Some components set their own `data-color` when you give them none, so they do not follow the scale around
-  them: `Alert` uses `info`, `Footer` uses `neutral`, and `Header` and `Donor` use `primary-color-red`. Set
-  `data-color` on the component itself to change it. `Header`, `Footer` and `Donor` also use some red tokens
-  directly, so they stay partly red inside another scale.
+  them: `Alert` uses `info`, `Footer` and `ErrorSummaryLink` use `neutral`, and `Header` and `Donor` use
+  `primary-color-red`. Set `data-color` on the component itself to change it. `Header`, `Footer` and `Donor`
+  also use some red tokens directly, so they stay partly red inside another scale.
 - `data-color-scheme` (`light`, `dark`, `auto`) sets light or dark mode. An element with `data-color-scheme`
   also goes back to the default scale `hoved-beige`, unless it has its own `data-color`: set both on the same
   element.
