@@ -127,8 +127,10 @@ export function addStories(stories, section, composed, warn) {
 }
 
 // A story that renders nothing on the server is a mistake, unless it is tagged `client-only` (DatePicker with
-// callbacks), which then says so in the example.
+// callbacks), which then says so in the example. A client-only story that does render (Dialog opened with a ref)
+// would publish controls that do nothing without React, so its HTML is left out.
 export function emptyRender(name, html, tags, warn) {
+  if (html && tags?.includes('client-only')) return `<!-- ${name}: React only; it needs JavaScript, so no plain HTML is shown -->`;
   if (html) return html;
   if (tags?.includes('client-only')) return `<!-- ${name}: renders nothing without JavaScript; it only appears in the browser with React -->`;
   warn(`story ${name} renders nothing on the server (tag it client-only if that is intended)`);

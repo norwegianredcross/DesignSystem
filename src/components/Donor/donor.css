@@ -145,8 +145,10 @@
   font-family: inherit;
 }
 
-.rk-donor__vipps-button:hover:not(:disabled) {
-  opacity: 0.9;
+@media (hover: hover) and (pointer: fine) {
+  .rk-donor__vipps-button:hover:not(:disabled) {
+    opacity: 0.9;
+  }
 }
 
 .rk-donor__vipps-button:active:not(:disabled) {

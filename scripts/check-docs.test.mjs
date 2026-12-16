@@ -240,6 +240,7 @@ test('llms: an empty render is a warning unless the story is tagged client-only'
   const warnings = [];
   assert.equal(emptyRender('A', '<p>x</p>', [], (w) => warnings.push(w)), '<p>x</p>');
   assert.match(emptyRender('B', '', ['client-only'], (w) => warnings.push(w)), /^<!-- B: renders nothing without JavaScript/);
+  assert.equal(emptyRender('D', '<button>x</button>', ['client-only'], (w) => warnings.push(w)), '<!-- D: React only; it needs JavaScript, so no plain HTML is shown -->');
   assert.deepEqual(warnings, []);
   emptyRender('C', '', ['autodocs'], (w) => warnings.push(w));
   assert.deepEqual(warnings, ['story C renders nothing on the server (tag it client-only if that is intended)']);

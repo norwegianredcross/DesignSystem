@@ -137,6 +137,7 @@ export const DefaultTrigger: Story = {
 
 // --- Programmatic Control with Ref ---
 export const ProgrammaticRef: Story = {
+  tags: ['client-only'],
   render: (args) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     return (

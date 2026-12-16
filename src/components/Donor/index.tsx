@@ -30,7 +30,12 @@ export interface DonorProps {
   'data-color'?: Color | DonorLegacyColor;
   /** Preset donation amounts. Presets that are not a whole number above 0 are not shown. */
   amounts?: DonorAmount[];
-  /** Default selected amount (value). If it is not a whole number above 0, the first preset is selected. */
+  /**
+   * Default selected amount (value). If it is not a whole number above 0, the first preset is selected.
+   * When omitted, 345 is selected if it is one of the presets, otherwise the first preset. With no valid
+   * preset nothing is selected and Vipps stays disabled until a valid amount is typed.
+   * @default 345
+   */
   defaultAmount?: number;
   /**
    * The frequency tab selected at first.
@@ -129,6 +134,7 @@ const DEFAULT_AMOUNTS: DonorAmount[] = [
   { value: 345, label: '345 kr' },
   { value: 660, label: '660 kr' },
 ];
+const DEFAULT_SELECTED_AMOUNT = 345;
 
 // Number(), not parseInt: parseInt reads up to the first non-digit, so the
 // scientific notation a number input legitimately accepts ("1e2") became
@@ -147,7 +153,7 @@ const parseDonationAmount = (raw: string): number | null => {
 export const Donor = ({
   'data-color': dataColor = 'primary-color-red',
   amounts = DEFAULT_AMOUNTS,
-  defaultAmount = 345,
+  defaultAmount,
   defaultFrequency = 'monthly',
   oneTimeLabel = 'En gang',
   monthlyLabel = 'Hver måned',
@@ -171,9 +177,14 @@ export const Donor = ({
   // Presets and defaultAmount come from the consumer and pass the same check as the custom field, so nothing
   // shows, selects or sends 0, a fraction or a negative amount.
   const validAmounts = amounts.filter((amount) => isDonationAmount(amount.value));
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(() =>
-    isDonationAmount(defaultAmount) ? defaultAmount : (validAmounts[0]?.value ?? null),
-  );
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(() => {
+    if (defaultAmount !== undefined && isDonationAmount(defaultAmount)) return defaultAmount;
+    const fallback =
+      defaultAmount === undefined
+        ? validAmounts.find((amount) => amount.value === DEFAULT_SELECTED_AMOUNT)
+        : undefined;
+    return (fallback ?? validAmounts[0])?.value ?? null;
+  });
   const [customAmount, setCustomAmount] = useState<string>('');
   const [isCustom, setIsCustom] = useState(false);
 

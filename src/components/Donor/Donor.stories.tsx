@@ -247,6 +247,57 @@ export const TestNoValidAmount: Story = {
   },
 };
 
+/**
+ * Tests that custom presets without defaultAmount start on a preset the donor can see, not a hidden 345.
+ */
+export const TestCustomPresetsWithoutDefault: Story = {
+  name: 'Test: Custom Presets Without Default',
+  args: {
+    amounts: [
+      { value: 100, label: '100 kr' },
+      { value: 200, label: '200 kr' },
+    ],
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('button', { name: '100 kr' })).toHaveAttribute('aria-pressed', 'true');
+    expect(canvas.getByText(/bidrar til/)).toHaveTextContent('100 kr');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(100, 'monthly');
+  },
+};
+
+export const TestEmptyPresets: Story = {
+  name: 'Test: Empty Presets',
+  args: {
+    amounts: [],
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const vipps = canvas.getByRole('button', { name: 'Gi med Vipps' });
+    expect(vipps).toBeDisabled();
+    expect(canvas.queryByText(/bidrar til/)).toBeNull();
+    await userEvent.type(canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' }), '75');
+    await userEvent.click(vipps);
+    expect(args.onVippsClick).toHaveBeenCalledWith(75, 'monthly');
+  },
+};
+
+export const TestOmittedDefaultAmount: Story = {
+  name: 'Test: Omitted Default Amount',
+  args: {
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('button', { name: '345 kr' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(345, 'monthly');
+  },
+};
+
 export const TestDefaultFrequency: Story = {
   name: 'Test: Default Frequency',
   args: {
