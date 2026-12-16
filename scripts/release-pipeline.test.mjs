@@ -24,10 +24,18 @@ const step = (pattern) => {
 };
 
 test('every mode bumps, regenerates the AI artefacts, builds and checks before it pushes or publishes', () => {
+  const bump = step(/^\s*npm version /m);
+  assert.match(bump.text, /^\s*npm version "\$\{\{ parameters\.bump \}\}" /m, 'release and dry-run bump');
+  assert.match(bump.text, /^\s*npm version "pre\$\{\{ parameters\.bump \}\}" /m, 'prerelease bumps');
+  const generators = step(/^\s*npm run generate-metadata$/m);
+  const generated = ['generate-metadata', 'update-ai-guide-components', 'generate-ai-context-manifest'].map((name) =>
+    generators.text.search(new RegExp(`^\\s*npm run ${name}$`, 'm')),
+  );
+  assert.ok(generated.every((at, i) => at !== -1 && (!i || generated[i - 1] < at)), 'all three AI generators run, in order');
   const order = [
-    step(/^\s*npm version /m),
-    step(/^\s*npm run generate-metadata$/m),
-    step(/npm run build\b/),
+    bump,
+    generators,
+    step(/^\s*- script: npm run build$/m),
     step(/^\s*- script: npm run check:docs$/m),
     step(/^\s*- script: npm run test:packaging$/m),
   ];
@@ -36,8 +44,11 @@ test('every mode bumps, regenerates the AI artefacts, builds and checks before i
     assert.doesNotMatch(s.text, /^\s*(condition|continueOnError|enabled):/m, `${s.text.split('\n')[0].trim()} always runs and fails the job`);
     if (i) assert.ok(order[i - 1].index < s.index, `${s.text.split('\n')[0].trim()} runs after the step before it`);
   }
+  const builds = lines.filter((l) => /npm run build(?![\w:-])/.test(l));
+  assert.equal(builds.length, 1, 'the package is built once, so nothing rebuilds it after the checks');
   const last = order.at(-1).index;
   assert.ok(last < step(/git push origin HEAD:refs\/heads\/main/).index, 'checks run before the push');
+  assert.ok(last < step(/git push origin "refs\/tags\//).index, 'checks run before the tag push');
   assert.ok(last < step(/^\s*npm publish/m).index, 'checks run before the publish');
 });
 
