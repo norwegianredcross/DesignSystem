@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { findProblems, knownNames } from './check-docs-claims.mjs';
@@ -93,6 +94,28 @@ test('claims: imports must be named exports of the package', () => {
 
 test('claims: problems carry the line they are on', () => {
   assert.deepEqual(findProblems('ok\n\n--ds-nope', known), [{ line: 3, problem: 'token --ds-nope does not exist' }]);
+});
+
+test('the checks run from a path with a space and æøå', () => {
+  // Node percent-encodes such a path in import.meta.url, which once made both scripts exit 0 without checking.
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Røde Kors ')));
+  try {
+    fs.symlinkSync(path.resolve('node_modules'), path.join(dir, 'node_modules'));
+    // dir has neither dist/ nor src/, so a check that runs must fail.
+    for (const [script, error] of [
+      ['check-docs-claims.mjs', /dist\/llms.txt is missing/],
+      ['check-docs-examples.mjs', /scandir 'src'/],
+    ]) {
+      fs.copyFileSync(path.join('scripts', script), path.join(dir, script));
+      assert.throws(
+        () => execFileSync(process.execPath, [path.join(dir, script)], { cwd: dir, stdio: 'pipe', encoding: 'utf8' }),
+        (e) => error.test(e.stderr),
+        script,
+      );
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('examples: loose JSX is wrapped on the same lines, so line numbers match the .mdx', () => {

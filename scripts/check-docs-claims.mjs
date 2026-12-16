@@ -7,6 +7,7 @@
 // Reads dist/llms.txt, dist/llms/** and every .mdx under src. Needs `npm run build` first.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const read = (f) => fs.readFileSync(f, 'utf8');
 // Every theme in design-tokens, so a new theme file is picked up without a change here.
@@ -96,7 +97,7 @@ export function findProblems(text, known) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!fs.existsSync('dist/llms.txt')) {
     console.error('dist/llms.txt is missing: run npm run build first.');
     process.exit(1);
