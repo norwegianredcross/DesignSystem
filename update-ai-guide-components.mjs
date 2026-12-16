@@ -376,8 +376,11 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
     Chip: `<Chip.Button>Tekst</Chip.Button>`,
     List: `<List.Unordered>\n  <List.Item>Punkt</List.Item>\n</List.Unordered>`,
   };
+  // The trigger and the component are siblings, so the fragment keeps the block compilable as-is.
+  const triggerExample = trigger &&
+    `<Button popovertarget="${trigger.id}">${trigger.label}</Button>\n<${component.componentName}\n${propsLines.join('\n')}\n>\n  ${trigger.children}\n</${component.componentName}>`;
   const componentExample = trigger
-    ? `<Button popovertarget="${trigger.id}">${trigger.label}</Button>\n<${component.componentName}\n${propsLines.join('\n')}\n>\n  ${trigger.children}\n</${component.componentName}>`
+    ? `<>\n${triggerExample.replace(/^/gm, '  ')}\n</>`
     : namespaceExamples[component.componentName] ?? (subComponents.length > 0
     ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  …\n</${component.componentName}>`
     : needsChildren

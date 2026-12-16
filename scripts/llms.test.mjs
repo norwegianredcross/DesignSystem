@@ -47,6 +47,23 @@ test('links between the llms files are relative and resolve inside dist/', () =>
   }
 });
 
+test('llms.txt links to the four files every reader needs', () => {
+  const text = fs.readFileSync('dist/llms.txt', 'utf8');
+  for (const file of ['setup.md', 'components.md', 'colors.md', 'rules.md']) {
+    assert.match(text, new RegExp(`\\]\\(llms/${file.replace('.', '\\.')}\\)`), `llms.txt does not link to llms/${file}`);
+  }
+});
+
+test('both manual @font-face blocks in setup.md keep the metric overrides', () => {
+  const faces = fs.readFileSync('dist/llms/setup.md', 'utf8').match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  assert.equal(faces.length, 2, 'setup.md should have a normal and an italic @font-face');
+  for (const face of faces) {
+    for (const decl of ['ascent-override: 104.2%;', 'descent-override: 38.2%;', 'line-gap-override: 0%;']) {
+      assert.ok(face.includes(decl), `${decl} missing in:\n${face}`);
+    }
+  }
+});
+
 test('the HTML examples point to no Storybook-only paths', () => {
   for (const file of llmsFiles()) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /(src|href)="\/(src|node_modules)\//, file);

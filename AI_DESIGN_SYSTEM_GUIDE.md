@@ -588,21 +588,23 @@ import { ErrorSummary } from '@norwegianredcross/designsystem';
 ```tsx
 import { Popover, Button } from '@norwegianredcross/designsystem';
 
-<Button popovertarget="mer-info">Vis mer</Button>
-<Popover
-  asChild={false} // valgfri, default false: boolean
-  autoPlacement={true} // valgfri, default true: boolean
-  // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
-  // data-size — valgfri: Size | (string & {})
-  id="mer-info" // valgfri: string
-  onClose={() => {}} // valgfri: (() => void)
-  onOpen={() => {}} // valgfri: (() => void)
-  // open — kontrollert, sammen med state i onOpen og onClose: boolean
-  placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
-  variant="default" // valgfri, default 'default': 'default' | 'tinted'
->
-  Innhold
-</Popover>
+<>
+  <Button popovertarget="mer-info">Vis mer</Button>
+  <Popover
+    asChild={false} // valgfri, default false: boolean
+    autoPlacement={true} // valgfri, default true: boolean
+    // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
+    // data-size — valgfri: Size | (string & {})
+    id="mer-info" // valgfri: string
+    onClose={() => {}} // valgfri: (() => void)
+    onOpen={() => {}} // valgfri: (() => void)
+    // open — kontrollert, sammen med state i onOpen og onClose: boolean
+    placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
+    variant="default" // valgfri, default 'default': 'default' | 'tinted'
+  >
+    Innhold
+  </Popover>
+</>
 ```
 
 #### Tooltip
@@ -885,24 +887,26 @@ import { DialogBlock } from '@norwegianredcross/designsystem';
 ```tsx
 import { Dropdown, Button, DropdownList, DropdownItem, DropdownButton } from '@norwegianredcross/designsystem';
 
-<Button popovertarget="handlinger">Handlinger</Button>
-<Dropdown
-  asChild={false} // valgfri, default false: boolean
-  autoPlacement={true} // valgfri, default true: boolean
-  // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
-  // data-size — valgfri: Size | (string & {})
-  id="handlinger" // valgfri: string
-  onClose={() => {}} // valgfri: (() => void)
-  onOpen={() => {}} // valgfri: (() => void)
-  // open — kontrollert, sammen med state i onOpen og onClose: boolean
-  placement="bottom-end" // valgfri, default bottom-end: 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
->
-  <DropdownList>
-    <DropdownItem>
-      <DropdownButton>Valg</DropdownButton>
-    </DropdownItem>
-  </DropdownList>
-</Dropdown>
+<>
+  <Button popovertarget="handlinger">Handlinger</Button>
+  <Dropdown
+    asChild={false} // valgfri, default false: boolean
+    autoPlacement={true} // valgfri, default true: boolean
+    // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
+    // data-size — valgfri: Size | (string & {})
+    id="handlinger" // valgfri: string
+    onClose={() => {}} // valgfri: (() => void)
+    onOpen={() => {}} // valgfri: (() => void)
+    // open — kontrollert, sammen med state i onOpen og onClose: boolean
+    placement="bottom-end" // valgfri, default bottom-end: 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
+  >
+    <DropdownList>
+      <DropdownItem>
+        <DropdownButton>Valg</DropdownButton>
+      </DropdownItem>
+    </DropdownList>
+  </Dropdown>
+</>
 ```
 
 #### DropdownButton
