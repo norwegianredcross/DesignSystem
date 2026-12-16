@@ -168,7 +168,7 @@ async function verifyRenderedStyles(dir, label) {
       await document.fonts.load("italic 400 16px 'Source Sans 3'");
       const faces = [...document.fonts]
         .filter((face) => face.family.replace(/["']/g, '') === 'Source Sans 3')
-        .map((face) => `${face.style}:${face.status}`);
+        .map((face) => `${face.style}:${face.status}:${face.ascentOverride}/${face.descentOverride}/${face.lineGapOverride}`);
       return {
         redToken: rootStyles.getPropertyValue('--ds-color-primary-color-red-base-default').trim(),
         buttonBackground: button.backgroundColor,
@@ -189,8 +189,12 @@ async function verifyRenderedStyles(dir, label) {
       fail(`[${label}] Button bruker ikke Source Sans 3 (fikk: ${result.buttonFont}).`);
     }
     for (const style of ['normal', 'italic']) {
-      if (!result.faces.includes(`${style}:loaded`)) {
+      if (!result.faces.some((face) => face.startsWith(`${style}:loaded:`))) {
         fail(`[${label}] Source Sans 3 (${style}) er ikke lastet i nettleseren (faces: ${result.faces.join(', ') || 'ingen'}) — fontfilen fra pakken nås ikke.`);
+      }
+      // The metric overrides centre text vertically in buttons, fields and chips.
+      if (!result.faces.includes(`${style}:loaded:104.2%/38.2%/0%`)) {
+        fail(`[${label}] Source Sans 3 (${style}) mangler ascent-, descent- eller line-gap-override (faces: ${result.faces.join(', ')}).`);
       }
     }
     console.log(

@@ -206,7 +206,9 @@ configure with `next/font`.
 Do not load Source Sans 3 a second time (Google Fonts, `next/font`, your own
 `@font-face`). The package's declaration sets the font metrics that centre text
 vertically in buttons, fields and chips; another declaration of the same family
-can win and put the text a pixel or two too high again.
+can win and put the text a pixel or two too high again. Released Safari, and every
+browser on iOS, does not support these overrides yet, so text there sits where the
+font's own metrics put it.
 
 The component CSS has no hex fallbacks: every colour comes from a `--ds-*`
 token. Importing `dist/rk-designsystem.css` on its own therefore needs Digdir's
