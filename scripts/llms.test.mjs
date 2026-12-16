@@ -134,6 +134,17 @@ test('every export in src/index.ts is named in the llms files', () => {
   assert.deepEqual(missing, [], `exports not named in any llms file: ${missing.join(', ')}`);
 });
 
+// Nkom keeps 68 05 00 00–68 05 99 99 free for fiction; any other number may reach a real person.
+test('every phone number in the examples is in the fictional 6805 range', () => {
+  const phone = /(?<![\d.-])(?:\+47 ?)?(?:[2-9]\d(?: ?\d{2}){3}|[2-9]\d{2} \d{2} \d{3})(?![\d.])/g;
+  for (const file of llmsFiles()) {
+    const text = fs.readFileSync(file, 'utf8').replace(/ (d|viewBox|points)="[^"]*"/g, '');
+    for (const [number] of text.matchAll(phone)) {
+      assert.match(number.replace(/^\+47|\s/g, ''), /^6805\d{4}$/, `${file}: ${number}`);
+    }
+  }
+});
+
 test('the hand-written files have no unfilled placeholders', () => {
   for (const f of ['setup.md', 'rules.md']) {
     assert.doesNotMatch(fs.readFileSync(`dist/llms/${f}`, 'utf8'), /\{\{\w+\}\}/, f);

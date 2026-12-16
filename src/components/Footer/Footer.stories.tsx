@@ -293,13 +293,13 @@ export const ContactVariant: Story = {
         name: 'Kari Nordmann',
         role: 'Prosjektleder',
         email: 'kari.nordmann@example.com',
-        phone: '400 00 000',
+        phone: '68 05 00 00',
       },
       {
         name: 'Ola Nordmann',
         role: 'Leder',
         email: 'ola.nordmann@example.com',
-        phone: '400 00 001',
+        phone: '68 05 00 01',
       },
     ],
     legalLinks: [
