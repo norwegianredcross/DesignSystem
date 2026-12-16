@@ -388,6 +388,32 @@ test('a repeated SVG names the numbered SVG it repeats', () => {
   assert.ok(repeats > 0, 'no repeated SVG found: the Footer stories repeat their icons');
 });
 
+test('a repeated SVG names the SVG shown in the same place before', () => {
+  // Same opening tag and the same three lines of markup before it (e.g. the Footer's X link) means the same icon.
+  const svgs = (text) =>
+    [...text.matchAll(/<svg[^>]*>\n(?:<(?:title|desc)\b[\s\S]*?\n)?<!-- (?:SVG (\d+)|same SVG content as SVG (\d+) in this file) -->/g)].map(
+      (m) => ({
+        key: `${text.slice(0, m.index).split('\n').slice(-4).join('\n')}${m[0].split('\n')[0]}`,
+        shown: m[1],
+        repeats: m[2],
+      }),
+    );
+  const checked = new Map();
+  for (const file of llmsFiles()) {
+    const found = svgs(fs.readFileSync(file, 'utf8'));
+    const shownAt = new Map();
+    for (const { key, shown } of found) if (shown) shownAt.set(key, [...(shownAt.get(key) ?? []), shown]);
+    for (const { key, repeats } of found) {
+      const shown = shownAt.get(key);
+      if (!repeats || shown?.length !== 1) continue;
+      assert.equal(`SVG ${repeats}`, `SVG ${shown[0]}`, `${file}: a repeat after\n${key}\nnames another SVG`);
+      checked.set(file, (checked.get(file) ?? 0) + 1);
+    }
+  }
+  const footer = [...checked].find(([file]) => file.endsWith('components/footer.md'))?.[1] ?? 0;
+  assert.ok(footer >= 10, `only ${footer} repeated Footer SVGs checked: the social icons repeat in every story`);
+});
+
 test('a repeated SVG names the SVG with the same content, not just any number', () => {
   const a = '<svg viewBox="0 0 1 1"><path d="M0 0"></path></svg>';
   const b = '<svg viewBox="0 0 1 1"><path d="M1 1"></path></svg>';

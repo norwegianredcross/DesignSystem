@@ -71,8 +71,20 @@ import { Avatar } from '@norwegianredcross/designsystem';
 
 ### Form
 
-#### Komponenten er sirkulær som standard. For firkantet form, sett CSS-variabelen `--dsc-avatar-radius`, f.eks. `style={{ '--dsc-avatar-radius': 'var(--ds-border-radius-sm)' }}`. `variant="square"` er utgått.
+#### Komponenten er sirkulær som standard. For firkantet form, sett CSS-variabelen `--dsc-avatar-radius`. `variant="square"` er utgått.
 <Canvas of={AvatarStories.Square} />
+
+```tsx
+import type { CSSProperties } from 'react';
+import { Avatar } from '@norwegianredcross/designsystem';
+
+<Avatar
+  aria-label="Ola Nordmann"
+  style={{ '--dsc-avatar-radius': 'var(--ds-border-radius-sm)' } as CSSProperties}
+>
+  ON
+</Avatar>
+```
 
 ### Størrelser og farger
 
