@@ -244,8 +244,13 @@ test('stories kept only for a deprecated API are not examples', () => {
 
 test('a select with a disabled placeholder has a selected option', () => {
   // Otherwise the browser selects the first enabled option and the placeholder never shows.
-  const selects = fs.readFileSync('dist/llms/components/select.md', 'utf8').match(/<select[\s\S]*?<\/select>/g);
-  const withPlaceholder = selects.filter((s) => s.includes('<option value="" disabled=""'));
-  assert.ok(withPlaceholder.length > 0, 'no select with a placeholder found');
-  for (const select of withPlaceholder) assert.match(select, /<option [^>]*selected=""/, select);
+  const doc = fs.readFileSync('dist/llms/components/select.md', 'utf8');
+  const section = doc.split(/^## More examples/m)[1]?.split(/^### Default$/m)[1]?.split(/^##/m)[0];
+  assert.ok(section, 'no Default example under More examples');
+  const options = section.match(/<select[\s\S]*?<\/select>/)?.[0].match(/<option [^>]*>/g) ?? [];
+  assert.deepEqual(
+    options.filter((o) => o.includes('selected=""')),
+    ['<option value="" disabled="" selected="">'],
+    section,
+  );
 });
