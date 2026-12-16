@@ -410,7 +410,7 @@ test('a repeated SVG names the SVG shown in the same place before', () => {
       checked.set(file, (checked.get(file) ?? 0) + 1);
     }
   }
-  const footer = [...checked].find(([file]) => file.endsWith('components/footer.md'))?.[1] ?? 0;
+  const footer = checked.get(path.join('dist/llms', 'components', 'footer.md')) ?? 0;
   assert.ok(footer >= 10, `only ${footer} repeated Footer SVGs checked: the social icons repeat in every story`);
 });
 
