@@ -242,15 +242,22 @@ test('stories kept only for a deprecated API are not examples', () => {
   }
 });
 
+const selectedOptions = (select) =>
+  (select.match(/<option [^>]*>/g) ?? []).filter((o) => o.includes('selected=""'));
+
 test('a select with a disabled placeholder has a selected option', () => {
   // Otherwise the browser selects the first enabled option and the placeholder never shows.
   const doc = fs.readFileSync('dist/llms/components/select.md', 'utf8');
   const section = doc.split(/^## More examples/m)[1]?.split(/^### Default$/m)[1]?.split(/^##/m)[0];
   assert.ok(section, 'no Default example under More examples');
-  const options = section.match(/<select[\s\S]*?<\/select>/)?.[0].match(/<option [^>]*>/g) ?? [];
-  assert.deepEqual(
-    options.filter((o) => o.includes('selected=""')),
-    ['<option value="" disabled="" selected="">'],
-    section,
-  );
+  const select = section.match(/<select[\s\S]*?<\/select>/)?.[0] ?? '';
+  assert.deepEqual(selectedOptions(select), ['<option value="" disabled="" selected="">'], section);
+});
+
+test('the required select with an error keeps its placeholder selected', () => {
+  // A selected real option would satisfy required and hide the error.
+  const doc = fs.readFileSync('dist/llms/components/select.md', 'utf8');
+  const select = doc.match(/<select [^>]*name="error-select"[\s\S]*?<\/select>/)?.[0];
+  assert.ok(select, 'no error-select example');
+  assert.deepEqual(selectedOptions(select), ['<option value="" disabled="" selected="">'], select);
 });
