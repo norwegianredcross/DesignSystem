@@ -42,7 +42,7 @@ En modal `dialog` har innebygd "focus trap", som betyr at brukeren ikke kan navi
 Dersom du vil bruke en ekstern trigger, som for eksempel ligger en annen plass i treet, kan du bruke `ref` for å åpne dialogen.
 
 ```tsx
-import { Button, Dialog } from '@norwegianredcross/designsystem';
+import { Button, Dialog, Heading } from '@norwegianredcross/designsystem';
 import { useRef } from 'react';
 
 const MyDialog = () => {
@@ -51,7 +51,10 @@ const MyDialog = () => {
   return (
     <>
       <Button onClick={() => dialogRef.current?.showModal()}>Åpne dialog</Button>
-      <Dialog ref={dialogRef}>Innhold</Dialog>
+      <Dialog ref={dialogRef}>
+        <Heading level={2}>Tittel</Heading>
+        Innhold
+      </Dialog>
     </>
   );
 };
@@ -63,7 +66,7 @@ const MyDialog = () => {
 
 ### Lukk knapp
 
-For å legge til egen lukk knapp kan du enten bruke `ref` og `Dialog.close()` på en knapp du lager selv, eller gi en knapp `command="close"` og `commandfor` satt til dialogens `id`.
+For å legge til egen lukk knapp kan du enten bruke `ref` og `dialogRef.current?.close()` på en knapp du lager selv, eller gi en knapp `command="close"` og `commandfor` satt til dialogens `id`.
 Dersom knappen er tom vil den få et ikon.
 Dersom knappen er direkte barn av dialogen og første element, vil den flyte til topp høyre.
 

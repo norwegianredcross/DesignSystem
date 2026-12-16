@@ -109,7 +109,7 @@ export const BackAndPath: Story = {
 };
 
 // --- Example Custom Size and Color ---
-export const LargeBrand2: Story = {
+export const LargeOcean: Story = {
   name: 'Example Custom Size and Color', 
   render: (args) => (
     <Breadcrumbs {...args}>

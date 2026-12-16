@@ -239,7 +239,7 @@
 .rk-form > .ds-fieldset {
   margin-top: var(--ds-size-2);
 }
-/* A label or legend with a tag ("Valgfritt") spans the field, so the tag can sit at the right edge */
+/* A label or legend with a tag ("Valgfritt") puts the tag right after the text */
 .rk-form :is(label, legend):has(> .ds-tag) {
   display: flex;
   align-items: center;

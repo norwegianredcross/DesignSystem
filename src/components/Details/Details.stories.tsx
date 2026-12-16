@@ -74,7 +74,7 @@ export const DefaultOpen: Story = {
 };
 
 // --- Example with Size and Color ---
-export const LargeBrand1: Story = {
+export const LargeRust: Story = {
   render: (args) => (
     <Details {...args}>
       <Details.Summary>Hvilke tjenester tilbyr Altinn?</Details.Summary>
@@ -90,7 +90,7 @@ export const LargeBrand1: Story = {
     'data-color': 'secondary-color-rust',
     open: false,
   },
-  name: 'Large Size, Brand1 Color',
+  name: 'Large Size, secondary-color-rust',
 };
 
 // --- INTERACTION TESTS ---

@@ -81,7 +81,7 @@ De viktigste prop-ene:
 | `value` | `string \| null` | Kontrollert verdi (`dd.mm.åååå`). |
 | `defaultValue` | `string \| null` | Ukontrollert startverdi. |
 | `onChange` | `(event, formattedValue) => void` | Kalles ved endring, også med ufullstendig verdi. |
-| `onValidationChange` | `(valid, formattedValue) => void` | Rapporterer om datoen er gyldig. |
+| `onValidationChange` | `(valid: boolean \| null, formattedValue) => void` | Rapporterer om datoen er gyldig. `null` når feltet er tomt eller under utfylling. |
 | `suffixIcon` | `ReactNode` | Et ikon, ofte en kalender. |
 | `onSuffixClick` | `MouseEventHandler<HTMLButtonElement>` | Klikkfunksjon for suffix-knappen. |
 | `data-size` | `'sm' \| 'md' \| 'lg'` | Visuell størrelse. |

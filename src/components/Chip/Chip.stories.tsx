@@ -48,7 +48,7 @@ export const Checkbox: StoryObj = {
         Nynorsk
       </Chip.Checkbox>
       <Chip.Checkbox name="filter-checkbox" value="bokmaal" data-color="secondary-color-rust">
-        Bokmål (Brand1)
+        Bokmål (secondary-color-rust)
       </Chip.Checkbox>
       <Chip.Checkbox name="filter-checkbox" value="engelsk" data-size="sm">
         Engelsk (Small)
@@ -102,7 +102,7 @@ export const Button: StoryObj = {
         Søk etter nynorsk
       </Chip.Button>
       <Chip.Button onClick={() => alert('Bokmål clicked')} data-color="additional-color-ocean">
-        Søk etter bokmål (Brand2)
+        Søk etter bokmål (additional-color-ocean)
       </Chip.Button>
       <Chip.Button onClick={() => alert('Engelsk clicked')} data-size="lg">
         Søk etter engelsk (Large)
