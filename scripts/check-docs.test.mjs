@@ -100,7 +100,8 @@ test('the checks run from a path with a space and æøå', () => {
   // Node percent-encodes such a path in import.meta.url, which once made both scripts exit 0 without checking.
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Røde Kors ')));
   try {
-    fs.symlinkSync(path.resolve('node_modules'), path.join(dir, 'node_modules'));
+    // Its own node_modules, so the examples check clears no files in this checkout. The claims check reads this at load.
+    fs.mkdirSync(path.join(dir, 'node_modules/@norwegianredcross/design-tokens/design-tokens-build'), { recursive: true });
     // dir has neither dist/ nor src/, so a check that runs must fail.
     for (const [script, error] of [
       ['check-docs-claims.mjs', /dist\/llms.txt is missing/],
