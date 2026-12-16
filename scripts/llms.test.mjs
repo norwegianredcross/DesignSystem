@@ -54,10 +54,15 @@ test('llms.txt links to the four files every reader needs', () => {
   }
 });
 
-test('both manual @font-face blocks in setup.md keep the metric overrides', () => {
+test('setup.md has one normal and one italic @font-face, each with its file and the metric overrides', () => {
   const faces = fs.readFileSync('dist/llms/setup.md', 'utf8').match(/@font-face\s*\{[^}]*\}/g) ?? [];
   assert.equal(faces.length, 2, 'setup.md should have a normal and an italic @font-face');
-  for (const face of faces) {
+  const files = { normal: 'source-sans-3-latin.woff2', italic: 'source-sans-3-latin-italic.woff2' };
+  for (const [style, file] of Object.entries(files)) {
+    const matching = faces.filter((f) => f.includes(`font-style: ${style};`));
+    assert.equal(matching.length, 1, `expected exactly one ${style} @font-face`);
+    const [face] = matching;
+    assert.match(face, new RegExp(`url\\('[^']*/dist/fonts/${file.replace(/\./g, '\\.')}'\\)`), `${style} face should load ${file}`);
     for (const decl of ['ascent-override: 104.2%;', 'descent-override: 38.2%;', 'line-gap-override: 0%;']) {
       assert.ok(face.includes(decl), `${decl} missing in:\n${face}`);
     }
