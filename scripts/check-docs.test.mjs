@@ -20,6 +20,7 @@ import {
   sentence,
   storybookId,
   storybookIds,
+  storyHtml,
 } from './llms-drift.mjs';
 import { compoundMembers, publishedDocs, publishedProps } from './published-deprecations.mjs';
 
@@ -244,6 +245,13 @@ test('llms: an empty render is a warning unless the story is tagged client-only'
   assert.deepEqual(warnings, []);
   emptyRender('C', '', ['autodocs'], (w) => warnings.push(w));
   assert.deepEqual(warnings, ['story C renders nothing on the server (tag it client-only if that is intended)']);
+});
+
+test('llms: a client-only story does not take an SVG number a later story points at', () => {
+  const seen = new Map();
+  const svg = '<svg viewBox="0 0 1 1"><path d="M0 0"></path></svg>';
+  storyHtml('Hidden', `<button>${svg}</button>`, ['client-only'], seen, () => undefined, () => {});
+  assert.equal(storyHtml('Shown', `<p>${svg}</p>`, [], seen, () => undefined, () => {}), '<p><svg viewBox="0 0 1 1"><!-- SVG 1 --><path d="M0 0"></path></svg></p>');
 });
 
 test('llms: props, experimental tags and compound members are read from the types as declared', () => {

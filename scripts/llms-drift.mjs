@@ -137,6 +137,11 @@ export function emptyRender(name, html, tags, warn) {
   return html;
 }
 
+// A client-only story's HTML is dropped before its SVGs are numbered, so a later story never points at an SVG
+// that is not published.
+export const storyHtml = (name, html, tags, seen, iconName, warn) =>
+  numberSvgs(emptyRender(name, html, tags, warn), seen, iconName);
+
 // Each SVG is shown once with a number; a repeat in the same file names that number. `seen` lives per file.
 // Icons from @navikt/aksel-icons (`iconName` returns a name) are named instead of shown.
 export const numberSvgs = (html, seen, iconName = () => undefined) =>

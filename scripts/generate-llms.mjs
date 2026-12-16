@@ -23,15 +23,14 @@ import {
   canvasKey,
   addStories,
   dropEmptyHeadings,
-  emptyRender,
   htmlAttributeNames,
   missingCanvasStories,
   nestsField,
-  numberSvgs,
   reportWarnings,
   resolveDocsLink,
   sentence,
   storybookIds,
+  storyHtml,
 } from './llms-drift.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -192,20 +191,22 @@ for (const [folder, ex] of folders) {
           name,
           // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
           htmlAttributeNames(
-            numberSvgs(
+            storyHtml(
+              name,
               renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
                 // CSS-module classes from the stories' own layout are not in the package stylesheet.
                 .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
                 // Storybook's own asset paths are not in the package.
                 .replace(/(src|href)="\/src\/assets\/(?:[\w-]+\/)*([^"/]+)"/g, '$1="/images/$2"'),
+              stories[name].tags,
               seenSvg,
               (svg) => iconNames.get(iconKey(svg)),
+              (w) => warnings.push(`${folder}: ${w}`),
             ),
           )
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
             .replace(/><(?!\/)/g, '>\n<'),
         );
-        rendered.set(name, emptyRender(name, rendered.get(name), stories[name].tags, (w) => warnings.push(`${folder}: ${w}`)));
       } catch (e) {
         warnings.push(`${folder}: story ${name} could not be rendered on the server (${e.message.split('\n')[0]})`);
         rendered.set(name, `<!-- ${name}: could not be rendered on the server -->`);
