@@ -4,6 +4,7 @@ import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
 import { Fieldset, FieldsetProps } from './index';
 import { Checkbox, Radio, Input, Textarea, Label, Heading } from '@digdir/designsystemet-react';
 import { Field } from '../Field';
+import { ValidationMessage } from '../ValidationMessage';
 
 const meta: Meta<typeof Fieldset> = {
   title: 'Components/Fieldset',
@@ -176,6 +177,33 @@ export const TestGroupSemantics: Story = {
       canvas.getByRole('checkbox', { name: 'E-post' }),
     );
     expect(group).toContainElement(checkbox);
+  },
+};
+
+export const TestErrorAboveFields: Story = {
+  name: 'Test: Error Message Above The Fields',
+  render: (args) => (
+    <form>
+      <Fieldset {...args}>
+        <Fieldset.Legend>Velg ønsket beløp</Fieldset.Legend>
+        <ValidationMessage>Beløpet må være minst 1 000 kr</ValidationMessage>
+        <Radio label="50 000 kr" value="50000" name="belop" aria-invalid />
+        <Radio label="100 000 kr" value="100000" name="belop" aria-invalid />
+      </Fieldset>
+      <Fieldset {...args}>
+        <Fieldset.Legend>Velg ønsket beløp</Fieldset.Legend>
+        <Radio label="50 000 kr" value="50000" name="belop-under" aria-invalid />
+        <ValidationMessage>Feilmelding under feltene</ValidationMessage>
+      </Fieldset>
+    </form>
+  ),
+  args: {
+    'data-size': 'md',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const color = (text: string) => getComputedStyle(canvas.getByText(text)).color;
+    expect(color('Beløpet må være minst 1 000 kr')).toBe(color('Feilmelding under feltene'));
   },
 };
 

@@ -181,6 +181,10 @@
 :where(.ds-fieldset) {
   --dsc-fieldset-description-color: var(--ds-color-neutral-text-subtle);
 }
+/* Error message above the fields */
+.ds-fieldset > legend + .ds-validation-message {
+  color: var(--dsc-validation-message-color);
+}
 
 /*
  * Plain selectors on ds-* classes and data-* attributes, so the same look works without React
