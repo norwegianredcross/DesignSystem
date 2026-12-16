@@ -181,7 +181,11 @@ function callbackParams(type) {
 const EXCLUSIVE_PROPS = {
   'aria-labelledby': { with: 'aria-label', note: 'i stedet for aria-label' },
   value: { with: 'defaultValue', note: 'kontrollert, i stedet for defaultValue' },
-  open: { with: 'defaultOpen', note: 'kontrollert, i stedet for defaultOpen' },
+  open: [
+    { with: 'defaultOpen', note: 'kontrollert, i stedet for defaultOpen' },
+    // Popover and Dropdown have no defaultOpen, and open={false} keeps them shut.
+    { with: 'onOpen', note: 'kontrollert, sammen med state i onOpen og onClose' },
+  ],
   // Without a "with", the prop is always a comment: a placeholder value would teach the wrong thing.
   command: { note: 'for eksempel "show-modal", sammen med commandfor' },
   commandfor: { note: 'id-en til elementet command styrer' },
@@ -209,6 +213,16 @@ const CHILDREN_FROM_DIGDIR = [
 ];
 // Nor that these links need a destination.
 const LINK_HREF = { Link: '/om-oss', BreadcrumbsLink: '/om-oss', ErrorSummaryLink: '#e-post' };
+// Nor that a popover opens from a Button that names its id.
+const POPOVER_TRIGGER = {
+  Popover: { id: 'mer-info', label: 'Vis mer', imports: ['Button'], children: 'Innhold' },
+  Dropdown: {
+    id: 'handlinger',
+    label: 'Handlinger',
+    imports: ['Button', 'DropdownList', 'DropdownItem', 'DropdownButton'],
+    children: '<DropdownList>\n    <DropdownItem>\n      <DropdownButton>Valg</DropdownButton>\n    </DropdownItem>\n  </DropdownList>',
+  },
+};
 
 // Special notes for specific components
 function getComponentNotes(componentName) {
@@ -310,12 +324,15 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
   });
   
   // Generate props documentation — every line is valid JSX or a comment.
-  const lines = sortedProps.map((prop) => formatPropLine(prop));
+  const trigger = POPOVER_TRIGGER[component.componentName];
+  const lines = sortedProps.map((prop) =>
+    trigger && prop.name === 'id' ? formatPropLine(prop).replace('id="…"', `id="${trigger.id}"`) : formatPropLine(prop),
+  );
   const shown = new Set(sortedProps.filter((_, i) => !lines[i].trimStart().startsWith('//')).map((p) => p.name));
   const href = LINK_HREF[component.componentName] && !shown.has('href') ? [`  href="${LINK_HREF[component.componentName]}"`] : [];
   const propsLines = [...href, ...sortedProps.map((prop, i) => {
-    const rule = EXCLUSIVE_PROPS[prop.name];
-    return rule && (!rule.with || shown.has(rule.with))
+    const rule = [EXCLUSIVE_PROPS[prop.name] ?? []].flat().find((r) => !r.with || shown.has(r.with));
+    return rule
       ? `  // ${prop.name} — ${rule.note}: ${formatPropType(prop.type)}`
       : lines[i];
   })];
@@ -349,7 +366,7 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
   }
   
   // Generate import statement; compound members such as Chip.Button come with their parent.
-  const importable = subComponents.filter((sc) => !sc.includes('.'));
+  const importable = [...subComponents.filter((sc) => !sc.includes('.')), ...(trigger?.imports ?? [])];
   const imports = importable.length > 0
     ? `import { ${component.componentName}${importable.map(sc => `, ${sc}`).join('')} } from '@norwegianredcross/designsystem';`
     : `import { ${component.componentName} } from '@norwegianredcross/designsystem';`;
@@ -359,7 +376,9 @@ import { Form, Field, Label, Input, Tag, Button } from '@norwegianredcross/desig
     Chip: `<Chip.Button>Tekst</Chip.Button>`,
     List: `<List.Unordered>\n  <List.Item>Punkt</List.Item>\n</List.Unordered>`,
   };
-  const componentExample = namespaceExamples[component.componentName] ?? (subComponents.length > 0
+  const componentExample = trigger
+    ? `<Button popovertarget="${trigger.id}">${trigger.label}</Button>\n<${component.componentName}\n${propsLines.join('\n')}\n>\n  ${trigger.children}\n</${component.componentName}>`
+    : namespaceExamples[component.componentName] ?? (subComponents.length > 0
     ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  …\n</${component.componentName}>`
     : needsChildren
       ? `<${component.componentName}${propsLines.length > 0 ? '\n' + propsLines.join('\n') + '\n' : ''}>\n  …\n</${component.componentName}>`

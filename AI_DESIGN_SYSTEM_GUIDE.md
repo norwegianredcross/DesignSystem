@@ -586,20 +586,23 @@ import { ErrorSummary } from '@norwegianredcross/designsystem';
 
 #### Popover
 ```tsx
-import { Popover } from '@norwegianredcross/designsystem';
+import { Popover, Button } from '@norwegianredcross/designsystem';
 
+<Button popovertarget="mer-info">Vis mer</Button>
 <Popover
   asChild={false} // valgfri, default false: boolean
   autoPlacement={true} // valgfri, default true: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  id="…" // valgfri: string
+  id="mer-info" // valgfri: string
   onClose={() => {}} // valgfri: (() => void)
   onOpen={() => {}} // valgfri: (() => void)
-  open={false} // valgfri: boolean
+  // open — kontrollert, sammen med state i onOpen og onClose: boolean
   placement="top" // valgfri, default 'top': 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
   variant="default" // valgfri, default 'default': 'default' | 'tinted'
- />
+>
+  Innhold
+</Popover>
 ```
 
 #### Tooltip
@@ -880,19 +883,26 @@ import { DialogBlock } from '@norwegianredcross/designsystem';
 
 #### Dropdown
 ```tsx
-import { Dropdown } from '@norwegianredcross/designsystem';
+import { Dropdown, Button, DropdownList, DropdownItem, DropdownButton } from '@norwegianredcross/designsystem';
 
+<Button popovertarget="handlinger">Handlinger</Button>
 <Dropdown
   asChild={false} // valgfri, default false: boolean
   autoPlacement={true} // valgfri, default true: boolean
   // data-color — valgfri: (string & {}) | keyof ColorDefinitions | keyof SeverityColorDefinitions
   // data-size — valgfri: Size | (string & {})
-  id="…" // valgfri: string
+  id="handlinger" // valgfri: string
   onClose={() => {}} // valgfri: (() => void)
   onOpen={() => {}} // valgfri: (() => void)
-  open={false} // valgfri: boolean
+  // open — kontrollert, sammen med state i onOpen og onClose: boolean
   placement="bottom-end" // valgfri, default bottom-end: 'none' | 'top' | 'right' | 'bottom' | 'left' | 'top-start' | 'top-end' | 'right-start' | 'right-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end'
- />
+>
+  <DropdownList>
+    <DropdownItem>
+      <DropdownButton>Valg</DropdownButton>
+    </DropdownItem>
+  </DropdownList>
+</Dropdown>
 ```
 
 #### DropdownButton
@@ -1585,8 +1595,10 @@ import { Header } from '@norwegianredcross/designsystem';
   - `--ds-color-primary-color-red-*`
   - `--ds-color-secondary-color-orange-*`, `--ds-color-secondary-color-pink-*`, `--ds-color-secondary-color-rust-*`, `--ds-color-secondary-color-warm-beige-*`
   - `--ds-color-additional-color-jungle-*`, `--ds-color-additional-color-ocean-*`
+  - `--ds-color-hoved-beige-*`, `--ds-color-hoved-lysebla-*`, `--ds-color-hoved-mint-*`, `--ds-color-hoved-neutral-*`, `--ds-color-hoved-rosa-*`
+  - `--ds-color-red-cta-*`, `--ds-color-rust-main-*`
 
-  The scales above are the ones the components use. Without `data-color`, an element uses the theme's default scale (`hoved-beige`), also inside `data-color-scheme`.
+  Every `data-color` value in the component prop lists above is valid. An element without `data-color` inherits the scale of the nearest parent with `data-color`. On `:root`, and on an element with `data-color-scheme`, that is `hoved-beige`.
 
   **Usage:**
   ```css
@@ -1604,7 +1616,7 @@ import { Header } from '@norwegianredcross/designsystem';
   **Available Size Tokens:**
   - `--ds-size-0` through `--ds-size-15`
   - `--ds-size-18`, `--ds-size-22`, `--ds-size-26`, `--ds-size-30`
-  - These tokens are calculated based on `--ds-size-unit` which scales with the size mode (`sm`, `md`, `lg`)
+  - Each token has a fixed rem value per size mode (`sm`, `md`, `lg`), set by `data-size`
 
   **Size Mode Tokens:**
   - `--ds-size-mode-font-size--sm`: 1
@@ -1837,7 +1849,7 @@ import { Header } from '@norwegianredcross/designsystem';
   - Color tokens adapt to `data-color-scheme` attribute (light/dark/auto)
   - Size tokens scale with `data-size` attribute (sm/md/lg)
   - Typography tokens scale with size mode
-  - Font sizes use calculated factors based on size mode
+  - Font sizes have a fixed rem value per size mode
 
   ---
 
@@ -1877,18 +1889,15 @@ import { Header } from '@norwegianredcross/designsystem';
 
   ### Project Rule for Cursor
 
-  Create `.cursor/rules/designsystem.mdc` so the assistant always follows the design system:
+  Create `.cursor/rules/designsystem.mdc` so the assistant uses the design system when it works on the UI:
 
   ```
   ---
-  description: Røde Kors designsystem
-  alwaysApply: true
+  description: Use when writing or changing UI with the Røde Kors designsystem (@norwegianredcross/designsystem)
+  alwaysApply: false
   ---
-  You are an expert frontend developer implementing designs from Figma.
-
-  Always follow these rules:
-  1. AI guide: Read AI_DESIGN_SYSTEM_GUIDE.md in the project root. If it is missing, fetch it: curl -o AI_DESIGN_SYSTEM_GUIDE.md https://storybook.lunix.cloud/AI_DESIGN_SYSTEM_GUIDE.md
-  2. Components: Import from @norwegianredcross/designsystem. Components and props: https://storybook.lunix.cloud/metadata.json
+  1. Docs: Read node_modules/@norwegianredcross/designsystem/dist/llms.txt, the version the project has installed, and open only the linked files the task needs: setup.md, rules.md and the files of the components you use. Before the package is installed, use https://cdn.jsdelivr.net/npm/@norwegianredcross/designsystem@<version>/dist/llms.txt with the exact version you install.
+  2. Components: Import from @norwegianredcross/designsystem. Do not invent components, props, classes or tokens; if the llms.txt files do not cover something, check the types and CSS of the installed package.
   3. Tokens: Use the --ds-* CSS variables, e.g. var(--ds-size-4). There are no --ds-spacing-* tokens.
   4. Styles: The only stylesheet import is '@norwegianredcross/designsystem/styles' in the root layout. It includes the font.
   5. Figma: When a Figma link is provided, use the figma MCP tools to read the design.
@@ -2171,9 +2180,9 @@ import { Header } from '@norwegianredcross/designsystem';
   | Alert/Banner | `<Alert>` | Set data-color for variant |
   | Modal | `<Dialog>` | Use modal prop for behavior |
   | Tabs | `<Tabs>` | Check for controlled/uncontrolled |
-  | Checkbox | `<Checkbox>` | Wrap in Field for labels |
+  | Checkbox | `<Checkbox>` | Set label; group with Fieldset |
   | Radio | `<Radio>` | Use useRadioGroup for groups |
-  | Avatar | `<Avatar>` | Requires aria-label |
+  | Avatar | `<Avatar>` | Needs aria-label or data-tooltip, or aria-hidden when decorative |
   | Badge | `<Badge>` | Use BadgePosition for overlays |
   | Tooltip | `<Tooltip>` | Wrap trigger element |
   | Link | `<Link>` | Use for navigation |
