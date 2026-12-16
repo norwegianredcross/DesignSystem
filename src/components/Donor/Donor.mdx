@@ -47,7 +47,8 @@ const DonationSection = ({ startVippsPayment, trackSelection }: Props) => (
 ### Beløp og frekvens
 
 - **Faste beløp** (`amounts`) rendres som knapper; valgt beløp er markert med
-  `aria-pressed` og `defaultAmount` styrer startvalget.
+  `aria-pressed` og `defaultAmount` styrer startvalget. Et `defaultAmount` som
+  ikke er et av de faste beløpene, fylles inn som valgfritt beløp.
 - **Valgfritt beløp** overstyrer det faste valget så lenge feltet har en
   gyldig verdi; tømmes feltet, faller valget tilbake til forrige faste beløp.
 - `onAmountChange(amount, frequency)` fyres ved hvert gyldige valg —

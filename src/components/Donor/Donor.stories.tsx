@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
-import { Donor } from './index';
+import { Donor, type DonorProps } from './index';
 
 const meta: Meta<typeof Donor> = {
   title: 'Components/Donor',
@@ -282,6 +283,100 @@ export const TestEmptyPresets: Story = {
     await userEvent.type(canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' }), '75');
     await userEvent.click(vipps);
     expect(args.onVippsClick).toHaveBeenCalledWith(75, 'monthly');
+  },
+};
+
+/**
+ * Tests that an explicit defaultAmount that is not a preset is shown in the custom field, so the amount Vipps
+ * sends is visible.
+ */
+export const TestDefaultAmountNotAPreset: Story = {
+  name: 'Test: Default Amount Not a Preset',
+  args: {
+    amounts: [{ value: 100, label: '100 kr' }],
+    defaultAmount: 345,
+    showImpactMessage: false,
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' })).toHaveValue(345);
+    expect(canvas.getByRole('button', { name: '100 kr' })).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(345, 'monthly');
+  },
+};
+
+export const TestDefaultAmountWithoutPresets: Story = {
+  name: 'Test: Default Amount Without Presets',
+  args: {
+    amounts: [],
+    defaultAmount: 345,
+    showImpactMessage: false,
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' })).toHaveValue(345);
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(345, 'monthly');
+  },
+};
+
+const ChangingAmounts = (args: DonorProps) => {
+  const [amounts, setAmounts] = useState(args.amounts);
+  return (
+    <>
+      <button type="button" onClick={() => setAmounts([{ value: 100, label: '100 kr' }])}>
+        Bytt beløp
+      </button>
+      <Donor {...args} amounts={amounts} />
+    </>
+  );
+};
+
+/**
+ * Tests that when amounts changes and the selected preset is gone, a preset the donor can see is selected
+ * instead of sending the removed one.
+ */
+export const TestAmountsChange: Story = {
+  name: 'Test: Amounts Change',
+  args: {
+    showImpactMessage: false,
+    onVippsClick: fn(),
+  },
+  render: (args) => <ChangingAmounts {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByRole('button', { name: '345 kr' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Bytt beløp' }));
+    expect(canvas.getByRole('button', { name: '100 kr' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(100, 'monthly');
+  },
+};
+
+/**
+ * Tests that the preset Vipps falls back to while the custom field is invalid stays pressed.
+ */
+export const TestInvalidCustomKeepsPresetPressed: Story = {
+  name: 'Test: Invalid Custom Keeps Preset Pressed',
+  args: {
+    amounts: [{ value: 100, label: '100 kr' }],
+    showImpactMessage: false,
+    onVippsClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const preset = canvas.getByRole('button', { name: '100 kr' });
+    const customInput = canvas.getByRole('spinbutton', { name: 'Valgfritt beløp' });
+    await userEvent.type(customInput, '50');
+    expect(preset).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.clear(customInput);
+    await userEvent.type(customInput, '12.7');
+    expect(preset).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Gi med Vipps' }));
+    expect(args.onVippsClick).toHaveBeenCalledWith(100, 'monthly');
   },
 };
 

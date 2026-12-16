@@ -2850,7 +2850,7 @@
       {
         "name": "defaultAmount",
         "type": "number",
-        "description": "Default selected amount (value). If it is not a whole number above 0, the first preset is selected.\nWhen omitted, 345 is selected if it is one of the presets, otherwise the first preset. With no valid\npreset nothing is selected and Vipps stays disabled until a valid amount is typed.",
+        "description": "Default selected amount (value). A whole number above 0 that is one of the presets selects that preset;\none that is not a preset is filled in as the custom amount. Any other value selects the first preset.\nWhen omitted, 345 is selected if it is one of the presets, otherwise the first preset. With no valid\npreset and no valid default, nothing is selected and Vipps stays disabled until a valid amount is typed.\nIf `amounts` changes and the selected preset is no longer in it, the selection starts over from these rules.",
         "defaultValue": "345",
         "required": false
       },

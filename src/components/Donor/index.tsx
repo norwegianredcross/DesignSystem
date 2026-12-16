@@ -31,9 +31,11 @@ export interface DonorProps {
   /** Preset donation amounts. Presets that are not a whole number above 0 are not shown. */
   amounts?: DonorAmount[];
   /**
-   * Default selected amount (value). If it is not a whole number above 0, the first preset is selected.
+   * Default selected amount (value). A whole number above 0 that is one of the presets selects that preset;
+   * one that is not a preset is filled in as the custom amount. Any other value selects the first preset.
    * When omitted, 345 is selected if it is one of the presets, otherwise the first preset. With no valid
-   * preset nothing is selected and Vipps stays disabled until a valid amount is typed.
+   * preset and no valid default, nothing is selected and Vipps stays disabled until a valid amount is typed.
+   * If `amounts` changes and the selected preset is no longer in it, the selection starts over from these rules.
    * @default 345
    */
   defaultAmount?: number;
@@ -150,6 +152,18 @@ const parseDonationAmount = (raw: string): number | null => {
   return isDonationAmount(parsed) ? parsed : null;
 };
 
+// The start selection: a preset, or an explicit default that is not a preset shown in the custom field.
+const initialSelection = (validAmounts: DonorAmount[], defaultAmount: number | undefined) => {
+  if (defaultAmount !== undefined && isDonationAmount(defaultAmount)) {
+    return validAmounts.some((amount) => amount.value === defaultAmount)
+      ? { preset: defaultAmount, custom: null }
+      : { preset: null, custom: String(defaultAmount) };
+  }
+  const fallback =
+    defaultAmount === undefined ? validAmounts.find((amount) => amount.value === DEFAULT_SELECTED_AMOUNT) : undefined;
+  return { preset: (fallback ?? validAmounts[0])?.value ?? null, custom: null };
+};
+
 export const Donor = ({
   'data-color': dataColor = 'primary-color-red',
   amounts = DEFAULT_AMOUNTS,
@@ -177,16 +191,22 @@ export const Donor = ({
   // Presets and defaultAmount come from the consumer and pass the same check as the custom field, so nothing
   // shows, selects or sends 0, a fraction or a negative amount.
   const validAmounts = amounts.filter((amount) => isDonationAmount(amount.value));
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(() => {
-    if (defaultAmount !== undefined && isDonationAmount(defaultAmount)) return defaultAmount;
-    const fallback =
-      defaultAmount === undefined
-        ? validAmounts.find((amount) => amount.value === DEFAULT_SELECTED_AMOUNT)
-        : undefined;
-    return (fallback ?? validAmounts[0])?.value ?? null;
-  });
-  const [customAmount, setCustomAmount] = useState<string>('');
-  const [isCustom, setIsCustom] = useState(false);
+  const [initial] = useState(() => initialSelection(validAmounts, defaultAmount));
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(initial.preset);
+  const [customAmount, setCustomAmount] = useState<string>(initial.custom ?? '');
+  const [isCustom, setIsCustom] = useState(initial.custom !== null);
+
+  // When `amounts` changes so the selected preset is gone (or presets arrive after an empty list), select as on
+  // mount, so Vipps never sends a preset the donor can no longer see.
+  const presetGone = selectedAmount !== null && !validAmounts.some((amount) => amount.value === selectedAmount);
+  if (presetGone || (selectedAmount === null && !isCustom && validAmounts.length > 0)) {
+    const next = initialSelection(validAmounts, defaultAmount);
+    setSelectedAmount(next.preset);
+    if (next.custom !== null && !isCustom) {
+      setCustomAmount(next.custom);
+      setIsCustom(true);
+    }
+  }
 
   // While the custom field holds an invalid or empty value, the last selected preset stays active (issues
   // #22/#23). It is null only when there is no valid preset and nothing valid typed: then Vipps is disabled.
@@ -259,7 +279,8 @@ export const Donor = ({
             aria-labelledby={amountLabelId}
           >
             {validAmounts.map((amount) => {
-              const isSelected = !isCustom && selectedAmount === amount.value;
+              // The preset stays pressed while it is the amount Vipps sends, also with an invalid custom value.
+              const isSelected = selectedAmount === amount.value && (!isCustom || parsedCustom === null);
               return (
                 <Button
                   key={amount.value}
