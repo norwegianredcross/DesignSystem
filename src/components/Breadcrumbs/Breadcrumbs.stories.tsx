@@ -48,9 +48,6 @@ export const OnlyBackButton: Story = {
       </BreadcrumbsLink>
     </Breadcrumbs>
   ),
-  args: {
-    'aria-label': 'Du er her:',
-  },
 };
 
 // --- Example Only Path ---

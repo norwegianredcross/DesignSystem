@@ -255,6 +255,7 @@ test('llms: props, experimental tags and compound members are read from the type
 export { Base as Preview };
 export declare function Spinner(props: { 'aria-label': string; size?: 'sm' | 'md' } | { 'aria-hidden': true; size?: 'sm' | 'md' | undefined }): null;
 export declare function Item(props: { label: string; open?: boolean }): null;
+export declare function Avatar(props: { 'aria-label': string; 'aria-hidden'?: boolean | 'true' | 'false' } | { 'aria-label'?: string; 'aria-hidden': true | 'true' }): null;
 export declare const Field: (() => null) & { Description: () => null; VERSION: string; QRCode: () => null; Group: { Button: () => null } };
 export declare const Modal: (() => null) & { Tab: (() => null) & { Panel: () => null } };
 export declare function Toggle(): null;
@@ -268,7 +269,7 @@ export declare function Rep(props: Shared, extra?: string): null;
     assert.equal(publishedDocs(file).get('Preview').experimental, true);
     assert.deepEqual(compoundMembers(file).get('Field'), ['Description', 'QRCode', 'Group.Button']);
     assert.deepEqual(compoundMembers(file).get('Modal'), ['Tab', 'Tab.Panel']);
-    const props = publishedProps(file, ['Spinner', 'Item', 'Toggle', 'Rep']);
+    const props = publishedProps(file, ['Spinner', 'Item', 'Toggle', 'Rep', 'Avatar']);
     // Two overloads sharing one props type still require its props.
     assert.deepEqual(props.get('Rep').map((p) => [p.name, p.required]), [['needed', true]]);
     assert.deepEqual(props.get('Toggle').map((p) => [p.name, p.required]), [['x', false]]);
@@ -279,6 +280,8 @@ export declare function Rep(props: Shared, extra?: string): null;
       ['aria-hidden', 'true', false],
     ]);
     assert.deepEqual(spinner.oneOf, ['aria-label', 'aria-hidden']);
+    // aria-hidden={false} does not compile: the note names the value that counts.
+    assert.deepEqual(props.get('Avatar').oneOf, ['aria-label', 'aria-hidden={true}']);
     assert.deepEqual(props.get('Item').map((p) => [p.name, p.type, p.required]), [
       ['label', 'string', true],
       ['open', 'boolean', false],

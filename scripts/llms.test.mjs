@@ -352,8 +352,12 @@ test('the plain-HTML notes for breadcrumbs and the error summary cover what the 
   const breadcrumbs = (read('breadcrumbs').match(/^- Breadcrumbs: .*$/m)?.[0] ?? '').split(/(?<=\.) (?=With )/);
   const variant = (start) => breadcrumbs.find((s) => s.startsWith(start)) ?? '';
   assert.match(variant('With a list of links only'), /add `role="navigation"`.*keep its `aria-label`.*`aria-current="page"` on the last link in the list/);
-  assert.match(variant('With only a back link'), /leave out `role`, `aria-label` and `aria-current`/);
-  assert.match(variant('With both'), /hides the list below 650px.*leave them out there too.*keep `aria-current="page"` on the last link in the list/);
+  assert.match(breadcrumbs[0], /on `<ds-breadcrumbs>`; the back link keeps its own `aria-label`/);
+  assert.match(variant('With only a back link'), /leave out `role` and `aria-label` on `<ds-breadcrumbs>`, and `aria-current`/);
+  assert.match(variant('With both'), /hides the list below 650px.*leave them out there too \(remove the `aria-label`.*keep `aria-current="page"` on the last link in the list/);
+  // The back-link-only example follows the note: no aria-label on the wrapper, the back link keeps its own.
+  const backOnly = read('breadcrumbs').split('### Kun tilbake-knapp')[1]?.match(/```html\n([\s\S]*?)```/)?.[1] ?? '';
+  assert.match(backOnly, /^<ds-breadcrumbs class="ds-breadcrumbs">\n<a class="ds-link" aria-label="Tilbake til nivå 3"/);
   for (const file of ['error-summary', 'form']) {
     assert.match(read(file), /^- Error summary: it does not take focus.*`role="group"`.*give its heading an `id` and point `aria-labelledby` to it/m, file);
   }

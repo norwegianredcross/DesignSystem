@@ -111,7 +111,7 @@ export function publishedProps(typesFile, names) {
           (d) => !/node_modules\/(@types\/react|typescript)\//.test(d.getSourceFile().fileName) && !/Attributes$/.test(d.parent?.name?.text ?? ''),
         );
         if (!own || p.name === 'ref' || p.name === 'key') continue;
-        const entry = byName.get(p.name) ?? { symbol: p, types: new Set(), requiredIn: new Set() };
+        const entry = byName.get(p.name) ?? { symbol: p, types: new Set(), requiredIn: new Set(), typeIn: new Map() };
         // Without undefined, which only says the prop is optional; aliases such as ReactNode stay as they are named.
         const text = checker
           .typeToString(checker.getTypeOfSymbolAtLocation(p, decl), undefined, ts.TypeFormatFlags.NoTruncation)
@@ -119,6 +119,7 @@ export function publishedProps(typesFile, names) {
           .filter((t) => t !== 'undefined')
           .join(' | ');
         if (text) entry.types.add(text);
+        entry.typeIn.set(index, text);
         if (!(p.flags & ts.SymbolFlags.Optional)) entry.requiredIn.add(index);
         byName.set(p.name, entry);
       }
@@ -151,7 +152,14 @@ export function publishedProps(typesFile, names) {
     const covers = (set) => variants.every((_, i) => set.some(([, { requiredIn }]) => requiredIn.has(i)));
     if (covers(oneOf)) {
       for (const prop of [...oneOf]) if (covers(oneOf.filter((p) => p !== prop))) oneOf = oneOf.filter((p) => p !== prop);
-      if (oneOf.length > 1) props.oneOf = oneOf.map(([name]) => name);
+      // With the value a variant needs when it is narrower than the prop's type (Avatar's aria-hidden={true}).
+      const needed = ([name, { types, requiredIn, typeIn }]) => {
+        const type = joined(new Set([...requiredIn].map((i) => typeIn.get(i))));
+        if (type === joined(types)) return name;
+        const values = [...new Set(type.split(' | ').map((t) => t.replace(/^"(true|false|\d+)"$/, '$1')))];
+        return values.length === 1 ? `${name}={${values[0]}}` : `${name}: ${type}`;
+      };
+      if (oneOf.length > 1) props.oneOf = oneOf.map(needed);
     }
     // Variants that differ in what they take (Suggestion's multiple and defaultSelected): some props go together.
     const typeOf = (v, name) => {
