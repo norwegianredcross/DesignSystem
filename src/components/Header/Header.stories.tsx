@@ -210,7 +210,7 @@ export const WithRealUser: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Pass `userName` and the avatar initials are auto-derived (here: "DB").',
+        story: 'Pass `userName` and the avatar initials are auto-derived (here: "ON").',
       },
     },
   },
