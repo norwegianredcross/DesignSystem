@@ -241,3 +241,11 @@ test('stories kept only for a deprecated API are not examples', () => {
     assert.doesNotMatch(text, /^### Default Trigger$/m, name);
   }
 });
+
+test('a select with a disabled placeholder has a selected option', () => {
+  // Otherwise the browser selects the first enabled option and the placeholder never shows.
+  const selects = fs.readFileSync('dist/llms/components/select.md', 'utf8').match(/<select[\s\S]*?<\/select>/g);
+  const withPlaceholder = selects.filter((s) => s.includes('<option value="" disabled=""'));
+  assert.ok(withPlaceholder.length > 0, 'no select with a placeholder found');
+  for (const select of withPlaceholder) assert.match(select, /<option [^>]*selected=""/, select);
+});

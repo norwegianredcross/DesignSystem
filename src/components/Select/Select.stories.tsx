@@ -111,6 +111,7 @@ export const Default: Story = {
   ),
   args: {
     name: 'default-select',
+    defaultValue: '',
     'data-size': 'md',
     width: 'auto',
   },
