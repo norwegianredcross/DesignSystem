@@ -203,6 +203,11 @@ component CSS and Source Sans 3. The font ships inside the package and Next
 copies it into the build, so there is no Google Fonts request and nothing to
 configure with `next/font`.
 
+Do not load Source Sans 3 a second time (Google Fonts, `next/font`, your own
+`@font-face`). The package's declaration sets the font metrics that centre text
+vertically in buttons, fields and chips; another declaration of the same family
+can win and put the text a pixel or two too high again.
+
 The component CSS has no hex fallbacks: every colour comes from a `--ds-*`
 token. Importing `dist/rk-designsystem.css` on its own therefore needs Digdir's
 CSS and the token theme loaded first; the combined `styles` import does that.
