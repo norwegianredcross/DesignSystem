@@ -3996,7 +3996,7 @@
   {
     "componentName": "AvatarStack",
     "importPath": "@norwegianredcross/designsystem",
-    "description": "Digdirs `AvatarStack` viser flere avatarer samlet i én rad. Gi hver avatar en ledetekst, hold listen kort og\navslutt med et antall for resten.",
+    "description": "Digdirs `AvatarStack` viser flere avatarer samlet i én rad. Legg hver avatar i en egen `<li>` med en\nledetekst, hold listen kort og avslutt med et antall for resten.",
     "props": [
       {
         "name": "gap",

@@ -152,10 +152,11 @@ test('components.md says what every component is for, and lists every deprecated
     assert.match(line, /\): \S.{10,}/, `no purpose: ${line}`);
     assert.doesNotMatch(line.replace(/`[^`]*`/g, ''), /#|<\w/, `purpose with Markdown or MDX left in it: ${line}`);
   }
-  const deprecatedList = section('Deprecated, do not use');
+  const deprecatedRows = section('Deprecated, do not use').split('\n');
   const deprecated = [...publishedDeprecations(pkg.types).keys()].filter((n) => !n.endsWith('Props'));
   for (const name of deprecated) {
-    assert.ok(deprecatedList.includes(`\`${name}\``) || deprecatedList.includes(`[${name}]`), `${name} is not in the deprecated list`);
+    const row = [`- \`${name}\``, `- [${name}]`];
+    assert.ok(deprecatedRows.some((l) => row.some((start) => l.startsWith(start))), `${name} has no row in the deprecated list`);
   }
   // Deprecated exports are only in that list, not with the components to use.
   const stable = text.split('\n## ')[0];
