@@ -66,9 +66,8 @@
 }
 
 .rk-header__extension {
-  /* Figma (Header (slots), Utility bar): hoved-beige surface-tinted, following the colour scheme.
-     The element carries data-color="hoved-beige", so the short-form tokens resolve there. */
-  background-color: var(--ds-color-surface-tinted);
+  /* Default fallback */
+  background-color: var(--ds-color-primary-color-red-base-default);
   width: 100%;
   height: var(--rk-header-extension-height);
   padding: 0 var(--ds-size-6);
@@ -76,17 +75,49 @@
   justify-content: center; /* Center the content wrapper */
   align-items: center;
   box-sizing: border-box;
-  color: var(--ds-color-text-default);
+  color: var(--ds-color-primary-color-red-base-contrast-default);
   position: relative;
   overflow: visible;
   /* FIX: Higher index than headerInner ensures dropdowns float over the logo area */
   z-index: 20; 
 }
 
-/* extensionColor 'primary' or 'neutral': the earlier dark bar, kept light-scheme. */
-.rk-header__extension:is([data-variant='primary'], [data-variant='neutral']) {
+/* Scope-generic extension colors: the tokens package defines the short-form
+   variables (--ds-color-base-default, --ds-color-base-contrast-*) inside
+   every [data-color="<scope>"] block, so one rule themes the extension
+   correctly for ANY real scope — red, rust, ocean, neutral, … The old rules
+   hardcoded per-value colors and only knew 'primary'/'neutral'. */
+.rk-header[data-color] .rk-header__extension {
   background-color: var(--ds-color-base-default);
   color: var(--ds-color-base-contrast-default);
+}
+
+/* Tinted variant for header extension. The background beats the [data-color] rule above;
+   the text colour does not, and keeps losing to it as before. */
+.rk-header .rk-header__extension[data-variant='tinted'] {
+  background: var(--ds-color-primary-color-red-surface-tinted);
+}
+
+.rk-header__extension[data-variant='tinted'] {
+  color: var(--ds-color-neutral-text-default);
+}
+
+/* Force all text/elements inside tinted extension to dark for WCAG contrast.
+   Uses .rk-header parent to ensure higher specificity than data-color="primary" rules (0,4,0 > 0,3,0). */
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-label {
+  color: var(--ds-color-neutral-text-default);
+}
+
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-link {
+  color: var(--ds-color-neutral-text-default);
+}
+
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-content .ds-label {
+  color: var(--ds-color-neutral-text-default);
+}
+
+.rk-header .rk-header__extension[data-variant='tinted'] .rk-header__extension-divider {
+  background-color: var(--ds-color-neutral-border-subtle);
 }
 
 .rk-header__extension-content-wrapper {
@@ -98,18 +129,24 @@
   gap: var(--ds-size-4);
 }
 
-.rk-header__extension .ds-label {
+/* Label text color and size based on data-color */
+.rk-header__extension-content .ds-label {
   font-size: var(--ds-font-size-3);
-  color: inherit;
+}
+
+.rk-header[data-color] .rk-header__extension-content .ds-label {
+  color: var(--ds-color-base-contrast-default);
 }
 
 .rk-header__extension-divider {
   width: 1px;
   height: 18px;
-  background-color: var(--ds-color-border-default);
+  /* Default for primary (red background) */
+  background-color: rgba(247, 233, 232, 1);
 }
 
-.rk-header__extension:is([data-variant='primary'], [data-variant='neutral']) .rk-header__extension-divider {
+/* Divider follows the scope's contrast-subtle (light pink on red, etc.) */
+.rk-header[data-color] .rk-header__extension-divider {
   background-color: var(--ds-color-base-contrast-subtle);
 }
 
@@ -149,20 +186,6 @@
 
 /* Language link follows the scope's contrast color */
 .rk-header[data-color] .rk-header__language-link {
-  color: var(--ds-color-base-contrast-default);
-}
-
-/* In the extension (after the rules above, same specificity): text colours on surface-tinted. */
-.rk-header .rk-header__extension .rk-header__language-label {
-  color: var(--ds-color-text-default);
-}
-.rk-header .rk-header__extension .rk-header__language-link {
-  color: var(--ds-color-text-default);
-}
-.rk-header .rk-header__extension:is([data-variant='primary'], [data-variant='neutral']) .rk-header__language-label {
-  color: var(--ds-color-base-contrast-subtle);
-}
-.rk-header .rk-header__extension:is([data-variant='primary'], [data-variant='neutral']) .rk-header__language-link {
   color: var(--ds-color-base-contrast-default);
 }
 

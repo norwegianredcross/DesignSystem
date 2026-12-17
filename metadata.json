@@ -1740,7 +1740,7 @@
             "use": "primary-color-red"
           }
         ],
-        "description": "Theme scope for the header — any real `data-color` scope from the design\ntokens. The extension (top bar) keeps its own colour: see `extensionColor`.",
+        "description": "Theme scope for the header extension (top bar) — any real `data-color`\nscope from the design tokens. The extension background uses the scope's\nbase color with matching contrast text.",
         "defaultValue": "primary-color-red",
         "required": false
       },
@@ -1957,7 +1957,7 @@
       {
         "name": "extensionColor",
         "type": "'neutral' | 'primary' | 'tinted'",
-        "description": "Background of the header extension (top bar). By default, and with 'tinted', it is hoved-beige's `surface-tinted` (light pink, dark red-brown in dark mode), as in Figma. 'primary' and 'neutral' both give a dark red bar (hoved-beige `base-default`, light scheme) with white text.",
+        "description": "Background color variant for the header extension (top bar). 'tinted' uses a soft pink/red tinted background.",
         "defaultValue": null,
         "required": false
       },
