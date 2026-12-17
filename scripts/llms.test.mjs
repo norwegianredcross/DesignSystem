@@ -138,9 +138,10 @@ test('every export in src/index.ts is named in the llms files', () => {
 test('every phone number in the examples is in the fictional 6805 range', () => {
   const sep = '[ .\u00a0-]';
   const phone = new RegExp(
-    `(?<![\\d.-])(?:\\+47${sep}?)?[2-9](?:\\d{7}|\\d(?:${sep}\\d{2}){3}|\\d{2}${sep}\\d{2}${sep}\\d{3})(?![\\d.]|-\\d)`,
+    `(?<![\\d.-])(?:\\+47${sep}?)?[2-9](?:\\d{7}|\\d(?:${sep}\\d{2}){3}|\\d{2}${sep}\\d{2}${sep}\\d{3})(?!\\d|[.-]\\d)`,
     'g',
   );
+  assert.deepEqual('Ring 22 34 56 78. Org.nr. 1.234.567.890'.match(phone), ['22 34 56 78']);
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8').replace(/ (d|viewBox|points)="[^"]*"/g, '');
     for (const [number] of text.matchAll(phone)) {
