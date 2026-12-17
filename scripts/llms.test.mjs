@@ -20,6 +20,17 @@ test('llms.txt exists', () => {
   assert.ok(fs.existsSync('dist/llms.txt'), 'dist/llms.txt is missing: run npm run build');
 });
 
+test('setup.md and Storybook declare the font with the same metric overrides as src/fonts.css', () => {
+  const faces = (file) => fs.readFileSync(file, 'utf8').match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  const overrides = (face) => face.match(/[\w-]+-override:[^;]+;/g)?.join(' ');
+  const expected = overrides(faces('src/fonts.css')[0]);
+  assert.ok(expected, 'src/fonts.css has no metric overrides');
+  for (const file of ['dist/llms/setup.md', '.storybook/preview-head.html']) {
+    assert.ok(faces(file).length, `${file} has no @font-face`);
+    for (const face of faces(file)) assert.equal(overrides(face), expected, file);
+  }
+});
+
 test('every link in the llms files points to a file in dist/', () => {
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8');
