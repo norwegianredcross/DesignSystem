@@ -114,7 +114,7 @@ export const LegendAsHeading: Story = {
         </Fieldset.Legend>
         <Field>
           <Label id="address-line1-label" htmlFor="address-line1">Adresse</Label>
-          <Input id="address-line1" autoComplete="street-address" />
+          <Input id="address-line1" autoComplete="address-line1" />
         </Field>
         <Field>
           <Label id="zip-label" htmlFor="zip">Postnummer</Label>
