@@ -9,6 +9,8 @@
   them: `Alert` uses `info`, `Footer` and `ErrorSummaryLink` use `neutral`, and `Header` and `Donor` use
   `primary-color-red`. Set `data-color` on the component itself to change it. `Header`, `Footer` and `Donor`
   also use some red tokens directly, so they stay partly red inside another scale.
+- `Dialog`'s close button always uses `neutral`, whatever the dialog's scale. To change it, set
+  `closeButton={false}` and add your own `Button` with `command="close"` and `commandfor` set to the dialog's `id`.
 - `data-color-scheme` (`light`, `dark`, `auto`) sets light or dark mode. An element with `data-color-scheme`
   also goes back to the default scale `hoved-beige`, unless it has its own `data-color`: set both on the same
   element.
