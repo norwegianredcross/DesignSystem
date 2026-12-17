@@ -165,7 +165,9 @@ test('components.md says what every component is for, and lists every deprecated
   const values = section('Deprecated prop values, do not use');
   for (const c of JSON.parse(fs.readFileSync('metadata.json', 'utf8'))) {
     for (const p of c.props ?? []) {
-      for (const v of p.deprecatedValues ?? []) assert.match(values, new RegExp(`\`${c.componentName}\` \`${p.name}\`:.*'${v}'`), `${c.componentName} ${p.name} ${v}`);
+      for (const { value, use } of p.deprecatedValues ?? []) {
+        assert.match(values, new RegExp(`\`${c.componentName}\` \`${p.name}\`:.*'${value}'\` \\(use \`'${use}'\`\\)`), `${c.componentName} ${p.name} ${value}`);
+      }
     }
   }
 });

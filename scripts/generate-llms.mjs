@@ -324,7 +324,7 @@ fs.writeFileSync(
   path.join(OUT, 'components.md'),
   `# Components in ${pkg.name}@${pkg.version}
 
-What each component is for. Read its file before using it.
+What each component is for, in Norwegian from each component's docs. Read its file before using it.
 
 ${list(rows.filter((r) => r.status === 'stable').map((r) => `- ${link(r)}: ${r.purpose}`))}
 
@@ -343,7 +343,7 @@ ${list(deprecatedNames.map((n) => `- ${rowOf(n).main === n ? link(rowOf(n)) : co
 
 ## Deprecated prop values, do not use
 
-${list(deprecatedValues.map(([c, p, v]) => `- ${code(c)} ${code(p)}: ${v.map((x) => code(`'${x}'`)).join(', ')}${inFile(c, rowOf(c))}`))}
+${list(deprecatedValues.map(([c, p, v]) => `- ${code(c)} ${code(p)}: ${v.map((x) => `${code(`'${x.value}'`)} (use ${code(`'${x.use}'`)})`).join(', ')}${inFile(c, rowOf(c))}`))}
 
 ## Other exports
 
