@@ -15,12 +15,6 @@ const meta: Meta<typeof Avatar> = {
       description: 'The name of the person the avatar represents.',
       defaultValue: 'Ola Nordmann',
     },
-    variant: {
-      control: 'select',
-      options: ['circle', 'square'],
-      description: 'The shape of the avatar.',
-      defaultValue: 'circle',
-    },
     'data-color': {
       control: 'select',
       options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
@@ -32,10 +26,6 @@ const meta: Meta<typeof Avatar> = {
       options: ['xs', 'sm', 'md', 'lg'],
       description: 'Size of the avatar.',
       defaultValue: 'md',
-    },
-    initials: {
-      control: 'text',
-      description: 'Initials to display inside the avatar.',
     },
     children: {
       control: 'text',
