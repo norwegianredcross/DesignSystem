@@ -12,13 +12,15 @@ export interface DonorAmount {
   label: string;
 }
 
+const LEGACY_COLORS = { primary: 'primary-color-red' } as const;
+
 /**
  * @deprecated `'primary'` was a bespoke value that matched no real theme
  * scope, so it silently inherited the surrounding theme. It now maps to
  * `'primary-color-red'` and the alias will be removed in a later minor —
  * pass the real scope name instead.
  */
-export type DonorLegacyColor = 'primary';
+export type DonorLegacyColor = keyof typeof LEGACY_COLORS;
 
 export interface DonorProps {
   /**
@@ -327,7 +329,7 @@ export const Donor = ({
   // (buttons, tabs, links pick their colors from the scope's CSS variables).
   // The legacy 'primary' value matched no scope — it silently fell through to
   // the page theme — so it is aliased to the scope it always meant.
-  const colorScope = dataColor === 'primary' ? 'primary-color-red' : dataColor;
+  const colorScope = dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as DonorLegacyColor] : dataColor;
 
   return (
     <div className="rk-donor" data-color={colorScope}>

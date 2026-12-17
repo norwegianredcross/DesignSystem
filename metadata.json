@@ -1735,7 +1735,10 @@
         "name": "data-color",
         "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
         "deprecatedValues": [
-          "primary"
+          {
+            "value": "primary",
+            "use": "primary-color-red"
+          }
         ],
         "description": "Theme scope for the header extension (top bar) — any real `data-color`\nscope from the design tokens. The extension background uses the scope's\nbase color with matching contrast text.",
         "defaultValue": "primary-color-red",
@@ -2080,8 +2083,14 @@
         "name": "data-color",
         "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
         "deprecatedValues": [
-          "primary",
-          "additional"
+          {
+            "value": "primary",
+            "use": "primary-color-red"
+          },
+          {
+            "value": "additional",
+            "use": "additional-color-ocean"
+          }
         ],
         "description": "Theme scope for the main section — any real `data-color` scope from the\ndesign tokens. The background uses the scope's tinted background token.",
         "defaultValue": "neutral",
@@ -2822,7 +2831,10 @@
         "name": "data-color",
         "type": "'hoved-beige' | 'hoved-rosa' | 'hoved-mint' | 'hoved-lysebla' | 'hoved-neutral' | 'red-cta' | 'secondary-color-orange' | 'rust-main' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral' | 'secondary-color-warm-beige' | 'primary-color-red' | 'secondary-color-rust'",
         "deprecatedValues": [
-          "primary"
+          {
+            "value": "primary",
+            "use": "primary-color-red"
+          }
         ],
         "description": "Theme scope for the whole component — any real `data-color` scope from\nthe design tokens (same vocabulary as every other component).",
         "defaultValue": "primary-color-red",

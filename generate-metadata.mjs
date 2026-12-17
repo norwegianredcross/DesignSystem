@@ -83,10 +83,14 @@ const parsedMetadata = allComponentsInfo
   .map((component) => {
     console.log(`Processing: ${component.displayName}`);
 
-    // Deprecated data-color aliases (`export type FooterLegacyColor = 'primary'`) are left out of the
+    // Deprecated data-color aliases (`const LEGACY_COLORS = { primary: 'primary-color-red' }`) are left out of the
     // allowed values and listed in deprecatedValues, so the guide and llms files don't offer them.
-    const legacyColors = [...fs.readFileSync(component.filePath, 'utf8').matchAll(/export type \w+LegacyColor = ([^;]+);/g)]
-      .flatMap((m) => [...m[1].matchAll(/'([\w-]+)'/g)].map((v) => v[1]));
+    const source = fs.readFileSync(component.filePath, 'utf8');
+    const legacyMap = source.match(/const LEGACY_COLORS = \{([^}]+)\}/)?.[1] ?? '';
+    if (/export type \w+LegacyColor\b/.test(source) && !legacyMap) {
+      throw new Error(`${component.filePath}: a LegacyColor type needs a LEGACY_COLORS map with the scope to use instead`);
+    }
+    const legacyColors = [...legacyMap.matchAll(/(\w+): '([\w-]+)'/g)].map(([, value, use]) => ({ value, use }));
 
     const props = Object.values(component.props).map((prop) => {
       // docgen reports literal unions as type name "enum" with the actual
@@ -95,9 +99,9 @@ const parsedMetadata = allComponentsInfo
       const isLiteralUnion = prop.type.name === 'enum' && Array.isArray(prop.type.value);
       const values = isLiteralUnion ? prop.type.value.map((v) => String(v.value).replace(/"/g, "'")) : null;
       const deprecatedValues =
-        prop.name === 'data-color' && values ? legacyColors.filter((v) => values.includes(`'${v}'`)) : [];
+        prop.name === 'data-color' && values ? legacyColors.filter((v) => values.includes(`'${v.value}'`)) : [];
       const type = values
-        ? values.filter((v) => !deprecatedValues.includes(v.slice(1, -1))).join(' | ')
+        ? values.filter((v) => !deprecatedValues.some((d) => `'${d.value}'` === v)).join(' | ')
         : prop.type.name.replace(/"/g, "'");
       return {
         name: prop.name,

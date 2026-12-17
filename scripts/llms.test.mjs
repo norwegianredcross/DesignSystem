@@ -98,6 +98,15 @@ test('deprecation notes keep the replacement the types give', () => {
   assert.doesNotMatch(text, /\{@link/);
 });
 
+test('deprecated data-color values name the scope to use instead', () => {
+  const footer = fs.readFileSync('dist/llms/components/footer.md', 'utf8');
+  assert.match(footer, /`'primary'` \(use `'primary-color-red'`\)/);
+  assert.match(footer, /`'additional'` \(use `'additional-color-ocean'`\)/);
+  for (const f of ['header', 'donor']) {
+    assert.match(fs.readFileSync(`dist/llms/components/${f}.md`, 'utf8'), /`'primary'` \(use `'primary-color-red'`\)/, f);
+  }
+});
+
 test('empty elements stay empty, so CSS :empty still matches', () => {
   for (const file of llmsFiles()) {
     assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /<([a-z][\w-]*)\b[^>]*>\s+<\/\1>/, file);

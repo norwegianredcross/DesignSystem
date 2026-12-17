@@ -96,7 +96,7 @@ function formatPropLine(prop) {
     defaultNote = `, default ${d}`;
   }
   const deprecatedValues = prop.deprecatedValues?.length
-    ? ` (deprecated, ikke bruk: ${prop.deprecatedValues.map((v) => `'${v}'`).join(', ')})`
+    ? ` (deprecated, ikke bruk: ${prop.deprecatedValues.map((v) => `'${v.value}' (bruk '${v.use}')`).join(', ')})`
     : '';
   const note = `// ${optional}${defaultNote}: ${type}${deprecatedValues}`;
 

@@ -268,7 +268,7 @@ for (const [folder, ex] of folders) {
     for (const p of props) {
       // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
       const description = p.deprecatedValues
-        ? `${p.description ?? ''} Deprecated values, do not use: ${p.deprecatedValues.map((v) => code(`'${v}'`)).join(', ')}.`.trim()
+        ? `${p.description ?? ''} Deprecated values, do not use: ${p.deprecatedValues.map((v) => `${code(`'${v.value}'`)} (use ${code(`'${v.use}'`)})`).join(', ')}.`.trim()
         : p.description;
       md += `| ${code(p.name)}${p.required ? ' (required)' : ''} | ${code(cell(p.type))} | ${cell(p.defaultValue?.value ?? p.defaultValue)} | ${cell(description)} |\n`;
     }

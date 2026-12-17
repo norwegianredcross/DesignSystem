@@ -27,12 +27,14 @@ export interface HeaderSearchItem {
   path: string;
 }
 
+const LEGACY_COLORS = { primary: 'primary-color-red' } as const;
+
 /**
  * @deprecated `'primary'` was a bespoke value; it now maps to
  * `'primary-color-red'` and the alias will be removed in a later minor —
  * pass the real scope name instead.
  */
-export type HeaderLegacyColor = 'primary';
+export type HeaderLegacyColor = keyof typeof LEGACY_COLORS;
 
 export interface HeaderProps {
   /** Layout density. 'compact' renders a slimmer header with a transparent (non-boxed) logo area and reduced height — useful for documentation sites, dashboards or any app that wants a lighter top bar. Defaults to 'default'. */
@@ -322,7 +324,7 @@ export const Header = ({
       className="rk-header"
       data-enhanced={isEnhanced || undefined}
       style={{ '--rk-header-anchor': anchorName } as React.CSSProperties}
-      data-color={dataColor === 'primary' ? 'primary-color-red' : dataColor}
+      data-color={dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as HeaderLegacyColor] : dataColor}
       data-variant={variant}
       data-header-extension={showHeaderExtension || undefined}
     >

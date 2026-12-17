@@ -43,12 +43,14 @@ export interface LegalLink {
   href: string;
 }
 
+const LEGACY_COLORS = { primary: 'primary-color-red', additional: 'additional-color-ocean' } as const;
+
 /**
  * @deprecated `'primary'` and `'additional'` were bespoke values; they now map
  * to `'primary-color-red'` and `'additional-color-ocean'` and the aliases will
  * be removed in a later minor — pass the real scope name instead.
  */
-export type FooterLegacyColor = 'primary' | 'additional';
+export type FooterLegacyColor = keyof typeof LEGACY_COLORS;
 
 export interface FooterProps extends React.ComponentPropsWithoutRef<'footer'> {
   /**
@@ -158,12 +160,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
   // Legacy aliases map to the scopes their CSS always rendered as (the old
   // rules used the red and ocean tinted backgrounds). With a real scope on
   // the DOM, one scope-generic CSS rule covers every theme.
-  const colorScope =
-    dataColor === 'primary'
-      ? 'primary-color-red'
-      : dataColor === 'additional'
-        ? 'additional-color-ocean'
-        : dataColor;
+  const colorScope = dataColor && dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as FooterLegacyColor] : dataColor;
   const [isEnhanced, setIsEnhanced] = React.useState(false);
   React.useEffect(() => setIsEnhanced(true), []);
   const ownRef = React.useRef<HTMLElement | null>(null);
