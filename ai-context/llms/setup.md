@@ -18,7 +18,7 @@ import '{{name}}/styles';
 
 Plain HTML without a bundler: `dist/styles.css` imports the other files by package name, which a browser
 cannot resolve, so link the three files directly, in this order, and add the font yourself. The package does not
-ship one browser-ready file yet (bug 32966).
+ship one browser-ready file yet.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@digdir/designsystemet-css@{{digdirCss}}/dist/src/index.css">

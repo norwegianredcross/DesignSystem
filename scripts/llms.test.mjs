@@ -119,7 +119,8 @@ test('the hand-written files have no unfilled placeholders', () => {
 });
 
 test('npm pack ships every llms file', () => {
-  const [{ files }] = JSON.parse(execSync('npm pack --dry-run --json --ignore-scripts', { encoding: 'utf8' }));
+  const json = JSON.parse(execSync('npm pack --dry-run --json --ignore-scripts', { encoding: 'utf8' }));
+  const [{ files }] = Array.isArray(json) ? json : Object.values(json);
   const packed = new Set(files.map((f) => f.path));
   for (const file of llmsFiles()) assert.ok(packed.has(file), `${file} is not in the package`);
 });

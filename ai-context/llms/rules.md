@@ -6,7 +6,7 @@
   section) it recolours every component inside, buttons included. Give an inner component its own
   `data-color` when it should keep another scale. Exceptions today: `Header` and `Donor` set their own scale (red
   by default), and `Header`, `Footer` and `Donor` use some red tokens directly, so they stay partly red inside
-  another scale (bug 32595).
+  another scale.
 - `data-color-scheme` (`light`, `dark`, `auto`) sets light or dark mode. An element with `data-color-scheme`
   also goes back to the default scale `hoved-beige`, unless it has its own `data-color`: set both on the same
   element.
