@@ -573,6 +573,11 @@ token is a granular access token from the shared npm account
 Pipelines cannot be an npm trusted publisher. The old unscoped packages no
 longer accept tokens. The normal patch/minor/major version sequence continues.
 
+If publishing fails after the tag is pushed, publish that tag by hand:
+`git checkout v<version>`, `npm ci`, `npm run build`, then
+`npm publish --ignore-scripts` with a token for the `@norwegianredcross` scope
+(add `--tag next` for a prerelease).
+
 The migration lockfile resolves `@norwegianredcross/design-tokens@1.0.50` from
 the public npm registry. Use `npm ci` for the release checkout, followed by lint,
 token checks, typecheck and the full test suite; after the version bump,
