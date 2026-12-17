@@ -1,13 +1,10 @@
 // Drift rules the llms generator applies, kept here so they can be tested without a build.
 import fs from 'node:fs';
 import path from 'node:path';
+import { sanitize } from 'storybook/internal/csf';
 
 // Storybook's id for a title: 'Components/Radio/Advanced' → 'components-radio-advanced'.
-export const storybookId = (title) =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+export const storybookId = (title) => sanitize(title);
 
 export function storybookIds(dir = 'src') {
   return new Set(

@@ -150,6 +150,7 @@ test('examples: an example without its import fails the type-check', () => {
 
 test('llms: a Storybook link resolves only to a page that exists', () => {
   assert.equal(storybookId('Components/Radio/Advanced'), 'components-radio-advanced');
+  assert.equal(storybookId('Komponenter/Søk'), 'komponenter-søk');
   const ids = storybookIds();
   const docsIds = new Map([
     ['radio', 'components/radio.md'],

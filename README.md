@@ -403,6 +403,7 @@ Testing i dette repoet følger Norges Røde Kors' testpolicy og overordnede test
 
 - Stories er testene: hver offentlig komponent har en assertion-bærende kontraktstory i ekte nettleser, og komponenter med brukeradferd har risikobaserte interaksjonstester. Automatisk WCAG-sjekk inngår i begge nivåer (brudd feiler bygget).
 - Full regresjon (`npm test`) kjøres på hver pull request og hver push til `main` — ingenting merges eller publiseres utestet.
+- `npm run check:docs` sjekker eksemplene og påstandene i MDX-en, og `npm run build` stopper når llms-generatoren gir advarsler. Kjør begge lokalt før du pusher.
 - Feil meldes som Bug i Azure Boards (DesignPlatform); alvorlighetsgrad og reproduksjonssteg er påkrevd.
 
 ## Core Principles
