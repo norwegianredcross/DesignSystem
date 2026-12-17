@@ -10,7 +10,6 @@ import { publishedDeprecations } from './published-deprecations.mjs';
 import { DEPRECATED } from './deprecated-exports.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const base = `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/`;
 const llmsFiles = () =>
   ['dist/llms.txt', ...fs.readdirSync('dist/llms', { recursive: true }).map((f) => path.join('dist/llms', f))].filter((f) =>
     fs.statSync(f).isFile(),
@@ -31,15 +30,16 @@ test('setup.md and Storybook declare the font with the same metric overrides as 
   }
 });
 
-test('every link in the llms files points to a file in dist/', () => {
+test('links between the llms files are relative and resolve inside dist/', () => {
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8');
     for (const [, url] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-      if (url.startsWith('https://cdn.jsdelivr.net/npm/')) {
-        assert.ok(url.startsWith(base), `${file}: ${url} is not in ${base}`);
-        assert.ok(fs.existsSync(path.join('dist', url.slice(base.length))), `${file}: ${url} does not exist in dist/`);
-      } else if (!/^(https?:|mailto:|#)/.test(url)) {
-        assert.ok(fs.existsSync(path.join(path.dirname(file), url)), `${file}: ${url} does not exist next to it`);
+      // An absolute link to an llms file only works once that version is on the CDN, and points to its build.
+      assert.doesNotMatch(url, new RegExp(`^https?://.*${pkg.name}[^/]*/dist/llms`), `${file}: ${url} is absolute`);
+      if (!/^(https?:|mailto:|#)/.test(url)) {
+        const target = path.resolve(path.dirname(file), url);
+        assert.ok(target.startsWith(path.resolve('dist') + path.sep), `${file}: ${url} points outside dist/`);
+        assert.ok(fs.existsSync(target), `${file}: ${url} does not exist next to it`);
       }
     }
   }

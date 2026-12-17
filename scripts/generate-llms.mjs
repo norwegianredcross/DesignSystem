@@ -28,8 +28,8 @@ const webDir = 'node_modules/@digdir/designsystemet-web';
 
 const DIST = 'dist';
 const OUT = path.join(DIST, 'llms');
-// LLMS_BASE points the links at a local server when testing the output before a release.
-const BASE = process.env.LLMS_BASE ?? `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/llms`;
+// Links between the llms files are relative, so they work from node_modules, a packed tarball and jsDelivr alike.
+const CDN = `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/llms.txt`;
 
 // The published types, wherever package.json says they are.
 const typesFile = pkg.types;
@@ -284,14 +284,14 @@ for (const r of rows) {
   const f = path.join(OUT, r.file);
   const text = fs.readFileSync(f, 'utf8').replace(/\]\(\/docs\/([\w-]+?)--docs\)/g, (all, id) => {
     const target = resolveDocsLink(id, sbIds, docsIds);
-    if (target) return `](${BASE}/${target})`;
+    if (target) return `](${path.posix.relative(path.posix.dirname(r.file), target)})`;
     warnings.push(`${r.main}: link to Storybook page ${id}, which does not exist or has no file here`);
     return all;
   });
   fs.writeFileSync(f, text);
 }
 
-const link = (r) => `[${r.main}](${BASE}/${r.file})`;
+const link = (r, from = '') => `[${r.main}](${from}${r.file})`;
 const list = (status) =>
   rows
     .filter((r) => r.status === status)
@@ -330,19 +330,20 @@ fs.writeFileSync(
 > React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet ${digdirCssVersion} and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
 
 Read the version installed in the project (package.json or the lockfile) and use the llms.txt of that version:
-\`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`, or \`node_modules/${pkg.name}/dist/llms.txt\`.
+\`node_modules/${pkg.name}/dist/llms.txt\`, or \`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`.
+This file is ${CDN} on jsDelivr. The links below are relative to it.
 Do not invent components, props, classes, data attributes or tokens. These files list the components and their own props; native HTML attributes and the full token set are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
 
 ## Start here
 
-- [Setup](${BASE}/setup.md): install, peers, styles for React and plain HTML, icons, language
-- [Components](${BASE}/components.md): every export, with deprecated and experimental ones marked
-- [Colour scales](${BASE}/colors.md): the \`data-color\` values in this tokens version
-- [Rules](${BASE}/rules.md): how colour, scheme and size behave; your own layout; what not to override
+- [Setup](llms/setup.md): install, peers, styles for React and plain HTML, icons, language
+- [Components](llms/components.md): every export, with deprecated and experimental ones marked
+- [Colour scales](llms/colors.md): the \`data-color\` values in this tokens version
+- [Rules](llms/rules.md): how colour, scheme and size behave; your own layout; what not to override
 
 ## Components
 
-${rows.filter((r) => r.status !== 'deprecated').map((r) => `- ${link(r)}${r.status === 'experimental' ? ' (experimental)' : ''}`).join('\n')}
+${rows.filter((r) => r.status !== 'deprecated').map((r) => `- ${link(r, 'llms/')}${r.status === 'experimental' ? ' (experimental)' : ''}`).join('\n')}
 `,
 );
 
