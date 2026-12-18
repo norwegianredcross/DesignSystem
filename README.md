@@ -152,7 +152,7 @@ npm install @norwegianredcross/designsystem
 ```
 
 > Since 1.4.0 the library declares `@digdir/designsystemet-react` and
-> `@digdir/designsystemet-css` as peer dependencies (`^1.24.0`) and requires
+> `@digdir/designsystemet-css` as peer dependencies (`^1.26.0`) and requires
 > React `^18.3.1`. npm 7+ installs peers automatically; with older
 > setups install them alongside the package.
 
@@ -340,6 +340,18 @@ These still work, but Digdir removes them in the next major version:
 - `DialogTrigger` and `DialogTriggerContext`: use `<Button command="show-modal" commandfor="dialog-id">`, or `command="--show-non-modal"`.
 - `DropdownTrigger`, `DropdownTriggerContext`, `PopoverTrigger` and `PopoverTriggerContext`: use `<Button popovertarget="dropdown-id">`. For an inline popover trigger, use a `<button>` with `data-popover="inline"`.
 - `EXPERIMENTAL_AvatarStack`: use `AvatarStack`, which is stable in 1.24.
+
+## Migration notes (Designsystemet 1.26)
+
+`@digdir/designsystemet-react` and `@digdir/designsystemet-css` must now be
+`^1.26.0`. There are no API changes; apps on 1.24 or 1.25 upgrade with:
+
+```bash
+npm install @digdir/designsystemet-react@^1.26 @digdir/designsystemet-css@^1.26
+```
+
+The arrow on Popover and Tooltip no longer overlaps the content, and Link,
+SkipLink and Tooltip use system colours in forced-colors mode.
 
 ## Migration notes (Designsystemet 1.24)
 
