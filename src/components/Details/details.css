@@ -1,0 +1,111 @@
+/*
+ * Details from Figma (Core UI kit › Details, node 19963:97707), on top of Digdir's .ds-details.
+ * As in Digdir, variants, states and context set custom properties, and the rules read them. The one
+ * exception is the hover edge of the first row in a card, which is a box-shadow.
+ * Each row owns its top border, so rows of any variant can sit next to each other. Rows next to each other
+ * join with straight separators; only the outer corners of a group are rounded.
+ * Unlayered, so these rules beat Digdir's @layer ds.components.
+ */
+.ds-details {
+  --dsc-details-icon-url: url('../../assets/icons/details-plus.svg');
+  --dsc-details-icon-size: var(--ds-size-7);
+  --dsc-details-size: var(--ds-size-15);
+  --dsc-details-summary-background--hover: var(--ds-color-surface-hover);
+  --rk-details-border-color--hover: var(--ds-color-border-strong);
+  /* A closed default row is white on white, so only its top line shows, and it reads best straight */
+  --rk-details-border-radius-start: 0;
+  --rk-details-border-radius-end: var(--ds-border-radius-md);
+  /* 1 on an outer edge, 0 where the row meets another row */
+  --rk-details-rounded-start: 1;
+  --rk-details-rounded-end: 1;
+  /* <summary> sits in a slot of <details>, so `border-radius: inherit` would read the slot, not the row */
+  --rk-details-summary-border-radius-end: var(--rk-details-border-radius-end);
+  --rk-details-corner-start: calc(var(--rk-details-border-radius-start) * var(--rk-details-rounded-start));
+  --rk-details-corner-end: calc(var(--rk-details-border-radius-end) * var(--rk-details-rounded-end));
+  --rk-details-summary-corner-end: calc(var(--rk-details-summary-border-radius-end) * var(--rk-details-rounded-end));
+
+  border-block-start: var(--dsc-details-border-block-width) var(--dsc-details-border-block-style)
+    var(--dsc-details-border-color);
+  border-block-end: 0;
+  border-start-start-radius: var(--rk-details-corner-start);
+  border-start-end-radius: var(--rk-details-corner-start);
+  border-end-start-radius: var(--rk-details-corner-end);
+  border-end-end-radius: var(--rk-details-corner-end);
+
+  > :is(summary, u-summary) {
+    border-start-start-radius: var(--rk-details-corner-start);
+    border-start-end-radius: var(--rk-details-corner-start);
+    border-end-start-radius: var(--rk-details-summary-corner-end);
+    border-end-end-radius: var(--rk-details-summary-corner-end);
+    overflow-wrap: anywhere;
+  }
+
+  /* Plus and minus replace Digdir's chevron, so the icon does not turn */
+  > :is(summary, u-summary)::before {
+    rotate: none;
+  }
+
+  /* Supporting text under the title: <summary><span>Title <small>Supporting text</small></span></summary> */
+  > :is(summary, u-summary) small {
+    display: block;
+    margin-block-start: calc(var(--ds-size-3) / 2);
+    font-size: var(--ds-body-xs-font-size);
+    line-height: var(--ds-body-xs-line-height);
+    letter-spacing: var(--ds-body-xs-letter-spacing);
+  }
+}
+
+.ds-details[open] {
+  --dsc-details-icon-url: url('../../assets/icons/details-minus.svg');
+  --rk-details-border-radius-start: var(--ds-border-radius-lg);
+  --rk-details-border-radius-end: var(--ds-border-radius-lg);
+  --rk-details-summary-border-radius-end: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* :where() keeps this below the card rules, so a card with its own radius keeps it on hover */
+  .ds-details:where(:has(> :is(summary, u-summary):hover)) {
+    --rk-details-border-radius-start: var(--ds-border-radius-lg);
+    --dsc-details-border-color: var(--rk-details-border-color--hover);
+  }
+}
+
+/* Tinted: the row's background shows its corners, so all of them are round, top and bottom alike */
+.ds-details:where([data-variant='tinted'], .ds-card[data-variant='tinted'] > *) {
+  --rk-details-border-radius-start: var(--ds-border-radius-lg);
+  --rk-details-border-radius-end: var(--ds-border-radius-lg);
+}
+
+.ds-details:where([data-variant='tinted'], .ds-card[data-variant='tinted'] > *)[open] {
+  --dsc-details-summary-background--hover: var(--ds-color-surface-active);
+}
+
+/* Rows next to each other form one group: the corners where they meet stay square */
+.ds-details + .ds-details {
+  --rk-details-rounded-start: 0;
+}
+
+.ds-details:has(+ .ds-details) {
+  --rk-details-rounded-end: 0;
+}
+
+/*
+ * In a card, the card's border is the first row's top edge, and the outer rows follow the card's corners
+ * so the card does not clip their focus ring. Digdir removes the first row's top border too, but its
+ * layered rule loses to the border above.
+ */
+:where(.ds-card) > .ds-details:first-child {
+  --rk-details-border-radius-start: var(--dsc-card-border-radius);
+  --dsc-details-border-block-width: 0;
+}
+
+:where(.ds-card) > .ds-details:last-child:not([open]) {
+  --rk-details-border-radius-end: var(--dsc-card-border-radius);
+}
+
+/* With no top border of its own, the first row in a card draws its hover edge inside the summary */
+@media (hover: hover) and (pointer: fine) {
+  :where(.ds-card) > .ds-details:first-child > :is(summary, u-summary):hover:not(:focus-visible) {
+    box-shadow: inset 0 var(--ds-border-width-default) 0 0 var(--rk-details-border-color--hover);
+  }
+}

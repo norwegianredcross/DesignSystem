@@ -3,6 +3,9 @@ import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
 import { Details, DetailsProps } from './index';
+import { Card } from '../Card';
+import { Paragraph } from '../Paragraph';
+import { Link } from '../Link';
 
 const meta: Meta<typeof Details> = {
   title: 'Components/Details',
@@ -21,6 +24,7 @@ const meta: Meta<typeof Details> = {
       description: 'Changes color for descendant Designsystemet components.',
       defaultValue: 'neutral',
     },
+    variant: { control: 'select', options: ['default', 'tinted'] },
     open: {
       control: 'boolean',
       description: 'Controls the open/closed state.',
@@ -68,7 +72,7 @@ export const DefaultOpen: Story = {
     </Details>
   ),
   args: {
-    open: true,
+    defaultOpen: true,
   },
   name: 'Default (Open)',
 };
@@ -88,7 +92,7 @@ export const LargeRust: Story = {
   args: {
     'data-size': 'lg',
     'data-color': 'secondary-color-rust',
-    open: false,
+    defaultOpen: false,
   },
   name: 'Large Size, secondary-color-rust',
 };
@@ -243,4 +247,82 @@ export const TestControlledOpen: Story = {
     expect(content).toBeVisible();
     await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(2));
   },
+};
+
+
+export const TintedGroup: Story = {
+  name: 'Tinted Group',
+  args: { variant: 'tinted' },
+  render: ({ variant, ...args }) => (
+    <Card data-variant={variant}>
+      <Details {...args}>
+        <Details.Summary>Hvordan blir jeg frivillig?</Details.Summary>
+        <Details.Content>Ta kontakt med din lokalforening. Vi finner en aktivitet som passer interessene og tiden din.</Details.Content>
+      </Details>
+      <Details {...args} defaultOpen>
+        <Details.Summary>Trenger jeg erfaring for å være med?</Details.Summary>
+        <Details.Content>
+          <Paragraph>Du trenger ingen erfaring. Du får opplæring og støtte fra andre frivillige.</Paragraph>
+          <Link href="https://www.rodekors.no/">Les om opplæringen</Link>
+        </Details.Content>
+      </Details>
+      <Details {...args}>
+        <Details.Summary>Hvor mye tid må jeg sette av?</Details.Summary>
+        <Details.Content>Det varierer mellom aktivitetene. Avtal med lokalforeningen hva som passer for deg.</Details.Content>
+      </Details>
+    </Card>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = canvasElement.querySelectorAll('details');
+    const first = rows[0]!.querySelector('summary')!;
+    const middle = rows[1]!.querySelector('summary')!;
+    const closedIcon = getComputedStyle(first, '::before').maskImage;
+    const openIcon = getComputedStyle(middle, '::before').maskImage;
+    expect(closedIcon).not.toBe('none');
+    expect(openIcon).not.toBe('none');
+    expect(closedIcon).not.toBe(openIcon);
+    expect(getComputedStyle(middle).borderTopLeftRadius).toBe('0px');
+    expect(getComputedStyle(rows[0]!).backgroundColor).toBe(getComputedStyle(rows[1]!).backgroundColor);
+  },
+};
+
+export const TintedWithoutFrame: Story = {
+  name: 'Tinted Without Frame',
+  render: (args) => (
+    <div>
+      <Details {...args} variant="tinted">
+        <Details.Summary>Hvordan blir jeg frivillig?</Details.Summary>
+        <Details.Content>Ta kontakt med din lokalforening for å finne en aktivitet.</Details.Content>
+      </Details>
+      <Details {...args} variant="tinted" defaultOpen>
+        <Details.Summary>Hvem kan delta?</Details.Summary>
+        <Details.Content>Alle er velkomne. Vi finner en oppgave som passer deg.</Details.Content>
+      </Details>
+      <Details {...args} variant="tinted">
+        <Details.Summary>Hva skjer etter at jeg melder meg?</Details.Summary>
+        <Details.Content>Lokalforeningen tar kontakt og inviterer deg til en samtale.</Details.Content>
+      </Details>
+    </div>
+  ),
+};
+
+export const SizesAndSupportingText: Story = {
+  name: 'Sizes And Supporting Text',
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 'var(--ds-size-6)' }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <div key={size} data-size={size}>
+          <Details {...args} variant="tinted">
+            <Details.Summary>
+              <span>
+                Hvordan kan jeg bidra som frivillig i lokalforeningen når jeg har begrenset tid?
+                <small>Finn en aktivitet som passer deg.</small>
+              </span>
+            </Details.Summary>
+            <Details.Content>Du bestemmer selv hvor mye tid du ønsker å bidra med. Snakk med lokalforeningen om mulighetene.</Details.Content>
+          </Details>
+        </div>
+      ))}
+    </div>
+  ),
 };

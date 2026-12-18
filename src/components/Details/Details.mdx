@@ -32,6 +32,26 @@ import { Card, Details } from '@norwegianredcross/designsystem';
 </Card>
 ```
 
+### Uten React
+
+Samme utseende med vanlig HTML og stilarket fra `@norwegianredcross/designsystem/styles`, også uten JavaScript:
+
+```html
+<details class="ds-details">
+  <summary>Tittel for seksjonen</summary>
+  <div>Dette er innholdet som kan utvides.</div>
+</details>
+
+<!-- Tonet gruppe med ramme -->
+<div class="ds-card" data-variant="tinted">
+  <details class="ds-details">…</details>
+  <details class="ds-details" open>…</details>
+</div>
+
+<!-- Tonet rad uten ramme -->
+<details class="ds-details" data-variant="tinted">…</details>
+```
+
 #### `Details` fungerer som et sammenleggbart område. Du kan bruke den alene eller inni andre komponenter som `Card` for å organisere innhold visuelt.
 
 ---
@@ -45,13 +65,32 @@ import { Card, Details } from '@norwegianredcross/designsystem';
 
 ### Åpen som standard
 
-#### Du kan starte `Details` i åpen tilstand ved å sette `open: true`.
+Bruk `defaultOpen` for å starte med åpent innhold. `open` brukes sammen med `onToggle` når applikasjonen styrer tilstanden.
 <Canvas of={DetailsStories.DefaultOpen} />
 
 ### Med størrelse og farge
 
 #### Bruk `data-size` og `data-color` for å tilpasse stil etter temaet ditt.
 <Canvas of={DetailsStories.LargeRust} />
+
+### Tinted
+
+Sett `data-variant="tinted"` på `Card` for en sammenhengende gruppe med ramme. Bruk `variant="tinted"` på hver `Details` uten ramme. Rader som står inntil hverandre blir én gruppe med rette skiller, og bare ytterhjørnene er avrundet. I et kort følger første og siste rad kortets hjørner. Skal radene stå hver for seg med avstand, legg hver `Details` i sin egen beholder. Bare overskriftsraden endrer bakgrunn ved hover.
+
+<Canvas of={DetailsStories.TintedGroup} />
+<Canvas of={DetailsStories.TintedWithoutFrame} />
+
+### Størrelser og støttetekst
+
+Legg tittelen og støtteteksten i ett `<span>`, med støtteteksten i `<small>`. Det samme fungerer i ren HTML:
+
+```html
+<summary><span>Tittel <small>Støttetekst</small></span></summary>
+```
+
+Hold støtteteksten kort: den blir en del av navnet som skjermlesere leser opp.
+
+<Canvas of={DetailsStories.SizesAndSupportingText} />
 
 ---
 
@@ -76,8 +115,10 @@ import { Card, Details } from '@norwegianredcross/designsystem';
 #### `Details` er bygd med fokus på tilgjengelighet og følger HTML `<details>`- og `<summary>`-mønsteret.
 
 * **Tastaturnavigasjon:** Bruk <kbd>Space</kbd> eller <kbd>Enter</kbd> for å åpne og lukke komponenten.  
-* **Visuell indikator:** Chevron-ikonet står til venstre for å være lettere å se for brukere med begrenset synsfelt.  
+* **Visuell indikator:** Pluss viser lukket innhold, minus viser åpent innhold. Uten CSS brukes nettleserens egen markør.
 * **Interaktivitet:** Ikke legg andre interaktive elementer i `Details.Summary`. Hele raden skal være klikkbar.
 
 Safari og Firefox støtter per i dag ikke animert åpning/lukking.  
 Se [interpolate-size](https://developer.mozilla.org/en-US/docs/Web/CSS/interpolate-size) for mer informasjon.
+
+Serverrendret `Details` kan åpnes og lukkes uten JavaScript, også uten CSS. Bruk de flate eksportene `DetailsSummary` og `DetailsContent` når du komponerer i en React-serverkomponent.

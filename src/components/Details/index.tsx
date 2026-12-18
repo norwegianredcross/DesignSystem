@@ -8,7 +8,7 @@ import {
   DetailsSummary as DigDirDetailsSummary,
   type DetailsSummaryProps as DigDirDetailsSummaryProps,
 } from '@digdir/designsystemet-react';
-
+import './details.css';
 
 /**
  * Details-komponent for å vise/skjule innhold.

@@ -36,6 +36,9 @@ const STORIES = [
   'components-textfield--affix-states',
   'components-avatarstack--default',
   'components-avatarstack--fixed',
+  'components-details--default-open',
+  'components-details--tinted-group',
+  'components-details--tinted-without-frame',
 ];
 
 // Skjemaet settes som Storybook-GLOBAL, ikke som attributt på <html>:
