@@ -350,8 +350,17 @@ These still work, but Digdir removes them in the next major version:
 npm install @digdir/designsystemet-react@^1.26 @digdir/designsystemet-css@^1.26
 ```
 
-The arrow on Popover and Tooltip no longer overlaps the content, and Link,
-SkipLink and Tooltip use system colours in forced-colors mode.
+What you may notice:
+
+- `List` shows its bullets and numbers even when a CSS reset such as Tailwind
+  Preflight sets `list-style: none`.
+- The arrow on `Popover` and `Tooltip` no longer overlaps the content.
+- `Tooltip` takes its `data-color` from the nearest ancestor.
+- A modal `Dialog` only sets `overflow: hidden` on `body` in Safari; other
+  browsers stop the page scrolling on their own.
+- `Link`, `SkipLink` and `Tooltip` use system colours in forced-colors mode.
+- New helper class `ds-focus--hide` hides the focus ring on an element whose
+  parent shows focus for it.
 
 ## Migration notes (Designsystemet 1.24)
 
