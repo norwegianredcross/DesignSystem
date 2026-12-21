@@ -210,6 +210,19 @@ export const TestErrorAboveFields: Story = {
     probe.remove();
     expect(color('Beløpet må være minst 1 000 kr')).toBe(danger);
     expect(color('Feilmelding under feltene')).toBe(danger);
+
+    // Read once: the message describes each field but is not part of the group's name
+    const message = canvas.getByText('Beløpet må være minst 1 000 kr');
+    const group = message.closest('fieldset') as HTMLFieldSetElement;
+    const legend = within(group).getByText('Velg ønsket beløp');
+    await waitFor(() => {
+      expect(message).toHaveAttribute('id');
+      for (const radio of within(group).getAllByRole('radio')) {
+        expect(radio.getAttribute('aria-describedby') ?? '').toContain(message.id);
+      }
+      expect(group.getAttribute('aria-labelledby')).toBe(legend.id);
+    });
+    expect(canvas.getAllByRole('group', { name: 'Velg ønsket beløp' })).toContain(group);
   },
 };
 

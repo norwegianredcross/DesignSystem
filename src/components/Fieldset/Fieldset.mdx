@@ -48,7 +48,7 @@ import { Fieldset, Field, Label, Textfield, Textarea } from '@norwegianredcross/
 
 Når du bruker `Fieldset`, start med en tydelig `Fieldset.Legend` som beskriver hva gruppen inneholder (f.eks. et spørsmål eller en seksjonstittel). Legg gjerne til `Fieldset.Description` for kort hjelpetekst.
 
-En `ValidationMessage` kan stå over eller etter feltene. Bruker du `Fieldset.Description`, setter du meldingen etter beskrivelsen. Meldingen beholder fargen for statusen den har.
+En `ValidationMessage` kan stå over eller etter feltene. Bruker du `Fieldset.Description`, setter du meldingen etter beskrivelsen. Meldingen beholder fargen for statusen den har, og skjermlesere leser den én gang, sammen med feltene. Uten React setter du `aria-labelledby` på `<fieldset>` til id-en til `<legend>` (og beskrivelsen), slik at meldingen ikke blir en del av gruppens navn.
 
 **Passer til**
 - å gruppere flere relaterte `Radio`- eller `Checkbox`‑valg
