@@ -38,7 +38,7 @@ const meta: Meta<typeof Field> = {
     'data-color': {
       control: 'select',
       options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
-      description: 'Changes color for descendant Designsystemet components.',
+      description: 'Text fields, Select and Textarea stay neutral; data-color only colours focus and checked controls.',
     },
     children: {
       control: false,
