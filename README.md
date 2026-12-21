@@ -291,7 +291,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
 ## AI-Assisted Development
 
-Every version of the package ships `dist/llms.txt` for AI assistants (Claude Code, Cursor, etc.): it links
+Releases after 2.0.0 ship `dist/llms.txt` for AI assistants (Claude Code, Cursor, etc.): it links
 setup, rules, colours, tokens and one file per component, generated from that version's source. Read it from
 `node_modules/@norwegianredcross/designsystem/dist/llms.txt`, or on jsDelivr:
 
