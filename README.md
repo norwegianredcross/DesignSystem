@@ -76,13 +76,13 @@ reviewed component appearance changes.
 - **Public documentation** belongs in the design portal ([designsystem.lunix.cloud](https://designsystem.lunix.cloud/), code in the `designportal` repository in Azure DevOps). It owns authored component guidance, design direction, guides, tokens documentation and release-note presentation.
 - **[Storybook workbench](https://storybook.lunix.cloud/)** is a development and test tool: component states, controls, interaction tests and accessibility checks.
 
-Existing app pages, MDX references and published context URLs remain available until the portal can serve their replacements. Component source comments and generated metadata stay tied to the library; the portal consumes that contract.
+Existing app pages and MDX references remain available until the portal can serve their replacements. Component source comments and the generated llms files stay tied to the library; the portal consumes that contract.
 
 ### Build ownership
 
 - `npm run build` uses the root `vite.config.ts` to produce the npm package, declarations and styles in `dist/`.
 - Storybook and its three browser-test projects share `.storybook/vite.config.ts`, which contains React tooling only. They must not run the package's declaration generator or change its build output.
-- `npm run build-storybook` continues publishing the guide, metadata and manifest together for existing consumers. This compatibility endpoint is separate from ownership of authored portal content.
+- `npm run build-storybook` also publishes `CHANGELOG.md`, which the portal renders as "Hva er nytt".
 - `npm run build:app` continues building the legacy documentation app until its removal is complete.
 
 ## Overview
@@ -291,40 +291,13 @@ export default function App({ Component, pageProps }: AppProps) {
 
 ## AI-Assisted Development
 
-For AI assistants (Claude Code, Cursor, etc.) working with this design system, an AI Design System Guide is available:
+Every version of the package ships `dist/llms.txt` for AI assistants (Claude Code, Cursor, etc.): it links
+setup, rules, colours, tokens and one file per component, generated from that version's source. Read it from
+`node_modules/@norwegianredcross/designsystem/dist/llms.txt`, or on jsDelivr:
 
-**Direct URL:**
 ```
-https://storybook.lunix.cloud/AI_DESIGN_SYSTEM_GUIDE.md
+https://cdn.jsdelivr.net/npm/@norwegianredcross/designsystem@<version>/dist/llms.txt
 ```
-
-### Fetching the Guide
-
-```bash
-# macOS/Linux/Git Bash
-curl -o AI_DESIGN_SYSTEM_GUIDE.md https://storybook.lunix.cloud/AI_DESIGN_SYSTEM_GUIDE.md
-
-# Windows PowerShell
-Invoke-WebRequest -Uri "https://storybook.lunix.cloud/AI_DESIGN_SYSTEM_GUIDE.md" -OutFile "AI_DESIGN_SYSTEM_GUIDE.md"
-```
-
-### Related Resources
-
-- **Component Metadata**: https://storybook.lunix.cloud/metadata.json
-- **AI Context Manifest**: https://storybook.lunix.cloud/ai-context.manifest.json
-- **Design Tokens**: https://cdn.jsdelivr.net/npm/@norwegianredcross/design-tokens/design-tokens-build/theme.css
-- **Repository**: https://dev.azure.com/RedCrossNorway/DesignPlatform/_git/DesignSystem (public read-only copy: https://github.com/norwegianredcross/DesignSystem)
-
-### Published Context Bundle
-
-The Storybook publish step ships four downstream-facing artifacts together:
-
-- `AI_DESIGN_SYSTEM_GUIDE.md`
-- `metadata.json`
-- `ai-context.manifest.json`
-- `CHANGELOG.md` (rendered as "Hva er nytt" by the documentation site)
-
-The guide remains the main human-readable reference. The manifest is additive and exists so downstream repos can refresh local rules and detect drift without scraping the full guide.
 
 ---
 
@@ -602,7 +575,6 @@ If publishing fails after the tag is pushed, publish that tag by hand:
 The migration lockfile resolves `@norwegianredcross/design-tokens@1.0.50` from
 the public npm registry. Use `npm ci` for the release checkout, followed by lint,
 token checks, typecheck and the full test suite; after the version bump,
-`npm run generate-metadata`, `npm run update-ai-guide-components`,
-`npm run generate-ai-context-manifest`, the package build, `npm run check:docs`
+the package build, `npm run check:docs`
 and `npm run test:packaging`. Local tarball testing alone does not replace a clean
 installation of the registry dependencies.

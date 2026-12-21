@@ -1,4 +1,4 @@
-// Type-checks every ```tsx block in the .mdx under src and in AI_DESIGN_SYSTEM_GUIDE.md against src/index.ts, so a
+// Type-checks every ```tsx block in the .mdx under src against src/index.ts, so a
 // copied example compiles.
 // An example imports what it uses. Loose JSX is wrapped in a component on the same lines, so an error's line
 // number is the line in the .mdx.
@@ -36,8 +36,7 @@ export const exampleFiles = () =>
   fs
     .readdirSync('src', { recursive: true })
     .filter((f) => f.endsWith('.mdx'))
-    .map((f) => path.join('src', f))
-    .concat('AI_DESIGN_SYSTEM_GUIDE.md');
+    .map((f) => path.join('src', f));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -103,5 +102,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(`\nThe tsx examples do not type-check (generated in ${OUT}).`);
     process.exit(1);
   }
-  console.log(`✅ ${origin.size} tsx examples in the .mdx and the AI guide type-check`);
+  console.log(`✅ ${origin.size} tsx examples in the .mdx type-check`);
 }

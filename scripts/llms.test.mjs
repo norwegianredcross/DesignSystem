@@ -12,6 +12,7 @@ import { DEPRECATED } from './deprecated-exports.mjs';
 import { numberSvgs } from './llms-drift.mjs';
 import { contrast, contrastSection, readTokens } from './llms-tokens.mjs';
 import { compileTsx, tsxModules, typeModules } from './llms-tsx.mjs';
+import { readComponentProps } from './llms-props.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const llmsFiles = () =>
@@ -211,9 +212,9 @@ test('components.md says what every component is for, and lists every deprecated
   // Deprecated exports are only in that list, not with the components to use.
   const stable = text.split('\n## ')[0];
   for (const name of DEPRECATED) assert.doesNotMatch(stable, new RegExp(`\\[${name}\\]`), `${name} is listed as stable`);
-  // Every data-color value metadata.json marks deprecated.
+  // Every data-color value the source marks deprecated.
   const values = section('Deprecated prop values, do not use');
-  for (const c of JSON.parse(fs.readFileSync('metadata.json', 'utf8'))) {
+  for (const c of readComponentProps().values()) {
     for (const p of c.props ?? []) {
       for (const { value, use } of p.deprecatedValues ?? []) {
         assert.match(values, new RegExp(`\`${c.componentName}\` \`${p.name}\`:.*'${value}'\` \\(use \`'${use}'\`\\)`), `${c.componentName} ${p.name} ${value}`);

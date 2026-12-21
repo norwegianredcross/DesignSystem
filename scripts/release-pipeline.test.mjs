@@ -23,18 +23,12 @@ const step = (pattern) => {
   return found[0];
 };
 
-test('every mode bumps, regenerates the AI artefacts, builds and checks before it pushes or publishes', () => {
+test('every mode bumps, builds and checks before it pushes or publishes', () => {
   const bump = step(/^\s*npm version /m);
   assert.match(bump.text, /^\s*npm version "\$\{\{ parameters\.bump \}\}" /m, 'release and dry-run bump');
   assert.match(bump.text, /^\s*npm version "pre\$\{\{ parameters\.bump \}\}" /m, 'prerelease bumps');
-  const generators = step(/^\s*npm run generate-metadata$/m);
-  const generated = ['generate-metadata', 'update-ai-guide-components', 'generate-ai-context-manifest'].map((name) =>
-    generators.text.search(new RegExp(`^\\s*npm run ${name}$`, 'm')),
-  );
-  assert.ok(generated.every((at, i) => at !== -1 && (!i || generated[i - 1] < at)), 'all three AI generators run, in order');
   const order = [
     bump,
-    generators,
     step(/^\s*- script: npm run build$/m),
     step(/^\s*- script: npm run check:docs$/m),
     step(/^\s*- script: npm run test:packaging$/m),

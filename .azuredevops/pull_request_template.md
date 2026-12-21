@@ -12,7 +12,6 @@
 - [ ] Tilgjengelighet verifisert (a11y-addon feiler ikke)
 - [ ] Visuelt verifisert i Storybook (lys/mørk modus) — skjermbilde vedlagt ved visuelle endringer
 - [ ] Breaking changes er flagget i tittelen (`!`) og beskrevet under
-- [ ] AI-kontekstartefakter regenerert ved API-endringer (`npm run generate-metadata && npm run update-ai-guide-components && npm run generate-ai-context-manifest`)
 
 ## Akseptert risiko / kjente begrensninger
 

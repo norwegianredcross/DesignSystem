@@ -23,7 +23,7 @@ Kvalitet er et felles ansvar; testing er ikke en fase til slutt, men en del av h
 
 - Komponentkrav: Storybook-stories og MDX-dokumentasjon per komponent
 - Designgrunnlag: «Design retning»-boarden i Figma og `@norwegianredcross/design-tokens`
-- API-kontrakt: `metadata.json` (genereres fra koden) og `AI_DESIGN_SYSTEM_GUIDE.md`
+- API-kontrakt: de publiserte typene og `dist/llms/**` (genereres fra koden)
 - Digdir Designsystemet som underliggende leverandørdokumentasjon
 
 ## 4. Testnivåer (jf. praksisguiden kap. 4.1)
@@ -137,7 +137,6 @@ Kanariens `upstream-latest`-legg rapporterer fortsatt ukentlig hva nyeste
 - [ ] PR er godkjent av maintainer (akseptanse)
 - [ ] Kjente feil er registrert som Bug i Azure Boards; akseptert risiko står i PR-beskrivelsen
 - [ ] Breaking changes er flagget (`!` i commit / PR-tittel) og beskrevet
-- [ ] AI-kontekstartefakter er regenerert ved API-endringer (`metadata.json`, guide, manifest)
 
 **Produksjonssetting (npm-release):**
 - [ ] Release-workflow kjøres kun fra grønn `main`

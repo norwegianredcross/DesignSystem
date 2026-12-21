@@ -72,10 +72,7 @@
     "prepack": "npm run build",
     "dev": "storybook dev -p 6006",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "npm run generate-metadata && npm run update-ai-guide-components && npm run generate-ai-context-manifest && storybook build --output-dir storybook-build && node scripts/copy-ai-artifacts.mjs",
-    "generate-metadata": "node generate-metadata.mjs",
-    "update-ai-guide-components": "node update-ai-guide-components.mjs",
-    "generate-ai-context-manifest": "node generate-ai-context-manifest.mjs",
+    "build-storybook": "storybook build --output-dir storybook-build && node scripts/copy-changelog.mjs",
     "generate-llms": "node scripts/generate-llms.mjs",
     "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots"

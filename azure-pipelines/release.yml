@@ -126,16 +126,6 @@ jobs:
           echo "##vso[task.setvariable variable=NEW_VERSION]$NEW"
         displayName: Versjonsbump
 
-      # AI-artefaktene bærer pakkeversjonen, og llms-generatoren leser
-      # metadata.json; de lages derfor før bygget, så pakken og release-
-      # commiten får de samme.
-      - bash: |
-          set -euo pipefail
-          npm run generate-metadata
-          npm run update-ai-guide-components
-          npm run generate-ai-context-manifest
-        displayName: AI-artefakter for den nye versjonen
-
       # Bygg og sjekk etter bumpen: llms-filene har versjonen i lenkene og front
       # matter, så det er den nye versjonen som må sjekkes før noe pushes.
       - script: npm run build
@@ -166,8 +156,6 @@ jobs:
               fi
             displayName: Changelog
 
-          # AI-artefaktene er laget for den nye versjonen over; uten dem i
-          # commiten feiler artefakt-sjekken på hver branch kuttet fra main.
           # Azure Repos støtter ikke `git push --atomic`, så main og taggen
           # pushes hver for seg – main først. Har main flyttet seg siden
           # kjøringen startet, avvises den som non-fast-forward og ingenting
@@ -177,7 +165,7 @@ jobs:
               set -euo pipefail
               git config user.name "$(Build.RequestedFor)"
               git config user.email "$(Build.RequestedForEmail)"
-              git add package.json package-lock.json CHANGELOG.md metadata.json AI_DESIGN_SYSTEM_GUIDE.md ai-context.manifest.json
+              git add package.json package-lock.json CHANGELOG.md
               git commit -m "chore(release): v$(NEW_VERSION)"
               git tag -a "v$(NEW_VERSION)" -m "v$(NEW_VERSION)"
               git push origin HEAD:refs/heads/main

@@ -77,7 +77,7 @@ export function publishedDocs(typesFile) {
 
 // Own props of a component export, from the published types: for exports react-docgen gives no record for, such as
 // Digdir re-exports (CardBlock) and compound members (FieldCounter). Props from React's and the DOM's own types are
-// left out, as they are in metadata.json.
+// left out, as react-docgen leaves them out (scripts/llms-props.mjs).
 export function publishedProps(typesFile, names) {
   const program = ts.createProgram([typesFile], OPTIONS);
   const checker = program.getTypeChecker();

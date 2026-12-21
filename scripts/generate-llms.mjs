@@ -2,7 +2,7 @@
 //   exports      src/index.ts
 //   deprecated   scripts/deprecated-exports.mjs, with the replacement from @deprecated in the published types
 //                (read with the TypeScript compiler, scripts/published-deprecations.mjs)
-//   props        metadata.json
+//   props        the component source, read with react-docgen-typescript (scripts/llms-props.mjs)
 //   prose        the component .mdx
 //   HTML         every example story rendered on the server, i.e. what a page without JavaScript gets;
 //                Aksel icons are named instead of repeated, other SVG (logos, spinner, graphics) is kept
@@ -10,6 +10,7 @@
 // Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
 import fs from 'node:fs';
 import ts from 'typescript';
+import { readComponentProps } from './llms-props.mjs';
 import postcss from 'postcss';
 import path from 'node:path';
 import { createServer } from 'vite';
@@ -69,14 +70,14 @@ for (const m of fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type
 const otherExports = [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/(?!components\/)([^']+)'/g)]
   .map(([, isType, names, from]) => `- ${isType ? 'Types ' : ''}${names.split(',').map((s) => `\`${s.trim()}\``).filter((s) => s !== '``').join(', ')} (from \`src/${from}\`)`)
   .join('\n');
-const metadata = new Map(readJson('metadata.json').map((c) => [c.componentName, c]));
+const metadata = readComponentProps();
 const theme = fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css', 'utf8');
 const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map((m) => m[1]))];
 
 // @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
 const deprecation = publishedDeprecations(typesFile);
 const docs = publishedDocs(typesFile);
-// Props from the published types, for every component export: they fill in what metadata.json lacks (exports
+// Props from the published types, for every component export: they fill in what the source's props lack (exports
 // react-docgen has no record for, such as CardBlock, and props such as a required `children` it leaves out).
 // Compound members without a flat export of their own (Suggestion.List) get their own props table.
 const flatValues = new Set([...folders.values()].flatMap((f) => f.values));
@@ -554,7 +555,7 @@ for (const [folder, ex] of folders) {
 
   const memberNames = ex.values.flatMap((v) => memberOnly.get(v) ?? []);
   for (const name of [main, ...ex.values.filter((v) => v !== main), ...memberNames]) {
-    // metadata.json first, then the props it lacks from the published types (a required children). A prop only
+    // The source's props first, then the props they lack from the published types (a required children). A prop only
     // Digdir declares keeps its row but not its description, which may be written for another component
     // (Input's role, on Textfield).
     const known = metadata.get(name)?.props ?? [];
@@ -562,7 +563,7 @@ for (const [folder, ex] of folders) {
     const oneOf = fromTypes.oneOf;
     const props = [
       // The published type wins over react-docgen's reading of it (Button's loading is boolean | ReactNode).
-      // Except where metadata.json has left deprecated values (data-color aliases) out of the type on purpose.
+      // Except where the source has left deprecated values (data-color aliases) out of the type on purpose.
       ...known.map((k) => ({
         ...k,
         type: k.deprecatedValues ? k.type : (fromTypes.find((p) => p.name === k.name)?.type ?? k.type),
@@ -588,7 +589,7 @@ for (const [folder, ex] of folders) {
     const more = [...sizes.matchAll(/['"]([\w-]+)['"]/g)].map((m) => m[1]).filter((v) => !['sm', 'md', 'lg'].includes(v));
     if (more.length) extraSizes.push(`${code(name)} (${more.map(code).join(', ')})`);
     for (const p of props) {
-      // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
+      // The source leaves deprecated values (data-color aliases) out of the type and lists them here.
       const description = p.deprecatedValues
         ? `${p.description ?? ''} Deprecated values, do not use: ${p.deprecatedValues.map((v) => `${code(`'${v.value}'`)} (use ${code(`'${v.use}'`)})`).join(', ')}.`.trim()
         : p.description;

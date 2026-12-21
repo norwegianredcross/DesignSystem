@@ -94,13 +94,6 @@ jobs:
       - script: npm run build-storybook
         displayName: Bygg Storybook
 
-      # build-storybook regenererte nettopp metadata.json, AI-guiden og
-      # manifestet. Avviker de fra de innsjekkede filene, har endringen
-      # endret komponent-API uten å regenerere AI-kontekstartefaktene – det
-      # stoppes her, i stedet for at utdatert kontekst publiseres nedstrøms.
-      - script: git diff --exit-code metadata.json AI_DESIGN_SYSTEM_GUIDE.md ai-context.manifest.json
-        displayName: AI-kontekstartefaktene er oppdaterte
-
       # Baselines tas på den delte poolen med pipelinen
       # «rk-designsystem visual baselines». Ved tilsiktede visuelle endringer:
       # kjør den på PR-branchen, så committes nye baselines dit.
