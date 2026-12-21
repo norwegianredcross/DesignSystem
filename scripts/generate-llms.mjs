@@ -292,7 +292,7 @@ for (const [folder, ex] of folders) {
       try {
         rendered.set(
           name,
-          // React preserves JSX casing in server output.
+          // React preserves mixed case for some HTML attribute names during server rendering.
           nameErrorSummaries(linkFields(htmlAttributeNames(
             storyHtml(
               name,
@@ -436,7 +436,7 @@ for (const [folder, ex] of folders) {
       );
       if (used.length) warnings.push(`${folder}: ${mdxFile} shows deprecated ${used.join(', ')}`);
     }
-    // Fenced examples must survive MDX cleanup verbatim.
+    // Preserve imports inside fenced examples when stripping MDX imports and doc blocks.
     md += mdx
       .split(/(^```[\s\S]*?^```)/m)
       .map((part) =>
@@ -621,7 +621,7 @@ const deprecatedNames = [...deprecation.keys()].filter((n) => rowOf(n));
 const deprecatedValues = [...metadata.values()].flatMap((c) =>
   (c.props ?? []).filter((p) => p.deprecatedValues?.length).map((p) => [c.componentName, p.name, p.deprecatedValues]),
 );
-// Include utility classes and runtime attributes that never appear in server-rendered examples.
+// List styled classes and data attributes missing from every component page.
 const componentText = fs
   .readdirSync(path.join(OUT, 'components'))
   .map((f) => fs.readFileSync(path.join(OUT, 'components', f), 'utf8'))

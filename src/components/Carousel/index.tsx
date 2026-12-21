@@ -38,8 +38,7 @@ export type CarouselProps = MergeRight<
 >;
 
 /**
- * Carousel-komponent for å vise en bildeserie.
- * Bruker embla-carousel-react for funksjonalitet.
+ * Shows a series of images using embla-carousel-react.
  */
 export const Carousel: React.FC<CarouselProps> = ({
   images,
@@ -307,6 +306,7 @@ export const Carousel: React.FC<CarouselProps> = ({
                 className="rk-carousel__slide"
                 key={`image-${index}-${image.src}`}
                 role="group"
+                // Before enhancement, tabbing to a slide scrolls its image into view.
                 tabIndex={enhanced ? -1 : 0}
                 aria-roledescription={enhanced ? 'slide' : undefined}
                 aria-label={slideOf(index)}

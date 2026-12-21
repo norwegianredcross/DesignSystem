@@ -19,8 +19,7 @@ import {
 
 
 /**
- * Table-komponent for å vise data i rader og kolonner.
- * Underkomponenter er tilgjengelige via Table.*
+ * Shows data in rows and columns. Table.* exposes the subcomponents.
  */
 export type TableProps = DigDirTableProps;
 export const Table: typeof DigDirTable = DigDirTable;

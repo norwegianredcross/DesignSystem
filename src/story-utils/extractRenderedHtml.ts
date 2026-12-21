@@ -1,6 +1,5 @@
 /**
- * Henter ut rendret HTML fra et element, og tar hensyn til dekoratører.
- * Brukes for å vise HTML-kildekode i Storybook.
+ * Extracts an element's rendered HTML for Storybook's source view, skipping decorator wrappers.
  */
 export function extractRenderedHtml(canvasElement: HTMLElement) {
   const decorators = canvasElement.querySelectorAll(

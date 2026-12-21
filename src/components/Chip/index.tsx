@@ -14,7 +14,7 @@ import {
 
 
 /**
- * Chip-komponent for filtrering, valg eller handlinger.
+ * A chip for filters, selections or actions.
  */
 // Without explicit typeof, the declaration bundler can emit chip values as types (TS2749).
 export const Chip: typeof DigDirChip = DigDirChip;

@@ -53,7 +53,7 @@ export function publishedDocs(typesFile) {
   const result = new Map();
   for (const exported of checker.getExportsOfModule(entry)) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
-    // Tags on an export take precedence over the target's tags.
+    // Export prose takes precedence. Either the export or its target can mark the API experimental.
     const comment = (s) => ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim();
     // An alias can carry its documentation on the export statement.
     const statement = exported.declarations?.find(ts.isExportSpecifier)?.parent?.parent;
@@ -110,7 +110,7 @@ export function publishedProps(typesFile, names) {
     // Two overloads can share a type object, so count them by position.
     for (const [index, variant] of variants.entries()) {
       for (const p of variant.getProperties()) {
-        // Digdir's global HTML attributes apply to every element.
+        // Exclude global attributes such as popovertarget from component props tables.
         const own = (p.declarations ?? []).some(
           (d) => !/node_modules\/(@types\/react|typescript)\//.test(d.getSourceFile().fileName) && !/Attributes$/.test(d.parent?.name?.text ?? ''),
         );

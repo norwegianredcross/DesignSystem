@@ -6,7 +6,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Switch-komponent for av/på-valg.
+ * A switch for on/off choices.
  */
 export type SwitchProps = DigDirSwitchProps;
 export type FieldsetProps = DigDirFieldsetProps;

@@ -30,32 +30,31 @@ export type DateInputProps = MergeRight<
     | "defaultValue"
     | "onChange"
   > & {
-    /** Ikon som vises til høyre i feltet, f.eks. et kalenderikon. */
+    /** Icon on the right of the field, such as a calendar. */
     suffixIcon?: React.ReactNode;
-    /** Klikk-håndterer for suffiks-knappen. Gjør knappen fokuserbar. */
+    /** Click handler for the suffix button. Makes it focusable. */
     onSuffixClick?: React.MouseEventHandler<HTMLButtonElement>;
-    /** Klasse for den ytre wrapperen. */
+    /** Class for the outer wrapper. */
     className?: string;
-    /** Klasse for input-wrapperen. */
+    /** Input wrapper class. */
     inputWrapperClassName?: string;
-    /** Klasse for selve input-elementet. */
+    /** Class for the input element. */
     inputClassName?: string;
-    /** Beskrivende hjelpetekst under etiketten. */
+    /** Descriptive help text below the label. */
     description?: React.ReactNode;
-    /** Feilmelding. Styrer også aria-invalid og feilstiler. */
+    /** Error message. Sets aria-invalid and error styles. */
     error?: React.ReactNode;
     value?: string | null;
     defaultValue?: string | null;
-    /** Kalles med den ekte input-hendelsen og feltets verdi. Delvise endringer bevares. */
+    /** Receives the original input event and field value. Preserves partial edits. */
     onChange?: (
       event: React.ChangeEvent<HTMLInputElement>,
       formattedValue: string,
     ) => void;
     /**
-     * Kalles når gyldigheten endres. `true`/`false` når datoen er komplett
-     * (åtte sifre), `false` ved blur med ufullstendig dato, `null` når feltet
-     * er tomt eller under utfylling. Umulige datoer (31.02, skuddårsbrudd)
-     * gir `false`.
+     * Called on validity changes. Reports `true`/`false` for eight digits,
+     * `false` on blur for partial dates and `null` for empty or unfinished input.
+     * Impossible dates (31.02 or invalid leap days) give `false`.
      */
     onValidationChange?: (valid: boolean | null, formattedValue: string) => void;
   } & LabelRequired
@@ -82,8 +81,7 @@ const computeValidity = (value: string): boolean | null => {
 };
 
 /**
- * DateInput-komponent for inntasting av datoer i norsk format (dd.mm.åååå).
- * Håndterer automatisk formatering og validering av datoer.
+ * Accepts dates in Norwegian format (dd.mm.yyyy) and automatically formats and validates them.
  */
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
   (props, ref) => {
@@ -230,6 +228,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     const wrapperClasses = ['rk-date-input__input-wrapper', inputWrapperClassName].filter(Boolean).join(' ');
     const inputClasses = inputClassName || undefined;
 
+    // Vite strips this warning from the published library, even for apps in development.
     if (import.meta.env.DEV && !label && !ariaLabel && !ariaLabelledby) {
       console.warn('Advarsel: DateInput-komponenten bør ha label, aria-label, eller aria-labelledby for tilgjengelighet.');
     }

@@ -109,6 +109,7 @@ export const TestInitialsAndAttributes: Story = {
     expect(per).not.toHaveAttribute('data-initials');
     expect(per.textContent).toBe('');
 
+    // Digdir draws the default circle in CSS without a data-variant attribute.
     expect(anne).toHaveAttribute('data-variant', 'square');
     expect(anne).toHaveAttribute('data-size', 'lg');
     expect(anne).toHaveAttribute('data-color', 'secondary-color-rust');

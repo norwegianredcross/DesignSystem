@@ -100,7 +100,7 @@ export const ComposedLayout: Story = {
 export const SizedByChildren: Story = {
   name: 'Sized By Children',
   render: (args) => (
-    // Use a div so the skeleton can contain paragraphs without exposing them to screen readers.
+    // Use a div because the default span cannot contain paragraphs. Skeleton supplies aria-hidden.
     <SkeletonLoader variant={args.variant} asChild>
       <div>
         <Paragraph>

@@ -6,8 +6,7 @@ import {
 
 
 /**
- * Avatar-komponent for å vise profilbilde eller initialer.
- * Wrapper rundt DigDir sin Avatar.
+ * Wraps Digdir's Avatar to show a profile picture or initials.
  */
 export type AvatarProps = DigDirAvatarProps;
 

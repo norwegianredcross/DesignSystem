@@ -289,7 +289,7 @@ export declare function Rep(props: Shared, extra?: string): null;
       ['aria-hidden', 'true', false],
     ]);
     assert.deepEqual(spinner.oneOf, ['aria-label', 'aria-hidden']);
-    // Only aria-hidden={true} satisfies this overload.
+    // Without a label, both true and 'true' are documented as aria-hidden={true}.
     assert.deepEqual(props.get('Avatar').oneOf, ['aria-label', 'aria-hidden={true}']);
     assert.deepEqual(props.get('Item').map((p) => [p.name, p.type, p.required]), [
       ['label', 'string', true],

@@ -4,8 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * SkipLink-komponent for å hoppe til hovedinnhold.
- * Viktig for tilgjengelighet.
+ * Improves accessibility by letting users skip to the main content.
  */
 export type SkipLinkProps = DigDirSkipLinkProps;
 export const SkipLink: typeof DigDirSkipLink = DigDirSkipLink;

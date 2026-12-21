@@ -683,7 +683,7 @@ export const TestPlainHtmlMatchesReact: Story = {
   },
 };
 
-// An error message must keep its border even if the caller overrides aria-invalid.
+// An error must change the input wrapper border even when aria-invalid is false.
 export const TestConsumerOverridesStateStyles: Story = {
   name: 'Test: Consumer Classes Override State Styles',
   render: () => (

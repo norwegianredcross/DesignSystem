@@ -11,7 +11,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * List-komponent for punktlister (ul) og nummererte lister (ol).
+ * Supports bulleted (ul) and numbered (ol) lists.
  */
 // Without explicit typeof, the declaration bundler can emit component values as types (TS2749).
 export const List: typeof DigDirList = DigDirList;

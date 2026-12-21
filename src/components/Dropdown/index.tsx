@@ -16,8 +16,7 @@ import {
 import type { WithoutMembers } from '../../utilities';
 
 /**
- * Dropdown-komponent for menyer.
- * Underkomponenter: DropdownHeading, DropdownList, DropdownItem, DropdownButton
+ * Dropdown menu with DropdownHeading, DropdownList, DropdownItem and DropdownButton.
  */
 export type DropdownProps = DigDirDropdownProps;
 /** @deprecated Will be removed in the next major version. Connect a `Button` to the dropdown with `popovertarget` set to the dropdown's `id` instead. */

@@ -9,8 +9,7 @@ const meta: Meta<typeof Donor> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    // Vipps brand colors give about 2.9:1 contrast. Only the Vipps button is exempt.
-    // See TESTING.md for the contrast policy.
+    // Vipps fixes the brand colors at about 3.1:1 contrast. Limit the axe exception to its button.
     a11y: {
       config: {
         rules: [

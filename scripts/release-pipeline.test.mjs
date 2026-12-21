@@ -50,7 +50,7 @@ test('the release publishes the build it checked', () => {
   const publishes = lines.filter((l) => /^\s*npm publish/.test(l));
   assert.equal(publishes.length, 3);
   for (const line of publishes) assert.match(line, /--ignore-scripts(\s|$)/, line);
-  // Packaging and publication must use the same build.
+  // Running prepack would rebuild the package after the checks.
   const smoke = fs.readFileSync('scripts/packaging-smoke.mjs', 'utf8');
   assert.match(smoke, /npm pack --ignore-scripts\s/);
 });

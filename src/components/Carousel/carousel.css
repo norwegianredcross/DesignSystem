@@ -146,7 +146,7 @@
   height: var(--ds-size-6, 24px);
   border-radius: 999px;
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle);
-  /* The icon needs contrast against its translucent white background in every theme. */
+  /* The wordmark token stays dark on the white overlay even when neutral text turns light. */
   background-color: rgba(255, 255, 255, 0.85);
   color: var(--ds-color-logo-wordmark);
   padding: 0;

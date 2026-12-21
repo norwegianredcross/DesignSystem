@@ -73,7 +73,7 @@ jobs:
                 "@digdir/designsystemet-react@${VERSION}" \
                 "@digdir/designsystemet-css@${VERSION}" \
                 "@digdir/designsystemet-types@${VERSION}"
-              # npm ls fails on the deliberately different version, so read what is on disk.
+              # Read installed versions directly because npm ls can reject an out-of-range release.
               for pkg in designsystemet-react designsystemet-types designsystemet-css; do
                 INSTALLED=$(node -p "JSON.parse(require('fs').readFileSync('node_modules/@digdir/${pkg}/package.json','utf8')).version")
                 echo "@digdir/${pkg}: ${INSTALLED}"

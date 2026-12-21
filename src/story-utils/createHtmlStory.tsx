@@ -1,8 +1,7 @@
 import type { StoryFn } from "@storybook/react";
 
 /**
- * Oppretter en historie som viser rå HTML-innhold.
- * Nyttig for å vise hvordan komponenter rendres som ren HTML.
+ * Creates a story from raw HTML to show how components render in plain HTML.
  */
 export function createHtmlStory(htmlContent: string, options?: Record<string, unknown>): StoryFn {
   const story: StoryFn = () => {
@@ -10,7 +9,7 @@ export function createHtmlStory(htmlContent: string, options?: Record<string, un
   };
   
   story.parameters = {
-    htmlSource: htmlContent, // The tab selector reads the original HTML here.
+    htmlSource: htmlContent,
     docs: {
       source: {
         code: htmlContent,

@@ -371,11 +371,11 @@ test('props the published types require are in the tables (known cases)', () => 
   assert.match(table('error-summary', 'ErrorSummaryLink'), /^\| `children` \(required\)/m);
   // DateInput needs a separate className for its outer wrapper.
   assert.match(table('date-input', 'DateInput'), /^\| `className` \|/m);
-  // Spinner requires an accessible name or aria-hidden.
+  // A union can require a choice of props even when no single prop is mandatory.
   assert.match(table('spinner-loader', 'Spinner'), /^One of these is required: `aria-label`, `aria-hidden`\.$/m);
   // Digdir's AriaAttributes union also lets a tooltip name an Avatar.
   assert.match(table('avatar', 'Avatar'), /^One of these is required: `aria-label`, `data-tooltip`, `aria-hidden=\{true\}`\.$/m);
-  // Some prop combinations are valid only for specific variants.
+  // Warn readers when a shared table lists props that cannot be used together.
   assert.match(table('suggestion', 'Suggestion'), /^The props of `Suggestion` are a union of 2 forms, so some only go together\./m);
   assert.match(table('textfield', 'Textfield'), /^The props of `Textfield` are a union of 6 forms, so some only go together\./m);
 });

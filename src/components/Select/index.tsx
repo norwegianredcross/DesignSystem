@@ -10,8 +10,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Select-komponent som er en wrapper rundt DigDir sin Select.
- * Brukes for nedtrekkslister.
+ * Wraps Digdir's Select for dropdown lists.
  */
 export type SelectProps = DigDirSelectProps;
 export const Select: typeof DigDirSelect = DigDirSelect;

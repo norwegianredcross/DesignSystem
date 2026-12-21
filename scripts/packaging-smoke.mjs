@@ -319,7 +319,7 @@ export default defineConfig({ base: './', plugins: [react()] });
 `,
   );
 
-  // Install only peers and build tools explicitly so missing runtime dependencies surface.
+  // Let npm install runtime dependencies from the package manifest unless the test pins u-combobox.
   const deps = [
     JSON.stringify(tarball),
     `react@${dev.react}`,
@@ -621,7 +621,7 @@ export function App(props: Fixture) {
     }
   })(libDistDir);
   const libBundle = libFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  // Missing markers in the library would let the tree-shaking check pass unconditionally.
+  // A marker's absence from the app means nothing unless it exists in the library.
   if (!/vipps/i.test(libBundle) || !libBundle.includes('embla')) {
     fail('Markørene (vipps/embla) finnes ikke lenger i biblioteksbundlen — oppdater tree-shaking-sjekken.');
   }

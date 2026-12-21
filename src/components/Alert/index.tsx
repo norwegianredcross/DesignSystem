@@ -6,20 +6,18 @@ import {
 import { Heading } from '../Heading';
 
 /**
- * Alert-komponent for å vise viktige meldinger til brukeren.
- * Utvider DigDir sin Alert med en synlig tittel.
+ * Shows important messages to users. Extends Digdir's Alert with a visible title.
  */
 export interface AlertProps extends DigDirAlertProps {
   children?: ReactNode;
   /**
-   * Synlig tittel øverst i varselet. Uten `titleLevel` rendres den som
-   * visuelt fremhevet tekst (ikke en overskrift), slik at dokumentets
-   * overskriftsrekkefølge ikke brytes.
+   * Visible title at the top of the alert. Without `titleLevel`, it appears as emphasized
+   * text with no heading role, preserving the document's heading order.
    */
   title?: string;
   /**
-   * Semantisk overskriftsnivå (2–6) for tittelen. Angi nivået som passer
-   * inn i sidens overskriftshierarki der varselet vises.
+   * Semantic heading level (2–6) for the title. Match the page's heading hierarchy
+   * where the alert appears.
    */
   titleLevel?: 2 | 3 | 4 | 5 | 6;
 }

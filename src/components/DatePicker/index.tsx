@@ -36,13 +36,13 @@ export interface ServerCalendar extends Pick<React.InputHTMLAttributes<HTMLInput
 export type DatePickerProps = MergeRight<
   React.HTMLAttributes<HTMLDivElement>,
   DefaultProps & {
-    /** Måneden kalenderen åpner på når ingen dato er valgt. */
+    /** Opening month when no date is selected. */
     initialDate?: Date;
     /** Server-rendered calendar with native selection and optional GET navigation. Overrides Date-based display props. */
     serverCalendar?: ServerCalendar;
-    /** Valgt dato. Utheves i kalenderen. */
+    /** The selected date, highlighted in the calendar. */
     selectedDate?: Date | null;
-    /** Kalles ved valg i callback-modus (uten serverCalendar), med nettleserlokal Date. */
+    /** Without serverCalendar, selecting a date passes a Date in browser local time. */
     onDateSelect?: (date: Date) => void;
   }
 >;
@@ -66,11 +66,9 @@ const clampIntoMonth = (day: Date, monthDate: Date): Date => {
 };
 
 /**
- * DatePicker-komponent for å velge en dato fra en kalender.
- * serverCalendar bruker native radiofelt og vanlig skjemainnsending.
- * Callback-modus følger ARIA-grid-mønsteret: ett tabstopp, piltaster mellom
- * dager (på tvers av måneder), Home/End til start/slutt av uken og
- * PageUp/PageDown mellom måneder.
+ * Select a date from a calendar. serverCalendar uses native radio buttons and form submission.
+ * Callback mode uses an ARIA grid with one tab stop. Arrow keys move between days across
+ * months, Home/End jump to the week's start/end and PageUp/PageDown switch months.
  */
 export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const [ready, setReady] = useState(false);

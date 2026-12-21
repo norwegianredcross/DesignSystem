@@ -7,12 +7,12 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Badge-komponent for å vise status eller antall.
+ * Shows a status or count.
  */
 export type BadgeProps = DigDirBadgeProps;
 export type BadgePositionProps = DigDirBadgePositionProps;
 
-// Inferred declarations reference private Digdir types that consumers cannot resolve (TS2742).
+// Keep the published Badge signature tied to Digdir's public BadgeProps type.
 export const Badge: ForwardRefExoticComponent<
   PropsWithoutRef<BadgeProps> & RefAttributes<HTMLSpanElement>
 > = forwardRef<HTMLSpanElement, BadgeProps>((props, ref) => {

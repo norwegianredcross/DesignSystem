@@ -17,7 +17,6 @@ export function storybookIds(dir = 'src') {
 }
 
 // A nested Storybook page belongs to the component with the longest matching name.
-// Return undefined if the page or component is missing.
 export function resolveDocsLink(id, ids, docsIds) {
   if (!ids.has(id)) return undefined;
   const name = id.split('-').slice(1).join('');
@@ -76,7 +75,7 @@ export const dropEmptyHeadings = (text) => {
   return once === text ? text : dropEmptyHeadings(once);
 };
 
-// React preserves JSX casing. Keep case-sensitive SVG names intact, even inside nested SVGs.
+// React preserves some mixed-case HTML attributes. Keep case-sensitive SVG names intact.
 const splitSvg = (html) => {
   const parts = [];
   let depth = 0;

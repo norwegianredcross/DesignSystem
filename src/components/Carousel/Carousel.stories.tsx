@@ -319,7 +319,7 @@ export const TestImageAltText: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // SVG controls can also match the img role.
+    // Check alt text on every slide, including slides hidden from role queries.
     await waitFor(() => {
       const imgs = canvasElement.querySelectorAll('img');
       expect(imgs.length).toBeGreaterThan(0);
@@ -464,7 +464,7 @@ export const TestControlContrastInDarkMode: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // Set the scheme after render because themeDecorator overwrites it during render.
+    // The preview root can keep its own color scheme even when the page is dark.
     document.documentElement.setAttribute('data-color-scheme', 'dark');
     try {
       const control = await waitFor(() => {

@@ -9,8 +9,7 @@ import {
 
 
 /**
- * Radio-komponent og tilhørende Fieldset/useRadioGroup fra DigDir.
- * Brukes for radioknapper.
+ * Digdir's Radio, Fieldset and useRadioGroup for radio buttons.
  */
 export type RadioProps = DigDirRadioProps;
 export type FieldsetProps = DigDirFieldsetProps; 

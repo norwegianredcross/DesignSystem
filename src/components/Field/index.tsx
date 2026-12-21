@@ -14,8 +14,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Field-komponent for å omslutte skjemafelter.
- * Inkluderer støtte for beskrivelse og tegn-teller.
+ * Wraps form fields and supports a description and character counter.
  */
 export const Field: typeof DigDirField = DigDirField;
 export const FieldDescription: typeof DigDirFieldDescription = DigDirFieldDescription;

@@ -382,7 +382,7 @@ export const TestLightDismiss: Story = {
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
     expect(dialog).toHaveAttribute('closedby', 'any');
 
-    // Tests cannot target ::backdrop directly. Digdir treats a press outside the dialog box as a backdrop press.
+    // Target the dialog with coordinates outside its bounds because tests cannot target ::backdrop.
     const rect = dialog.getBoundingClientRect();
     await userEvent.pointer({
       keys: '[MouseLeft]',
@@ -397,7 +397,7 @@ export const TestLightDismiss: Story = {
     // Synthetic Escape events cannot trigger the browser's native close request.
     await userEvent.click(trigger);
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
-    // Digdir supplies requestClose even where the DOM typings omit it.
+    // This direct call needs browser support because it skips Digdir's request-close command.
     (dialog as HTMLDialogElement & { requestClose: () => void }).requestClose();
     await waitFor(() => {
       expect(dialog).not.toHaveAttribute('open');

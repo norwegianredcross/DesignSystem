@@ -26,7 +26,7 @@ export function readComponentProps(root = process.cwd()) {
     // Hooks have a separate API section.
     .filter((c) => exported.has(c.displayName) && !/^use[A-Z]/.test(c.displayName))
     .map((component) => {
-      // List deprecated data-color aliases separately so examples only recommend supported values.
+      // Keep deprecated data-color aliases out of the allowed values in props tables.
       const source = fs.readFileSync(component.filePath, 'utf8');
       const legacyMap = source.match(/const LEGACY_COLORS = \{([^}]+)\}/)?.[1] ?? '';
       if (/export type \w+LegacyColor\b/.test(source) && !legacyMap) {
@@ -55,8 +55,7 @@ export function readComponentProps(root = process.cwd()) {
       return { componentName: component.displayName, description: component.description, props };
     });
 
-  // Docgen can return multiple records for a component declared in several folders.
-  // Prefer the most complete props list, then a description.
+  // Docgen can return multiple records for the same component.
   const byName = new Map();
   for (const c of parsed) {
     const prev = byName.get(c.componentName);

@@ -1,7 +1,7 @@
 import type { HeaderSearchItem } from './index';
 
 // Keep the search index in Storybook so the package ships no site data.
-// Visual comparisons depend on the full set of suggestions.
+// Search tests expect "picker" to match DatePicker.
 export const searchItemsFixture: HeaderSearchItem[] = [
   { id: 'home', title: 'Hjem', path: 'home' },
   { id: 'components', title: 'Komponenter', path: 'components' },

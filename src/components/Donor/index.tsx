@@ -309,7 +309,7 @@ export const Donor = ({
               disabled={activeAmount === null}
               type="button"
               aria-label={`${vippsButtonLabel} Vipps`}
-              // The Vipps brand colors give about 2.9:1 contrast. Donor.stories.tsx exempts only this button.
+              // The fixed Vipps colors give about 3.1:1 contrast. Only this button gets the axe exception.
               data-brand-exception="vipps"
             >
               <span className="rk-donor__vipps-button-label">{vippsButtonLabel}</span>
@@ -338,7 +338,7 @@ export const Donor = ({
       </div>
   );
 
-  // Digdir has no 'primary' scope, so the alias would otherwise inherit the page theme.
+  // The Røde Kors theme has no 'primary' scope, so map the alias to its red scale.
   const colorScope = dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as DonorLegacyColor] : dataColor;
 
   return (

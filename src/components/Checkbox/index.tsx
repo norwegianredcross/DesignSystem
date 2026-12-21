@@ -8,8 +8,7 @@ import {
 
 
 /**
- * Checkbox-komponent og tilhørende Fieldset/useCheckboxGroup fra DigDir.
- * Brukes for avkrysningsbokser.
+ * Digdir's Checkbox, Fieldset and useCheckboxGroup for checkboxes.
  */
 export type CheckboxProps = DigDirCheckboxProps;
 export type FieldsetProps = DigDirFieldsetProps; 

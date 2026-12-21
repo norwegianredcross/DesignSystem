@@ -7,7 +7,7 @@ trigger:
       - main
 pr: none
 
-# Release commits skip CI, so the release pipeline must also trigger the mirror.
+# A mirror run triggered by the main push can start before the release tag reaches Azure.
 resources:
   pipelines:
     - pipeline: release

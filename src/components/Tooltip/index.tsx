@@ -5,7 +5,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Tooltip-komponent for å vise hjelpetekst ved hovring/fokus.
+ * Shows help text on hover or focus.
  */
 export type TooltipProps = DigDirTooltipProps;
 export const Tooltip: typeof DigDirTooltip = DigDirTooltip;

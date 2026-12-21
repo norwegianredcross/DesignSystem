@@ -11,7 +11,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// Storybook intercepts fragment navigation, so this case checks the browser's native focus behavior.
+// The story simulates focus, so verify native fragment navigation here.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))(
   'ErrorSummary baseline: $name',
   { timeout: 30000 },

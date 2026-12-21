@@ -26,7 +26,7 @@ const dropValidationFromName = (fieldset: HTMLFieldSetElement) => {
 };
 
 /**
- * Fieldset-komponent for å gruppere relaterte skjemafelter.
+ * Groups related form fields.
  */
 export type FieldsetProps = DigDirFieldsetProps;
 

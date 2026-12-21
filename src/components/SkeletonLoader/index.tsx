@@ -5,7 +5,7 @@ import {
 
 
 /**
- * SkeletonLoader-komponent for å vise laste-tilstand.
+ * Shows a skeleton while content loads.
  */
 export type SkeletonProps = DigDirSkeletonProps;
 export const SkeletonLoader = DigDirSkeleton;

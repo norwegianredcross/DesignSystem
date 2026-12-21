@@ -424,7 +424,6 @@ export const Header = ({
           )}
 
           {/* The avatar needs the user's full name because mobile hides the visible name. */}
-          {/* Only show identities supplied by the application. */}
           {showUser && userName && (() => {
             const displayName = userName;
             const displayInitials = userInitials ?? deriveInitials(userName);
@@ -573,7 +572,6 @@ export const Header = ({
           </div>
       </div>
 
-      {/* Preserve the search URL's query parameters when submitting the form. */}
       {isSearchOpen && (
         <div className="rk-header__search-overlay">
             <form

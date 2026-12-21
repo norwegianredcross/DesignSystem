@@ -4,7 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Spinner-komponent for å indikere lasting.
+ * A spinner that indicates loading.
  */
 export type SpinnerProps = DigDirSpinnerProps;
 export const Spinner = DigDirSpinner;

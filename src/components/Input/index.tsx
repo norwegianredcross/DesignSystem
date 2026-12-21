@@ -4,7 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Input-komponent for tekstfelter.
+ * An input for text fields.
  */
 export type InputProps = DigDirInputProps;
 export const Input: typeof DigDirInput = DigDirInput;

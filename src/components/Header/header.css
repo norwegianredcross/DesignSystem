@@ -66,7 +66,7 @@
   z-index: 20; 
 }
 
-/* Each data-color scope supplies its own background and contrast tokens. */
+/* The extension's light scheme resets its base tokens to hoved-beige. */
 .rk-header[data-color] .rk-header__extension {
   background-color: var(--ds-color-base-default);
   color: var(--ds-color-base-contrast-default);
@@ -822,6 +822,7 @@ button.rk-header__view-all-link {
 
 .rk-header[data-variant="compact"] .rk-header__red-cross-logo {
   width: auto;
+  /* The 44px wordmark leaves space in the compact row at its default height of 72px. */
   height: 44px;
 }
 

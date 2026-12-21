@@ -132,7 +132,7 @@ export const Default: Story = {
   },
 };
 
-// Storybook intercepts navigation to keep the preview open. Browser tests cover native submission.
+// Cancel submission to keep the preview open. Browser tests cover native submission.
 export const NativeNewsletter: Story = {
   name: 'Native Newsletter',
   args: {

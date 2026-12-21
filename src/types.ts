@@ -3,8 +3,8 @@ import type {
   Size,
   Color,
 } from '@digdir/designsystemet-types';
-// Digdir React must share this copy of designsystemet-types. Otherwise the token
-// augmentation misses its Color type and data-color accepts any string.
+// Match the designsystemet-types range to the Digdir peers so npm can share one copy.
+// A separate copy misses the token augmentation and its Color type falls back to string.
 import type {} from '@norwegianredcross/design-tokens/design-tokens-build/types';
 import type { ReactNode } from 'react';
 

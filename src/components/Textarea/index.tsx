@@ -4,7 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Textarea-komponent for flerlinjers tekstfelt.
+ * A multiline text field.
  */
 export type TextareaProps = DigDirTextareaProps;
 

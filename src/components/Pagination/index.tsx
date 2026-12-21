@@ -11,8 +11,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Pagination-komponent for navigering gjennom sider.
- * Brukes med Pagination.List, Pagination.Item og Pagination.Button som sub-komponenter.
+ * Navigate between pages using the Pagination.List, Pagination.Item and Pagination.Button subcomponents.
  */
 export type PaginationProps = DigDirPaginationProps;
 export type PaginationListProps = DigDirPaginationListProps;

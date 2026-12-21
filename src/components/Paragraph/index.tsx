@@ -5,12 +5,12 @@ import {
 } from '@digdir/designsystemet-react';
 import './paragraph.css';
 
-/** Paragraph-komponent for avsnittstekst. */
+/** Renders a paragraph of text. */
 export interface ParagraphProps extends DigDirParagraphProps {
   children?: ReactNode;
-  /** Skriftvekt. Uten verdi brukes Digdirs standardvekt. */
+  /** Font weight. Defaults to Digdir's standard weight. */
   weight?: 'regular' | 'medium' | 'bold';
-  /** Vis teksten i kursiv. Endrer ikke skriftvekten. */
+  /** Italicizes text without changing font weight. */
   italic?: boolean;
 }
 

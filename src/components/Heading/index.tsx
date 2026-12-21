@@ -5,7 +5,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Heading-komponent for overskrifter.
+ * Renders a section heading at the level set by `level`.
  */
 export interface HeadingProps extends DigDirHeadingProps {
   /** Required: Semantic heading level (1-6) */

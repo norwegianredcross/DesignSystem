@@ -4,7 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Divider-komponent for å skille innhold visuelt.
+ * Visually separates content.
  */
 export type DividerProps = DigDirDividerProps;
 export const Divider = DigDirDivider;

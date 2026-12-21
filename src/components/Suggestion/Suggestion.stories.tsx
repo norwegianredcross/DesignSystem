@@ -94,6 +94,7 @@ const meta: Meta<typeof Suggestion> = {
 
 export default meta;
 
+// Spread story args leave multiple unresolved, so TypeScript cannot match selected to one variant.
 type Story = StoryObj<typeof Suggestion>;
 
 type StorySuggestionItem = {
@@ -276,7 +277,7 @@ export const AsyncLoading: Story = {
 
     const debounced = useDebounceCallback(apiCall, 500);
 
-    // Digdir types onInput as a FormEvent handler.
+    // The broader FormEvent parameter also accepts React input events.
     const handleInput = (event: FormEvent<HTMLInputElement>) => {
       const inputValue = event.currentTarget.value;
       setValue(inputValue);
@@ -383,7 +384,7 @@ export const NoFilter: Story = {
 };
 
 
-// Digdir 1.21 reads the clear button label from aria-label and 1.22 uses data-sr-clear.
+// Pin the clear label and selected markup so tests are independent of Digdir defaults.
 const clearSelectionLabel = 'Fjern valgt destinasjon';
 const renderSelectedDestination = ({ label, value }: StorySuggestionItem) => (
   <span data-testid="selected-destination" data-value={value}>{label}</span>
@@ -615,10 +616,10 @@ export const TestEscapeClosesList: Story = {
     });
 
     await userEvent.keyboard('{Escape}');
+    // Check visibility directly because aria-expanded alone cannot prove the list closed.
     await waitFor(() => {
       expect(list).not.toBeVisible();
     });
-    // On desktop, u-datalist leaves aria-expanded true after Escape closes the list.
     expect(args.onSelectedChange).not.toHaveBeenCalled();
     expect(input).toHaveValue('');
   },
@@ -671,7 +672,7 @@ export const TestClearSelection: Story = {
     });
     expect(input).toHaveFocus();
 
-    // The component commits the cleared selection on blur.
+    // Blurring and refocusing the input must leave the selection empty.
     await userEvent.tab();
     await waitFor(() => {
       expect(args.onSelectedChange).toHaveBeenLastCalledWith(null);

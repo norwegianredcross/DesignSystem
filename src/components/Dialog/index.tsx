@@ -13,7 +13,7 @@ import {
 import type { WithoutMembers } from '../../utilities';
 
 /**
- * Dialog-komponent for modale vinduer.
+ * A modal dialog.
  */
 export type DialogProps = DigDirDialogProps;
 export const Dialog: WithoutMembers<typeof DigDirDialog, 'Trigger' | 'TriggerContext'> & {

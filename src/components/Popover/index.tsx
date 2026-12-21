@@ -11,7 +11,7 @@ import {
 import type { WithoutMembers } from '../../utilities';
 
 /**
- * Popover-komponent for å vise innhold over annet innhold ved interaksjon.
+ * Displays content over the page when the user interacts with it.
  */
 export type PopoverProps = DigDirPopoverProps;
 export const Popover: WithoutMembers<typeof DigDirPopover, 'Trigger' | 'TriggerContext'> & {

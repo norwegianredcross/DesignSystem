@@ -845,7 +845,7 @@ export const TestCompactWordmarkContrast: Story = {
   args: { variant: 'compact', showUser: false, showSearch: false, showLogin: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Set the scheme after render because themeDecorator overwrites it during render.
+    // The preview root can keep its own color scheme even when the page is dark.
     document.documentElement.setAttribute('data-color-scheme', 'dark');
     try {
       await waitFor(() => {

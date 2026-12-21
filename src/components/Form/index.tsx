@@ -3,9 +3,9 @@ import { forwardRef, type FormHTMLAttributes } from 'react';
 export type FormProps = FormHTMLAttributes<HTMLFormElement>;
 
 /**
- * Form-komponent for skjemaer med Røde Kors' oppsett: feltene fyller kolonnen og har luft mellom
- * ledetekst, felt og feilmelding, og en ledetekst med «Valgfritt» (Tag) har merket rett etter teksten.
- * Knapper beholder sin egen bredde. Lenkene i en ErrorSummary glir mykt til feltene.
+ * Røde Kors form layout. Fields fill the column, with space between label, input and error message.
+ * The “Optional” Tag follows the label text directly. Buttons keep their own width.
+ * ErrorSummary links scroll smoothly to the fields.
  */
 export const Form = forwardRef<HTMLFormElement, FormProps>(({ className, ...props }, ref) => (
   <form

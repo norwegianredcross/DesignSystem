@@ -13,8 +13,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Tabs-komponent for faneark-navigasjon.
- * Underkomponenter er tilgjengelige via Tabs.*
+ * Tabbed navigation. Tabs.* exposes the subcomponents.
  */
 export type TabsProps = DigDirTabsProps;
 export const Tabs: typeof DigDirTabs = DigDirTabs;

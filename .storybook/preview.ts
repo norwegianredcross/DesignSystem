@@ -28,8 +28,7 @@ const preview: Preview = {
       description: 'Select brand color theme',
       toolbar: {
         icon: 'paintbrush',
-        // The preview sets data-color from these values. They must match the scopes
-        // in @norwegianredcross/design-tokens/theme.css or colors fall back to the defaults.
+        // Match data-color values to the scopes in the imported theme.css to avoid fallback colors.
         items: [
           { value: 'primary-color-red', title: 'Primary Red' },
           { value: 'secondary-color-orange', title: 'Secondary Orange' },

@@ -32,8 +32,8 @@ export interface ButtonProps
   loading?: boolean | ReactNode;
   asChild?: boolean;
   /**
-   * Tilbakeknapp over en tittel. Trekker knappen ut til venstre med sin egen luft, så pilen står på
-   * linje med tittelen. Bruk den på `variant="tertiary"`. I ren HTML: `data-back` på `.ds-button`.
+   * Back button above a title. Shifts left by its padding to align the arrow with the title.
+   * Use with `variant="tertiary"`. In plain HTML, add `data-back` to `.ds-button`.
    * @default false
    */
   back?: boolean;

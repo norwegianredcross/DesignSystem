@@ -5,10 +5,8 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Card-komponent for innholdskort.
- *
- * Overskriften i kortet har størrelsen heading-sm, uten understreking. I et kort som kan klikkes
- * understrekes den når pekeren er over kortet.
+ * The card heading uses size heading-sm with no underline.
+ * Hovering over a clickable card underlines its heading.
  */
 export type CardProps = DigDirCardProps;
 export const Card: typeof DigDirCard = DigDirCard;

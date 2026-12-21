@@ -1,4 +1,4 @@
-/* Reserve the brand color for selection, focus and today's date. */
+/* Keep the grid neutral so the selected day stands out in the active color scope. */
 
 .rk-date-picker {
   display: inline-flex;

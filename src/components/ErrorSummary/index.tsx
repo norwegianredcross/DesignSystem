@@ -14,7 +14,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * ErrorSummary-komponent for å vise oppsummering av feil i et skjema.
+ * Summarizes form errors.
  */
 export type ErrorSummaryProps = DigDirErrorSummaryProps;
 export const ErrorSummary: typeof DigDirErrorSummary = DigDirErrorSummary;

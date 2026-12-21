@@ -1,4 +1,4 @@
-// Examples must compile against the published types with their own imports.
+// Check examples against the published types using their own or the page's shared imports.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';

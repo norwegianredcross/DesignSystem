@@ -68,7 +68,7 @@ export const Default: Story = {
   },
 };
 
-// Digdir's Paragraph accepts fewer sizes than the story controls offer.
+// Link accepts custom sizes, while Paragraph requires a fixed size literal.
 const paragraphSizeOf = (size: unknown) =>
   size === 'sm' || size === 'md' || size === 'lg' ? size : undefined;
 

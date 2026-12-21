@@ -207,7 +207,7 @@ export const Controlled: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        {/* Even in controlled mode, popovertarget identifies the trigger for menu positioning. */}
+        {/* Digdir uses popovertarget for positioning and to route trigger clicks to onOpen or onClose. */}
         <Button popovertarget="dropdown-controlled">
           {isOpen ? 'Close Controlled' : 'Open Controlled'}
         </Button>

@@ -4,7 +4,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Textfield-komponent for tekstinntasting.
+ * A field for entering text.
  */
 export type TextfieldProps = DigDirTextfieldProps;
 

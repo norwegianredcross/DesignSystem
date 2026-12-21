@@ -192,7 +192,7 @@ export const Controlled: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        {/* The popover uses its trigger as a positioning anchor even in controlled mode. */}
+        {/* Digdir uses popovertarget for positioning and to route trigger clicks to onOpen or onClose. */}
         <Button popovertarget="popover-controlled">
           {isOpen ? 'Close Controlled Popover' : 'Open Controlled Popover'}
         </Button>

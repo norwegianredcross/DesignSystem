@@ -8,8 +8,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * ToggleGroup-komponent for å velge mellom flere alternativer.
- * Underkomponenter er tilgjengelige via ToggleGroup.*
+ * Lets users choose between options. ToggleGroup.* exposes the subcomponents.
  */
 export type ToggleGroupProps = DigDirToggleGroupProps;
 export const ToggleGroup: typeof DigDirToggleGroup = DigDirToggleGroup;

@@ -28,7 +28,7 @@ const STORIES = [
   'components-details--tinted-without-frame',
 ];
 
-// Set the scheme through Storybook globals because the decorator applies them during render.
+// Pass the scheme through globals so the decorator applies it to the preview root.
 const SCHEMES = [
   { mode: 'light', suffix: '' },
   { mode: 'dark', suffix: '--dark' },
@@ -57,6 +57,7 @@ for (const id of STORIES) {
         ),
       mode,
     );
+    // Capture only the story so unrelated page layout changes cannot cause false failures.
     await expect(page.locator('#storybook-root')).toHaveScreenshot(`${id}${suffix}.png`);
     });
   }

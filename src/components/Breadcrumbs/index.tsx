@@ -7,8 +7,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Breadcrumbs-komponenter for navigasjonssti.
- * Eksporterer hovedkomponenten og underkomponenter.
+ * Exports the main component and subcomponents for a breadcrumb trail.
  */
 export type BreadcrumbsProps = DigDirBreadcrumbsProps;
 

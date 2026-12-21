@@ -6,7 +6,7 @@ export type TagVariant = 'default' | 'outline';
 /** @deprecated Every Tag is rounded now. Will be removed in the next major version. */
 export type TagShape = 'squared' | 'rounded';
 
-// Using Omit on Digdir's mapped types drops standard span attributes such as className.
+// Keep native span attributes while restricting sizes and colors to the design system.
 /**
  * Props mirror @digdir/designsystemet-react Tag and add a `shape` axis.
  */

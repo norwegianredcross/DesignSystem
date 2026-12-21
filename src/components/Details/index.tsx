@@ -11,7 +11,7 @@ import {
 import './details.css';
 
 /**
- * Details-komponent for å vise/skjule innhold.
+ * Shows or hides content.
  */
 export type DetailsProps = DigDirDetailsProps;
 // Without explicit typeof, the declaration bundler can emit component values as types (TS2749).

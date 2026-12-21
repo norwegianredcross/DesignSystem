@@ -6,16 +6,15 @@ import {
 
 export interface LinkProps extends DigDirLinkProps {
   /**
-   * `'inline'` holder lenken i teksten rundt (Digdirs vanlige oppførsel). `'row'` legger ikon og
-   * tekst på én linje, og lenken tar bare den plassen den trenger.
-   * Avstanden mellom dem styres med `--rk-link-gap` (standard `--ds-size-3`).
+   * `'inline'` keeps the link in the text flow (Digdir's default). `'row'` puts the icon and text
+   * on one line and sizes the link to fit. `--rk-link-gap` sets the gap (default `--ds-size-3`).
    * @default 'inline'
    */
   layout?: 'inline' | 'row';
 }
 
 /**
- * Link-komponent for hyperkoblinger.
+ * Renders a hyperlink.
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   ({ layout = 'inline', ...props }, ref) => (
