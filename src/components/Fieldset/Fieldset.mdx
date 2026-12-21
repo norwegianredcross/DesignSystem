@@ -48,7 +48,18 @@ import { Fieldset, Field, Label, Textfield, Textarea } from '@norwegianredcross/
 
 Når du bruker `Fieldset`, start med en tydelig `Fieldset.Legend` som beskriver hva gruppen inneholder (f.eks. et spørsmål eller en seksjonstittel). Legg gjerne til `Fieldset.Description` for kort hjelpetekst.
 
-En `ValidationMessage` kan stå over eller etter feltene. Bruker du `Fieldset.Description`, setter du meldingen etter beskrivelsen. Meldingen beholder fargen for statusen den har, og skjermlesere leser den én gang, sammen med feltene. Uten React setter du `aria-labelledby` på `<fieldset>` til id-en til `<legend>` (og beskrivelsen), slik at meldingen ikke blir en del av gruppens navn.
+En `ValidationMessage` kan stå over eller etter feltene. Bruker du `Fieldset.Description`, setter du meldingen etter beskrivelsen. Meldingen beholder fargen for statusen den har, og skjermlesere leser den én gang, sammen med feltene. Uten React setter du `aria-labelledby` på `<fieldset>` til id-en til `<legend>` (og beskrivelsen), slik at meldingen ikke blir en del av gruppens navn. Hvert felt peker på meldingen med `aria-describedby`, så den leses sammen med feltet.
+
+```html
+<fieldset class="ds-fieldset" aria-labelledby="belop-legend">
+  <legend id="belop-legend">Velg ønsket beløp</legend>
+  <p class="ds-validation-message" data-color="danger" id="belop-feil">Beløpet må være minst 1 000 kr</p>
+  <div class="ds-field">
+    <input class="ds-input" type="radio" id="belop-50" name="belop" value="50000" aria-invalid="true" aria-describedby="belop-feil" />
+    <label class="ds-label" for="belop-50">50 000 kr</label>
+  </div>
+</fieldset>
+```
 
 **Passer til**
 - å gruppere flere relaterte `Radio`- eller `Checkbox`‑valg
