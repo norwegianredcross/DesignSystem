@@ -137,7 +137,7 @@ export const WithNavItems: Story = {
     docs: {
       description: {
         story:
-          'The default variant with `navItems`: the links show in the bar on desktop and in the menu on mobile, where the menu button only shows on mobile.',
+          'The default variant with `navItems`: the links show in the bar on desktop and in the menu on mobile. The menu button shows on every screen size; with `showMenuButton={false}` it shows on mobile only.',
       },
     },
   },
