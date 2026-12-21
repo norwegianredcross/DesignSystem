@@ -40,7 +40,6 @@ const meta: Meta<typeof Field> = {
       control: 'select',
       options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
       description: 'Changes color for descendant Designsystemet components.',
-      defaultValue: 'neutral',
     },
     children: {
       control: false,
@@ -72,7 +71,6 @@ export const DefaultTextfield: Story = {
   ),
   args: {
     'data-size': 'md',
-    'data-color': 'neutral',
   },
 };
 
@@ -210,7 +208,6 @@ export const AffixExamples: Story = {
   ),
   args: {
     'data-size': 'md',
-    'data-color': 'neutral',
   },
   argTypes: {
     position: { control: false },

@@ -16,9 +16,9 @@
   element.
 - The page background is always the neutral scale: Digdir's base paints `body` and every `[data-color-scheme]`
   element with `--ds-color-neutral-background-default`, whatever `data-color` says.
-- Form fields are neutral whatever `data-color` says: text fields, `Select`, `Textarea`, their labels and
-  `Fieldset`. The scale colours only checked checkboxes, radios and switches. Do not set `data-color="neutral"`
-  on fields.
+- Text fields, `Select`, `Textarea`, `EXPERIMENTAL_FileUpload`, their labels and `Fieldset` legends are neutral
+  by default, so a field needs no `data-color="neutral"`. Errors use the danger colours. Checked and
+  indeterminate checkboxes, radios and switches, and choices such as selected dates, still use the scale.
 - Colours users see come from `--ds-color-*` tokens. Never hex, `rgb()`, `hsl()`, `oklch()` or named colours.
 
 ## Size and spacing

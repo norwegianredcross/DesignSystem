@@ -3,6 +3,7 @@ import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
 import { Select, SelectProps } from './index';
 import { Field, Label, ValidationMessage } from '@digdir/designsystemet-react';
+import { Textfield } from '../Textfield';
 
 const meta: Meta<typeof Select> = {
   title: 'Components/Select',
@@ -11,8 +12,7 @@ const meta: Meta<typeof Select> = {
   parameters: {
     docs: {
       description: {
-        component:
-          'Select (dropdown list) allows users to choose one option from a static list.',
+        component: 'Select (dropdown list) allows users to choose one option from a static list.',
       },
     },
   },
@@ -154,43 +154,45 @@ export const WithError: Story = {
 
 // --- Example with Grouping ---
 export const WithGrouping: Story = {
-    name: 'Example with Grouping (Optgroup)',
-    render: (args) => (
-        <>
-        <Field data-size={args['data-size']}>
-          <Label>Velg et fjell</Label>
-          <Select {...args}>
-            <Select.Option value="" disabled>Velg et fjell …</Select.Option>
-            {groupedMountainOptions.map((group) => (
-              <Select.Optgroup key={group.label} label={group.label}>
-                {group.options.map((opt) => (
-                  <Select.Option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </Select.Option>
-                ))}
-              </Select.Optgroup>
-            ))}
-          </Select>
-        </Field>
-      </>
-    ),
-    args: {
-      name: 'grouped-select',
-      'data-size': 'md',
-      width: 'auto',
-      defaultValue: 'everest',
-    },
-  };
+  name: 'Example with Grouping (Optgroup)',
+  render: (args) => (
+    <>
+      <Field data-size={args['data-size']}>
+        <Label>Velg et fjell</Label>
+        <Select {...args}>
+          <Select.Option value="" disabled>
+            Velg et fjell …
+          </Select.Option>
+          {groupedMountainOptions.map((group) => (
+            <Select.Optgroup key={group.label} label={group.label}>
+              {group.options.map((opt) => (
+                <Select.Option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </Select.Option>
+              ))}
+            </Select.Optgroup>
+          ))}
+        </Select>
+      </Field>
+    </>
+  ),
+  args: {
+    name: 'grouped-select',
+    'data-size': 'md',
+    width: 'auto',
+    defaultValue: 'everest',
+  },
+};
 
 // --- Example Disabled ---
 export const Disabled: Story = {
- name: 'Example Disabled',
- render: (args) => (
+  name: 'Example Disabled',
+  render: (args) => (
     <>
       <Field data-size={args['data-size']}>
         <Label>Utilgjengelig valg</Label>
         <Select {...args}>
-           <Select.Option value="1">Valgt (Deaktivert)</Select.Option>
+          <Select.Option value="1">Valgt (Deaktivert)</Select.Option>
         </Select>
       </Field>
     </>
@@ -205,13 +207,13 @@ export const Disabled: Story = {
 
 // --- Example ReadOnly ---
 export const ReadOnly: Story = {
- name: 'Example ReadOnly',
- render: (args) => (
+  name: 'Example ReadOnly',
+  render: (args) => (
     <>
       <Field data-size={args['data-size']}>
         <Label>Kun lesbart valg</Label>
         <Select {...args}>
-           <Select.Option value="galdhopiggen">Galdhøpiggen</Select.Option>
+          <Select.Option value="galdhopiggen">Galdhøpiggen</Select.Option>
         </Select>
       </Field>
     </>
@@ -232,7 +234,9 @@ export const TestInteraction: Story = {
     <>
       <Label htmlFor="test-select">Velg et fjell</Label>
       <Select id="test-select" name="test-select" defaultValue="">
-        <Select.Option value="" disabled>Velg et fjell …</Select.Option>
+        <Select.Option value="" disabled>
+          Velg et fjell …
+        </Select.Option>
         <Select.Option value="galdhopiggen">Galdhøpiggen</Select.Option>
         <Select.Option value="glittertind">Glittertind</Select.Option>
       </Select>
@@ -270,5 +274,51 @@ export const TestDisabledState: Story = {
 
     const select = canvas.getByRole('combobox', { name: /utilgjengelig/i });
     expect(select).toBeDisabled();
+  },
+};
+
+export const TestNeutralInColourScale: Story = {
+  name: 'Test: Fields Stay Neutral In A Colour Scale',
+  render: () => (
+    <div data-color="primary-color-red" style={{ display: 'grid', gap: 'var(--ds-size-4)' }}>
+      <Label htmlFor="scale-select">Fjell</Label>
+      <Select id="scale-select" defaultValue="a">
+        <Select.Option value="a">Galdhøpiggen</Select.Option>
+      </Select>
+      <Textfield label="Navn" defaultValue="Kari" />
+      <Textfield
+        label="Beløp"
+        defaultValue="250"
+        prefix="NOK"
+        readOnly
+        error="Kontroller beløpet"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const probe = document.createElement('span');
+    canvasElement.firstElementChild!.appendChild(probe);
+    const token = (name: string) => {
+      probe.style.color = `var(--ds-color-${name})`;
+      return getComputedStyle(probe).color;
+    };
+    const neutralText = token('neutral-text-default');
+    expect(neutralText).not.toBe(token('text-default'));
+
+    const select = canvas.getByLabelText('Fjell');
+    expect(getComputedStyle(canvas.getByText('Fjell')).color).toBe(neutralText);
+    expect(getComputedStyle(select).color).toBe(neutralText);
+    expect(getComputedStyle(select).borderTopLeftRadius).toBe(
+      getComputedStyle(canvas.getByLabelText('Navn')).borderTopLeftRadius
+    );
+    expect(getComputedStyle(canvas.getByText('Navn')).color).toBe(neutralText);
+
+    const affix = canvas.getByText('NOK');
+    expect(getComputedStyle(affix).color).toBe(token('neutral-text-subtle'));
+    expect(getComputedStyle(affix.closest('.ds-field-affixes')!).backgroundColor).toBe(
+      token('neutral-surface-tinted')
+    );
+    probe.remove();
   },
 };

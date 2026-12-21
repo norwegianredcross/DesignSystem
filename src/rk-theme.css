@@ -45,20 +45,61 @@
   }
 
   &:has(> .ds-input:is([readonly], [aria-readonly='true'])) {
+    --dsc-field-affix-background: var(--ds-color-neutral-surface-tinted);
     --dsc-field-affix-border-color: var(--ds-color-neutral-border-subtle);
+    --dsc-field-affix-color: var(--ds-color-neutral-text-subtle);
   }
 }
-.ds-field:where(:has(.ds-input)),
+.ds-field:where(:has(.ds-input, .ds-file-upload)),
 .ds-fieldset {
   --dsc-field-description-color: var(--ds-color-neutral-text-subtle);
   color: var(--ds-color-neutral-text-default);
+}
+/* A label outside Field and Fieldset has no field colour to inherit. */
+.ds-label:not(:where(.ds-field, .ds-fieldset) *) {
+  color: var(--ds-color-neutral-text-default);
+}
+.ds-file-upload {
+  --dsc-file-upload-background: var(--ds-color-neutral-surface-default);
+  --dsc-file-upload-background--hover: var(--ds-color-neutral-surface-tinted);
+  --dsc-file-upload-border-color: var(--ds-color-neutral-border-default);
+  --dsc-file-upload-icon-color: var(--ds-color-neutral-text-subtle);
+
+  &:has(:is([readonly], [aria-readonly='true'])) {
+    --dsc-file-upload-background: var(--ds-color-neutral-surface-tinted);
+  }
+}
+/* The token theme maps only the generic colour tokens to system colours. */
+@media (forced-colors: active) {
+  .ds-input:where(:not([type='checkbox'], [type='radio'])) {
+    --dsc-input-background: var(--ds-color-surface-default);
+    --dsc-input-border-color: var(--ds-color-border-default);
+    --dsc-input-outline-color--hover: var(--ds-color-border-default);
+    --dsc-input-color: var(--ds-color-text-default);
+  }
+  .ds-field-affixes {
+    --dsc-field-affix-background: var(--ds-color-surface-tinted);
+    --dsc-field-affix-border-color: var(--ds-color-border-default);
+    --dsc-field-affix-color: var(--ds-color-text-subtle);
+  }
+  .ds-field,
+  .ds-fieldset,
+  .ds-label:not(:where(.ds-field, .ds-fieldset) *) {
+    --dsc-field-description-color: var(--ds-color-text-subtle);
+    color: var(--ds-color-text-default);
+  }
+  .ds-file-upload {
+    --dsc-file-upload-background: var(--ds-color-surface-default);
+    --dsc-file-upload-border-color: var(--ds-color-border-default);
+    --dsc-file-upload-icon-color: var(--ds-color-text-subtle);
+  }
 }
 .ds-field:where(:has(.ds-input:not([type='checkbox'], [type='radio'])[aria-invalid='true'])) {
   --dsc-field-description-color: var(--ds-color-danger-text-subtle);
   color: var(--ds-color-danger-text-default);
 }
 .ds-field:where(:has(.ds-input:not([type='checkbox'], [type='radio'])[aria-invalid='true']))
-  > .ds-validation-message {
+  > :where(.ds-validation-message) {
   line-height: var(--ds-line-height-sm);
 }
 
