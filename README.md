@@ -358,7 +358,7 @@ What you may notice:
 - `Tooltip` takes its `data-color` from the nearest ancestor.
 - A modal `Dialog` only sets `overflow: hidden` on `body` in Safari; other
   browsers stop the page scrolling on their own.
-- `Link`, `SkipLink` and `Tooltip` use system colours in forced-colors mode.
+- `Link` and `SkipLink` use system colours in forced-colors mode; `Tooltip` keeps its own colours there.
 - New helper class `ds-focus--hide` hides the focus ring on an element whose
   parent shows focus for it.
 
