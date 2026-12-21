@@ -2,9 +2,14 @@
 
 ## Colour
 
+- Without `data-color` or `data-color-scheme` anywhere, the page uses the scale `hoved-beige` in light mode: the
+  theme sets both on `:root`.
 - `data-color` sets the colour scale for the element and everything inside it. On a container (a `Card`, a
   section) it recolours every component inside, buttons included. Give an inner component its own
   `data-color` when it should keep another scale.
+- Some colours of a component come from a fixed scale and never follow `data-color`: its file lists them under
+  «Takes these colours from a fixed scale» (`Divider`'s line is always neutral, `ValidationMessage` uses the
+  severity scales).
 - Some components set their own `data-color` when you give them none, so they do not follow the scale around
   them: `Alert` uses `info`, `Footer` and `ErrorSummaryLink` use `neutral`, and `Header` and `Donor` use
   `primary-color-red`. Set `data-color` on the component itself to change it. `Header`, `Footer` and `Donor`
@@ -14,6 +19,8 @@
 - `data-color-scheme` (`light`, `dark`, `auto`) sets light or dark mode. An element with `data-color-scheme`
   also goes back to the default scale `hoved-beige`, unless it has its own `data-color`: set both on the same
   element.
+- On `<html>`, set `data-color-scheme` together with `data-color`: without it, some scales lose to the theme's
+  `:root` defaults there, because both selectors are equally specific and the defaults come later.
 - The page background is always the neutral scale: Digdir's base paints `body` and every `[data-color-scheme]`
   element with `--ds-color-neutral-background-default`, whatever `data-color` says.
 - Text fields, `Select`, `Textarea`, their labels and `Fieldset` legends are neutral
@@ -27,9 +34,13 @@
 
 - `data-size` (`sm`, `md`, `lg`) sets the size of the element and everything inside it. Without it the size
   is `md`. These components take more sizes, listed in their props tables: {{extraSizes}}.
+- On `Heading`, `Paragraph` and `Spinner`, `data-size` sets only their own size: elements inside them keep the size
+  around them (Digdir's `data-size-workaround.css`). `Heading` without `data-size` is 1.3 times the text around
+  it, not the `md` heading size.
 - Spacing between and inside components uses `--ds-size-*` tokens, for example `--ds-size-4`.
 - [tokens.md](tokens.md) lists every size, spacing, typography, radius, border, shadow and opacity token with its
-  value in each size mode. Use those; do not write your own pixel or rem values.
+  value in each size mode. Use those for spacing, sizes, radii and type; do not write your own pixel or rem values
+  for them. There are no tokens for page widths or breakpoints: those are your own layout values.
 
 ## Accessibility
 
@@ -52,10 +63,9 @@ component file says something more specific, follow the component file.
   focus outside a `Dialog`.
 - Keep the focus outline. The components draw it with `--ds-color-focus-inner` and `--ds-color-focus-outer`;
   never `outline: none` without an equally visible replacement.
-- Contrast: normal text needs 4.5:1. Use text and background tokens of the same scale, and only the pairs that
-  [colors.md](colors.md#text-contrast) lists as reaching 4.5:1; the others are for large text or decoration.
-  `text-default` on any `background-*` or `surface-*`, and `base-contrast-default` on `base-default`, are the safe
-  defaults. Do not put text in any other colour on a `base-*` colour.
+- Contrast: normal text needs 4.5:1, large text and the edges of controls 3:1. Use a text and a background token
+  of the same scale, and only pairs that [colors.md](colors.md#text-contrast) lists for that use: it is computed
+  for every scale, both schemes and both themes, and some pairs that look safe fall short in one theme.
 - Set the page language (`<html lang="nb">`), and `lang` on text in another language.
 - Do not convey information by colour alone: an error, status or required field also needs text or an icon
   with a text alternative.
@@ -69,10 +79,16 @@ as `bg-[var(--ds-color-background-default)]` or `p-[var(--ds-size-4)]` (Tailwind
 and `data-color-scheme`; a scale's own token such as `--ds-color-neutral-background-default` follows only the
 scheme.
 
+The stylesheet does not reset `body`'s margin: set `body { margin: 0 }` in your own CSS when the design needs it.
+
 ## What not to override
 
 - Do not restyle the package's own classes (`ds-*`, `rk-*`): their padding, borders and radii come from
-  Digdir and the tokens. Style only layout and composition around them.
+  Digdir and the tokens. Each component file names the CSS file with its default values. Style only layout and
+  composition around them.
+- Digdir's CSS is in cascade layers (`@layer ds.theme, ds.base, ds.components, ds.utils`) and the Røde Kors
+  classes are not. Any CSS of yours outside a layer beats Digdir's components whatever its specificity, so a rule
+  on `.ds-button` changes every button.
 - Do not import Digdir's CSS, the token theme or Source Sans 3 a second time: the package stylesheet already
   brings all of them (in plain HTML, link only what setup.md lists).
 

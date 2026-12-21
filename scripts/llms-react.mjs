@@ -82,11 +82,19 @@ export function reactExample({ source, file, storyName, story, component }) {
   const args = story.args ?? {};
   if (render && !render.whole && !render.jsx) return null;
   if (render?.whole) return dedent(render.whole);
+  // Children that are elements cannot be written from the args: no example rather than one without them.
+  if (args.children !== undefined && typeof args.children !== 'string') return null;
   if (render?.jsx) {
+    const spread = `\\{\\s*\\.\\.\\.${render.param ?? 'args'}\\s*\\}`;
+    // A self-closing element that spreads the args gets their text children back.
     let jsx = render.jsx.replace(
-      new RegExp(`\\{\\s*\\.\\.\\.${render.param ?? 'args'}\\s*\\}`, 'g'),
-      props(args).trim()
+      new RegExp(`<([\\w.]+)([^<>]*?)${spread}([^<>]*?)\\s*/>`, 'g'),
+      (m, tag, before, after) =>
+        typeof args.children === 'string'
+          ? `<${tag}${before}${props(args).trim()}${after}>${args.children}</${tag}>`
+          : m
     );
+    jsx = jsx.replace(new RegExp(spread, 'g'), props(args).trim());
     if (render.param) {
       const ref = `${render.param}(?:\\.(\\w+)|\\[['"]([\\w-]+)['"]\\])`;
       // name={args.x} becomes the attribute with its value; {args.x} as a child becomes the text.

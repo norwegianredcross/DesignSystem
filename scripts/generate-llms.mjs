@@ -10,6 +10,7 @@
 // Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
 import fs from 'node:fs';
 import ts from 'typescript';
+import postcss from 'postcss';
 import path from 'node:path';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -96,6 +97,9 @@ function checkerExports(file) {
 const privateTypes = new Map();
 const digdirTypes = 'node_modules/@digdir/designsystemet-react/dist/esm/components';
 const ownExports = new Set(checkerExports(typesFile));
+const digdirReactExports = new Set(
+  [...fs.readFileSync('node_modules/@digdir/designsystemet-react/dist/esm/index.d.ts', 'utf8').matchAll(/(?:type )?(\w+)(?: as (\w+))?[,}]/g)].map((m) => m[2] ?? m[1]),
+);
 for (const file of [
   typesFile,
   'node_modules/@digdir/designsystemet-types/dist/types.d.ts',
@@ -120,7 +124,15 @@ const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
 const webAttrs = ['data-tooltip', 'focusgroup', 'commandfor', 'data-clickdelegatefor'];
 
 // Upstream descriptions that name a prop that does not exist; agents copy them.
-const descriptionFixes = { FieldCounter: [['`maxCount`', '`limit`']] };
+const cssVarStyle = [["': VALUE }}`", "': VALUE } as React.CSSProperties}`"]];
+const descriptionFixes = {
+  FieldCounter: [['`maxCount`', '`limit`']],
+  // A custom property in style needs the cast to compile.
+  AvatarStack: cssVarStyle,
+  EXPERIMENTAL_AvatarStack: cssVarStyle,
+};
+// Upstream defaults that are not what renders: without overlap, avatar-stack.css overlaps by --ds-size-3.
+const defaultFixes = { AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' }, EXPERIMENTAL_AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' } };
 
 // What plain HTML does without the JavaScript, and what to write instead.
 const fallbacks = [
@@ -181,6 +193,15 @@ const cell = (s) =>
     .replace(/\|/g, '\\|');
 const code = (s) => '`' + s + '`';
 const rkCss = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const digdirCssDir = 'node_modules/@digdir/designsystemet-css/dist/src';
+const rkCssForSheets = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const sheets = [
+  ['rk-designsystem.css', rkCssForSheets],
+  ...fs
+    .readdirSync(digdirCssDir)
+    .filter((f) => f.endsWith('.css') && f !== 'index.css')
+    .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
+];
 const rows = [];
 const extraSizes = [];
 const allExports = new Set([...folders.values()].flatMap((f) => f.values));
@@ -294,6 +315,38 @@ for (const [folder, ex] of folders) {
     if (jsOnly.length) md += `In the stylesheet but not in the HTML below (other props, or added by React in the browser): ${jsOnly.map(code).join(', ')}.\n\n`;
   }
   else if (dsClasses.length) md += `Digdir Designsystemet component. Classes: ${dsClasses.slice(0, 6).map(code).join(', ')}, with ${code('data-*')} attributes.\n\n`;
+  // Where its default padding, radius and colours are, so nobody has to guess them.
+  const cssFiles = [
+    ...new Set(
+      [...classes]
+        .filter((c) => /^ds-/.test(c))
+        .map((c) => c.replace(/^ds-/, '').split('__')[0].split('--')[0])
+        .filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)))
+        // Its own block only, not those of other components in its examples.
+        .filter((b, i, all) => (all.includes(slug(folder)) ? b === slug(folder) : i === 0))
+        .map((b) => `@digdir/designsystemet-css/dist/src/${b}.css`),
+    ),
+  ];
+  if (rkClasses.length) cssFiles.push(`${pkg.name}/dist/rk-designsystem.css`);
+  if (cssFiles.length) md += `Default sizes, padding, radii and colours: ${cssFiles.map(code).join(', ')}.\n\n`;
+  // Colours this component takes from a fixed scale, which data-color around it does not change.
+  const blocks = [...new Set([...classes].filter((c) => /^(ds|rk)-/.test(c)).map((c) => c.split('__')[0].split('--')[0]))].filter(
+    (b) => b === `ds-${slug(folder)}` || b === `ds-${slug(folder).replace(/-/g, '')}` || b.startsWith(`rk-${slug(folder)}`) || (rkClasses.length && b.startsWith('rk-')),
+  );
+  const fixed = new Set();
+  for (const [, css] of sheets) {
+    postcss.parse(css).walkRules((r) => {
+      if (!blocks.some((b) => new RegExp(`\\.${b}(?![\\w-])`).test(r.selector))) return;
+      r.walkDecls((d) => {
+        for (const m of d.value.matchAll(/--ds-color-([a-z-]+?)-(?:background|surface|border|text|base)-[a-z-]+/g)) {
+          if (scales.includes(m[1])) fixed.add(m[0]);
+        }
+      });
+    });
+  }
+  if (fixed.size) {
+    md += `Takes these colours from a fixed scale, whatever ${code('data-color')} is around or on it (some only in a variant or state): ${[...fixed].sort().map(code).join(', ')}.\n\n`;
+  }
 
   const needsTags = webTags.filter((t) => allHtml.includes(`<${t}`));
   const needsAttrs = webAttrs.filter((a) => allHtml.includes(` ${a}=`) || allHtml.includes(` ${a} `));
@@ -398,6 +451,17 @@ for (const [folder, ex] of folders) {
       (reactHooks.length ? `import { ${reactHooks.join(', ')} } from 'react';\n` : '') +
       `import { ${[...new Set([hook, ...used])].join(', ')} } from '${pkg.name}';\n\n`;
     md += `\n\n## React: ${hook}\n\n` + '```tsx\n' + imports + example + '\n```\n';
+    // Its options and what it returns, with Digdir's doc comments: the example shows only one way to use it.
+    const kebab = hook.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
+    const apiFile = `node_modules/@digdir/designsystemet-react/dist/esm/utilities/hooks/${kebab}/${kebab}.d.ts`;
+    if (fs.existsSync(apiFile)) {
+      const api = fs
+        .readFileSync(apiFile, 'utf8')
+        .replace(/^import .*$\n?/gm, '')
+        .replace(/^export \{\};?$/gm, '')
+        .trim();
+      md += `\n### ${hook}: options and return value\n\nFrom Digdir's types. Types it names that are not here are in the props tables or \`dist/index.d.ts\`.\n\n` + '```ts\n' + api + '\n```\n';
+    } else warnings.push(`${folder}: no type file for ${hook} at ${apiFile}`);
   }
   const rest = exampleStories.filter((n) => !shown.has(n));
   if (rest.length) {
@@ -414,11 +478,16 @@ for (const [folder, ex] of folders) {
     const fromTypes = typeProps.get(name) ?? [];
     const oneOf = fromTypes.oneOf;
     const props = [
-      ...known,
+      // The published type wins over react-docgen's reading of it (Button's loading is boolean | ReactNode).
+      ...known.map((k) => ({ ...k, type: fromTypes.find((p) => p.name === k.name)?.type ?? k.type })),
       ...fromTypes
         .filter((p) => !known.some((k) => k.name === p.name))
         .map((p) => (known.length && p.fromDigdir ? { ...p, description: '' } : p)),
-    ].map((p) => ({ ...p, description: (descriptionFixes[name] ?? []).reduce((d, [from, to]) => d?.replaceAll(from, to), p.description) }));
+    ].map((p) => ({
+      ...p,
+      description: (descriptionFixes[name] ?? []).reduce((d, [from, to]) => d?.replaceAll(from, to), p.description),
+      defaultValue: defaultFixes[name]?.[p.name] ?? p.defaultValue,
+    }));
     if (!props?.length) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
         warnings.push(`${folder}: no props for ${name}`);
@@ -445,10 +514,19 @@ for (const [folder, ex] of folders) {
   // Only names in the Type column of the props tables.
   const typeCells = [...md.matchAll(/^\| `[^`]+`(?: \(required\))? \| `([^`]*)`/gm)].map((m) => m[1]).join(' ');
   const named = [...new Set([...typeCells.matchAll(/\b([A-Z]\w+)\b/g)].map((m) => m[1]))].filter((n) => privateTypes.has(n));
+  // And the types those declarations use, so the block stands on its own; Digdir's exported ones are imported.
+  for (let i = 0; i < named.length; i++) {
+    for (const [, n] of privateTypes.get(named[i]).matchAll(/\b([A-Z]\w+)\b/g)) {
+      if (privateTypes.has(n) && !named.includes(n)) named.push(n);
+    }
+  }
+  const digdirImports = [
+    ...new Set(named.flatMap((n) => [...privateTypes.get(n).matchAll(/\b([A-Z]\w+)\b/g)].map((m) => m[1]))),
+  ].filter((n) => !privateTypes.has(n) && digdirReactExports.has(n) && !ownExports.has(n));
   if (!named.length && /ColorDefinitions/.test(typeCells)) {
     md += `\n\n\`ColorDefinitions\` and \`SeverityColorDefinitions\` in the props are the scales in [colors.md](../colors.md).\n`;
   } else if (named.length) {
-    md += `\n\n## Types used in the props\n\nThis package does not export these types; write values of this shape. \`ColorDefinitions\` and \`SeverityColorDefinitions\` are the scales in [colors.md](../colors.md).\n\n` + '```ts\n' + named.map((n) => privateTypes.get(n)).join('\n\n') + '\n```\n';
+    md += `\n\n## Types used in the props\n\nThis package does not export these types; write values of this shape. \`ColorDefinitions\` and \`SeverityColorDefinitions\` are the scales in [colors.md](../colors.md).\n\n` + '```ts\n' + "import type * as React from 'react';\n" + (digdirImports.length ? `import type { ${digdirImports.join(', ')} } from '@digdir/designsystemet-react';\n` : '') + '\n' + named.map((n) => privateTypes.get(n)).join('\n\n') + '\n```\n';
   }
 
   // Without an MDX lead: the doc comment on the export, or on its props type.
@@ -490,14 +568,6 @@ const componentText = fs
   .map((f) => fs.readFileSync(path.join(OUT, 'components', f), 'utf8'))
   .join('\n');
 const shownWord = (w) => new RegExp(`(^|[^\\w-])${w.replace(/[-]/g, '\\-')}(?![\\w-])`).test(componentText);
-const digdirCssDir = 'node_modules/@digdir/designsystemet-css/dist/src';
-const sheets = [
-  ['rk-designsystem.css', rkCss],
-  ...fs
-    .readdirSync(digdirCssDir)
-    .filter((f) => f.endsWith('.css') && f !== 'index.css')
-    .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
-];
 const unshown = new Map();
 for (const [sheet, css] of sheets) {
   const found = [
@@ -601,7 +671,7 @@ fs.writeFileSync(
   path.join(DIST, 'llms.txt'),
   `# Røde Kors design system ${pkg.version}
 
-> React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet ${digdirCssVersion} and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
+> React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet (generated with ${digdirCssVersion}; the package accepts ${pkg.peerDependencies['@digdir/designsystemet-css']}) and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
 
 Use the llms.txt of the exact version installed in the project. Take that version from \`node_modules/${pkg.name}/package.json\` or the exact version in the lockfile, never from the range in the project's package.json (such as \`^2.0.0\`). For a project not yet installed, use the exact version you are about to install:
 \`node_modules/${pkg.name}/dist/llms.txt\`, or \`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`.

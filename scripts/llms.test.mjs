@@ -11,7 +11,7 @@ import { publishedDeprecations, publishedDocs, publishedProps } from './publishe
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { numberSvgs } from './llms-drift.mjs';
 import { contrast, readTokens } from './llms-tokens.mjs';
-import { compileTsx, tsxModules } from './llms-tsx.mjs';
+import { compileTsx, tsxModules, typeModules } from './llms-tsx.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const llmsFiles = () =>
@@ -513,8 +513,12 @@ test('every ds-* and rk-* class and every data-* attribute the stylesheets style
   assert.deepEqual([...names].filter((n) => !named(text, n)), [], 'styled but named in no llms file');
 });
 
-test('every TSX example compiles against the published types', () => {
-  const errors = compileTsx(tsxModules('dist/llms/components'), pkg.name, 'dist/index.d.ts');
+test('every TSX example, placed in a component, and every type block compiles against the published types', () => {
+  const errors = compileTsx(
+    [...tsxModules('dist/llms/components'), ...typeModules('dist/llms/components')],
+    pkg.name,
+    'dist/index.d.ts',
+  );
   assert.deepEqual(errors, []);
 });
 
@@ -530,9 +534,9 @@ test('every scale token row gives the konferansesenter.css value where it differ
   }
 });
 
-test('the text pairs colors.md calls safe reach 4.5:1 in every scale, scheme and theme', () => {
+test('the text pairs colors.md gives for normal text reach 4.5:1 in every scale, scheme and theme', () => {
   const colors = fs.readFileSync('dist/llms/colors.md', 'utf8');
-  const safe = colors.split('These reach 4.5:1')[1].split('These fall below')[0];
+  const safe = colors.split('Normal text: these reach 4.5:1 everywhere.')[1].split('Large text and control edges only')[0];
   const pairs = [...safe.matchAll(/`([\w-]+)` on `([\w-]+)`/g)].map((m) => [m[1], m[2]]);
   assert.ok(pairs.length);
   for (const file of ['theme.css', 'konferansesenter.css']) {

@@ -38,9 +38,15 @@ const show = (v) => (v === undefined ? '' : (sized(v) ?? v.replace(/\s+/g, ' ').
 export function readTokens(css) {
   const tokens = new Map();
   postcss.parse(css).walkDecls(/^--ds-/, (d) => {
-    const sel = (d.parent?.selector ?? '').replace(/\s+/g, ' ');
+    // The nearest rule's selector, also for a declaration nested in an at-rule inside it (@supports in :root).
+    let rule = d.parent;
     const at = [];
-    for (let p = d.parent?.parent; p && p.type === 'atrule'; p = p.parent) {
+    while (rule && rule.type === 'atrule') {
+      if (rule.name !== 'layer') at.push(`@${rule.name} ${rule.params}`);
+      rule = rule.parent;
+    }
+    const sel = (rule?.selector ?? '').replace(/\s+/g, ' ');
+    for (let p = rule?.parent; p && p.type === 'atrule'; p = p.parent) {
       if (p.name !== 'layer') at.push(`@${p.name} ${p.params}`);
     }
     // The generic --ds-color-<role> set per scale under [data-color="x"] is that scale's token, listed with the scale.
@@ -71,7 +77,12 @@ const valueOf = (t) => {
   if (t.light && t.dark) return `${show(t.light)} / dark ${show(t.dark)}`;
   return show(t.plain ?? t.light ?? t.dark ?? (t.extra[0] ?? [])[1]);
 };
-const extras = (t) => (t?.extra ?? []).map(([w, v]) => `${code(w)}: ${show(v)}`).join('; ');
+// Only where the value differs from the default (data-typography sets the same values again).
+const extras = (t) =>
+  (t?.extra ?? [])
+    .filter(([, v]) => v !== (t.plain ?? t.light))
+    .map(([w, v]) => `${code(w)}: ${show(v)}`)
+    .join('; ');
 const konfCell = (k, t) => (k && valueOf(k) !== valueOf(t) ? valueOf(k) : '');
 
 // WCAG relative luminance and contrast, for hex colours.
@@ -103,11 +114,12 @@ const PAIRS = [
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function contrastSection(themes, scales) {
-  const ok = [];
-  const below = [];
+  // Each pair's lowest contrast over every scale, both schemes and both themes, with where it is below 4.5:1.
+  const rows = [];
   for (const [fg, bgs] of PAIRS) {
     for (const bg of bgs) {
-      const fails = [];
+      let min = Infinity;
+      const low = [];
       for (const [file, tokens] of themes) {
         for (const s of scales) {
           for (const scheme of ['light', 'dark']) {
@@ -115,29 +127,42 @@ function contrastSection(themes, scales) {
             const b = tokens.get(`--ds-color-${s}-${bg}`)?.[scheme];
             if (!HEX.test(f ?? '') || !HEX.test(b ?? '')) continue;
             const c = contrast(f, b);
+            min = Math.min(min, c);
             if (c < 4.5)
-              fails.push(
+              low.push(
                 `${s} ${scheme}${file === 'theme.css' ? '' : ` in ${file}`} ${c.toFixed(2)}:1`
               );
           }
         }
       }
-      (fails.length ? below : ok).push([`${code(fg)} on ${code(bg)}`, fails]);
+      rows.push({ pair: `${code(fg)} on ${code(bg)}`, min, low });
     }
   }
+  const list = (items, withLow) =>
+    items.map((r) => `- ${r.pair}${withLow ? `: ${r.low.join(', ')}` : ''}`).join('\n') || '- none';
   return `
 ## Text contrast
 
-Computed from the values below, for the same scale and scheme. Normal text needs 4.5:1 (WCAG 1.4.3); large text
-(24px, or 18.66px bold) and the edges of controls need 3:1.
+Computed from the values below, for the same scale and scheme, in both themes. Normal text needs 4.5:1 (WCAG
+1.4.3); large text (24px, or 18.66px bold) and the edges of controls need 3:1 (WCAG 1.4.3 and 1.4.11).
 
-These reach 4.5:1 in every scale, both schemes and both themes:
+Normal text: these reach 4.5:1 everywhere.
 
-${ok.map(([p]) => `- ${p}`).join('\n') || '- none'}
+${list(rows.filter((r) => r.min >= 4.5))}
 
-These fall below 4.5:1 somewhere; use them there only for large text or decoration:
+Large text and control edges only: these reach 3:1 everywhere, but not 4.5:1 where listed.
 
-${below.map(([p, f]) => `- ${p}: ${f.join(', ')}`).join('\n') || '- none'}
+${list(
+  rows.filter((r) => r.min >= 3 && r.min < 4.5),
+  true
+)}
+
+Not for text: these fall below 3:1 somewhere (listed under 4.5:1).
+
+${list(
+  rows.filter((r) => r.min < 3),
+  true
+)}
 `;
 }
 
@@ -155,6 +180,9 @@ export function colorsMd({ css, konfCss, scales, version, colorTypes }) {
   ];
   const roleTokens = new Set(roles.map((r) => `--ds-color-${r}`));
   const severity = colorTypes.severity.filter((s) => scales.includes(s));
+  const forced = [...tokens]
+    .filter(([, t]) => t.extra.some(([w]) => /forced-colors/.test(w)))
+    .map(([n]) => n);
   const roleLine = (r) => {
     const has = scales.filter((s) => tokens.has(`--ds-color-${s}-${r}`));
     if (has.length === scales.length) return `- ${code(`--ds-color-${r}`)}`;
@@ -164,7 +192,8 @@ export function colorsMd({ css, konfCss, scales, version, colorTypes }) {
 
 Set a scale with \`data-color="<scale>"\` on any element; children inherit it. An element with \`data-color-scheme\`
 goes back to \`hoved-beige\` unless it has its own \`data-color\`: see [rules.md](rules.md). Values are from
-\`theme.css\`; the last column gives \`konferansesenter.css\` where it differs.
+\`theme.css\`, the theme the package stylesheet brings; \`konferansesenter.css\` is a second theme file in the tokens
+package with the same tokens, and the last column gives its value where it differs.
 
 ## Scales
 
@@ -183,8 +212,8 @@ files say so.
 
 ${roles.map(roleLine).join('\n')}
 
-In forced-colours mode (Windows high contrast) the role tokens become system colours (\`Canvas\`, \`CanvasText\`,
-\`Highlight\`, …), so colours given with role tokens keep working there.
+In forced-colours mode (Windows high contrast) these role tokens become system colours, so colours given with them
+keep working there: ${forced.map(code).join(', ')}. The others keep their colour there.
 `;
   md += contrastSection(
     [
@@ -236,9 +265,12 @@ export function tokensMd({ css, konfCss, version }) {
   const used = new Set();
   let md = `# Tokens in @norwegianredcross/design-tokens@${version}
 
-Every token in the installed theme except colours (see [colors.md](colors.md)). Values are from \`theme.css\`; one
-column gives \`konferansesenter.css\` where it differs, another the selectors that set the token to something else.
-A value written \`md … · lg … · sm …\` depends on the size mode (\`data-size\`, see [rules.md](rules.md)).
+Every token in the installed theme except colours (see [colors.md](colors.md)). Values are from \`theme.css\`, the
+theme the package stylesheet brings. \`konferansesenter.css\` is a second theme file in the tokens package with the
+same tokens; a column gives its value where it differs. Another column gives the selectors that set a token to
+something else. A value written \`md … · lg … · sm …\` depends on the size mode (\`data-size\`, see
+[rules.md](rules.md)). \`--ds-size--sm\`, \`--ds-size--md\` and \`--ds-size--lg\` are the switches behind those values:
+\`data-size\` turns one of them on. Do not set or read them yourself.
 
 Use tokens in your own CSS instead of fixed values: \`gap: var(--ds-size-4)\`,
 \`border-radius: var(--ds-border-radius-md)\`, \`font-size: var(--ds-body-md-font-size)\`. Components already use

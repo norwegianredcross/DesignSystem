@@ -22,6 +22,9 @@ flat export instead (`FieldDescription`, `DialogBlock`, `ListItem`); every compo
 import line. These have members with no flat export, so render them from your own file marked `"use client"`:
 {{compoundOnly}}.
 
+Outside Next.js, Vite and Rollup warn that they ignore the `"use client"` directives in this package, Digdir's and
+`@navikt/aksel-icons`. The build works; the warnings are expected and can be filtered with Rollup's `onwarn`.
+
 Plain HTML without a bundler: `dist/styles.css` imports the other files by package name, which a browser
 cannot resolve, so link the three files directly, in this order, and add the font yourself. The package does not
 ship one browser-ready file yet.
@@ -60,7 +63,8 @@ Keep the three `*-override` lines: they centre text vertically in buttons, field
 browser on iOS ignore them and use the font's own metrics.
 
 Serving the files yourself works the same: they are in `node_modules/@digdir/designsystemet-css/dist/src/`,
-`node_modules/@norwegianredcross/design-tokens/design-tokens-build/` and `node_modules/{{name}}/dist/`.
+`node_modules/@norwegianredcross/design-tokens/design-tokens-build/` and `node_modules/{{name}}/dist/`. Point the font's `url()`
+at the copy you serve (`dist/fonts/` in this package) instead of the CDN.
 
 ## The examples
 
@@ -103,7 +107,7 @@ Put the scale and the mode on the same element, usually `<html>`. The page scale
 main action on a page, set on that button:
 
 ```html
-<html lang="no" data-color="hoved-beige" data-color-scheme="light">
+<html lang="nb" data-color="hoved-beige" data-color-scheme="light">
   …
   <button class="ds-button" data-variant="primary" data-color="red-cta" type="submit">Bli frivillig</button>
 ```

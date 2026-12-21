@@ -82,3 +82,15 @@ export function compileTsx(modules, pkgName, typesFile) {
   }
   return errors;
 }
+
+// The `ts` blocks under "Types used in the props": declarations a reader copies, so they must compile too.
+export function typeModules(dir) {
+  const out = [];
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+    const md = fs.readFileSync(path.join(dir, f), 'utf8');
+    const section = md.split(/^## Types used in the props$/m)[1];
+    const block = section?.match(/^```ts\n([\s\S]*?)^```/m)?.[1];
+    if (block) out.push({ name: `${f}#types`, src: `${block}\nexport {};\n` });
+  }
+  return out;
+}
