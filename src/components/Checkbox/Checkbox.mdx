@@ -46,9 +46,19 @@ import { Checkbox, Fieldset } from '@norwegianredcross/designsystem';
 
 #### For å gruppere relaterte sjekkbokser, bruk `Fieldset` med `Fieldset.Legend`. Dette er kritisk for tilgjengelighet. Denne storyen bruker `useCheckboxGroup`-hooken.
 
-> **Tips:** Prøv `error`-kontrollen i panelet under for å se feilmeldingstilstanden for gruppen.
-
 <Canvas of={CheckboxStories.CheckboxGroup} />
+
+### Feil i en gruppe
+
+#### Gi `error` til `useCheckboxGroup` og spre `validationMessageProps` på en `ValidationMessage` sist i gruppen. Hooken kobler feilmeldingen til hver sjekkboks.
+
+<Canvas of={CheckboxStories.CheckboxGroupWithError} />
+
+### Feil på én sjekkboks
+
+#### En enkelt sjekkboks, for eksempel samtykke, tar feilmeldingen i `error`.
+
+<Canvas of={CheckboxStories.SingleWithError} />
 
 ### "Velg alle" (Indeterminate)
 

@@ -97,7 +97,7 @@ export const useLanguageOptional = (): LanguageContextType => {
           'footer.shortcutsLinks.about': 'Om Røde Kors',
           'footer.shortcutsLinks.support': 'Støtt arbeidet',
           'footer.shortcutsLinks.contact': 'Kontakt oss',
-          'footer.contact.visitingAddress': 'Besøks adresse',
+          'footer.contact.visitingAddress': 'Besøksadresse',
           'footer.contact.organizationNumber': 'Organisasjonsnummer',
           'footer.contact.email': 'E-post',
           'footer.contact.phone': 'Telefon',

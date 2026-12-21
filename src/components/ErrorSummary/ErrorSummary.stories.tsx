@@ -79,16 +79,14 @@ export const WithTextFields: Story = {
         id="textfield-error-1" 
         label="Fornavn"
         error="Fornavn må være minst 2 tegn"
-        aria-describedby="errorsummary-heading"
       />
       <Textfield
         id="textfield-error-2" 
         label="Telefon"
         error="Telefonnummer kan kun inneholde siffer"
-        aria-describedby="errorsummary-heading"
       />
       <ErrorSummary {...args}>
-        <ErrorSummary.Heading id="errorsummary-heading">
+        <ErrorSummary.Heading>
           For å gå videre må du rette opp følgende feil:
         </ErrorSummary.Heading>
         <ErrorSummary.List>

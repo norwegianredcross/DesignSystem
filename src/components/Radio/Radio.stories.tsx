@@ -1,6 +1,7 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
 import { Radio, RadioProps, Fieldset } from './index';
+import { ValidationMessage } from '../ValidationMessage';
 
 const meta: Meta<typeof Radio> = {
   title: 'Components/Radio',
@@ -104,18 +105,16 @@ export const Group: Story = {
   },
 };
 
-// --- With Error (visually via legend and note) ---
+// --- With Error ---
 export const WithError: Story = {
   render: (args) => (
     <Fieldset>
-      <Fieldset.Legend>Velg en farge *</Fieldset.Legend>
-      <p id="radio-error-note" style={{ color: 'var(--ds-color-danger-base-default)', marginTop: 4, marginBottom: 8 }}>
-        Du må velge en farge
-      </p>
+      <Fieldset.Legend>Velg en farge</Fieldset.Legend>
       {/* @ts-expect-error Storybook args spread */}
-      <Radio {...args} value="red" label="Rød" name="farge" aria-describedby="radio-error-note" />
+      <Radio {...args} value="red" label="Rød" name="farge" aria-invalid aria-describedby="radio-error-note" />
       {/* @ts-expect-error Storybook args spread */}
-      <Radio {...args} value="green" label="Grønn" name="farge" aria-describedby="radio-error-note" />
+      <Radio {...args} value="green" label="Grønn" name="farge" aria-invalid aria-describedby="radio-error-note" />
+      <ValidationMessage id="radio-error-note">Du må velge en farge</ValidationMessage>
     </Fieldset>
   ),
   args: {

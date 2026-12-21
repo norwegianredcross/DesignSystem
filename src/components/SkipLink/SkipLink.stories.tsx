@@ -57,10 +57,9 @@ export const Default: Story = {
         id={args.href?.substring(1)} 
         tabIndex={-1} 
         style={{
-          padding: '2rem',
-          marginTop: '1rem', 
-          border: '1px dashed #ccc', 
-          outline: 'none', 
+          padding: 'var(--ds-size-8)',
+          marginTop: 'var(--ds-size-4)',
+          border: 'var(--ds-border-width-default) dashed var(--ds-color-border-default)',
         }}
       >
         Region som kan motta fokus fra skiplink. (ID: {args.href})
@@ -97,7 +96,7 @@ export const TestFocusAndActivation: Story = {
       <main
         id="test-hovedinnhold"
         tabIndex={-1}
-        style={{ padding: '2rem', border: '1px dashed #ccc', outline: 'none' }}
+        style={{ padding: 'var(--ds-size-8)', border: 'var(--ds-border-width-default) dashed var(--ds-color-border-default)' }}
       >
         Hovedinnholdet på siden.
       </main>

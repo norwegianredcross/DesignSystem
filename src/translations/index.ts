@@ -55,7 +55,7 @@ export const translations = {
         contact: 'Kontakt oss',
       },
       contact: {
-        visitingAddress: 'Besøks adresse',
+        visitingAddress: 'Besøksadresse',
         organizationNumber: 'Organisasjonsnummer',
         email: 'E-post',
       },

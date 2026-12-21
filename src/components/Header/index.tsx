@@ -40,9 +40,9 @@ export interface HeaderProps {
   /** Layout density. 'compact' renders a slimmer header with a transparent (non-boxed) logo area and reduced height — useful for documentation sites, dashboards or any app that wants a lighter top bar. Defaults to 'default'. */
   variant?: 'default' | 'compact';
   /**
-   * Theme scope for the header extension (top bar) — any real `data-color`
-   * scope from the design tokens. The extension background uses the scope's
-   * base color with matching contrast text.
+   * Colour scale for the whole header, set on the `<header>` element: the
+   * components inside follow it, and the header extension (top bar) uses its
+   * base colour as background. Some red tokens are fixed regardless.
    */
   'data-color'?: Color | HeaderLegacyColor;
   activePage?: string;
@@ -184,7 +184,7 @@ export const Header = ({
 }: HeaderProps) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
-  const menuOverlayRef = React.useRef<HTMLDivElement>(null);
+  const menuOverlayRef = React.useRef<HTMLElement>(null);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const menuId = React.useId();
@@ -538,10 +538,9 @@ export const Header = ({
       </div>
 
       {/* Slottable Menu Area */}
-      <div
+      <section
         id={menuId}
         popover="auto"
-        role="region"
         aria-label={t('header.menu')}
         tabIndex={-1}
         autoFocus
@@ -587,7 +586,7 @@ export const Header = ({
               </div>
             </div>
           </div>
-      </div>
+      </section>
 
       {/* Search Overlay */}
       {isSearchOpen && (

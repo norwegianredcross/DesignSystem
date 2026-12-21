@@ -235,9 +235,9 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
   const renderSocialLinks = () => (
     <div className="rk-footer__social-links-section">
       {socialLinksTitle && (
-        <h3 className="rk-footer__social-links-title">
+        <h2 className="rk-footer__social-links-title">
           {socialLinksTitle}
-        </h3>
+        </h2>
       )}
       <ul className="rk-footer__social-links-list">
         {socialLinks.map((link, index) => (
@@ -277,9 +277,9 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
   const renderContactPersons = () => (
     <div className="rk-footer__contact-persons-section">
       {contactPersonsTitle && (
-        <h3 className="rk-footer__contact-persons-title">
+        <h2 className="rk-footer__contact-persons-title">
           {contactPersonsTitle}
-        </h3>
+        </h2>
       )}
       <div className="rk-footer__contact-persons-grid">
         {contactPersons.map(renderContactPerson)}
@@ -326,7 +326,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             <div className="rk-footer__columns-grid">
               {dpColumns.map((col, i) => (
                 <nav key={i} className="rk-footer__columns-column" aria-label={col.title}>
-                  <h3 className="rk-footer__columns-title">{col.title}</h3>
+                  <h2 className="rk-footer__columns-title">{col.title}</h2>
                   <ul className="rk-footer__columns-list">
                     {col.links.map((link, j) => (
                       <li key={j}>
@@ -345,23 +345,23 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             {/* Meta row: address / org number / email */}
             <div className="rk-footer__columns-meta">
               <div className="rk-footer__columns-meta-col">
-                <h4 className="rk-footer__columns-meta-title">
+                <h3 className="rk-footer__columns-meta-title">
                   {tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}
-                </h4>
+                </h3>
                 {visitingAddress.map((line, index) => (
                   <p key={index} className="rk-footer__columns-meta-text">{line}</p>
                 ))}
               </div>
               <div className="rk-footer__columns-meta-col">
-                <h4 className="rk-footer__columns-meta-title">
+                <h3 className="rk-footer__columns-meta-title">
                   {tWithFallback('footer.contact.organizationNumber', 'Organisasjonsnummer')}
-                </h4>
+                </h3>
                 <p className="rk-footer__columns-meta-text">{organizationNumber}</p>
               </div>
               <div className="rk-footer__columns-meta-col">
-                <h4 className="rk-footer__columns-meta-title">
+                <h3 className="rk-footer__columns-meta-title">
                   {tWithFallback('footer.contact.email', 'E-post')}
-                </h4>
+                </h3>
                 <p className="rk-footer__columns-meta-text">{email}</p>
               </div>
             </div>
@@ -438,7 +438,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             {/* Contact Information Section */}
             <div className="rk-footer__contact-section">
               <div className="rk-footer__contact-column">
-                <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøks adresse')}</h4>
+                <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}</h3>
                 <div className="rk-footer__contact-content">
                   {visitingAddress.map((line, index) => (
                     <p key={index}>{line}</p>
@@ -447,12 +447,12 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
               </div>
 
               <div className="rk-footer__contact-column">
-                <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.organizationNumber', 'Organisasjonsnummer')}</h4>
+                <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.organizationNumber', 'Organisasjonsnummer')}</h3>
                 <p className="rk-footer__contact-content">{organizationNumber}</p>
               </div>
 
               <div className="rk-footer__contact-column">
-                <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.email', 'E-post')}</h4>
+                <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.email', 'E-post')}</h3>
                 <p className="rk-footer__contact-content">{email}</p>
               </div>
             </div>
@@ -558,7 +558,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             <div className="rk-footer__links-section">
               {/* Snarveier Column */}
               <nav className="rk-footer__links-column" aria-label={shortcutsTitle || tWithFallback('footer.shortcuts', 'Snarveier')}>
-                <h3 className="rk-footer__links-title">{shortcutsTitle || tWithFallback('footer.shortcuts', 'Snarveier')}</h3>
+                <h2 className="rk-footer__links-title">{shortcutsTitle || tWithFallback('footer.shortcuts', 'Snarveier')}</h2>
                 <ul className="rk-footer__links-list">
                   {shortcuts.map((link, index) => (
                     <li key={index}>
@@ -572,7 +572,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 
               {/* Lenker Column */}
               <nav className="rk-footer__links-column" aria-label={linksTitle || tWithFallback('footer.links', 'Lenker')}>
-                <h3 className="rk-footer__links-title">{linksTitle || tWithFallback('footer.links', 'Lenker')}</h3>
+                <h2 className="rk-footer__links-title">{linksTitle || tWithFallback('footer.links', 'Lenker')}</h2>
                 <ul className="rk-footer__links-list">
                   {links.map((link, index) => (
                     <li key={index}>
@@ -592,7 +592,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
           {/* Contact Information Section */}
           <div className="rk-footer__contact-section">
             <div className="rk-footer__contact-column">
-              <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøks adresse')}</h4>
+              <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}</h3>
               <div className="rk-footer__contact-content">
                 {visitingAddress.map((line, index) => (
                   <p key={index}>{line}</p>
@@ -601,12 +601,12 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             </div>
 
             <div className="rk-footer__contact-column">
-              <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.organizationNumber', 'Organisasjonsnummer')}</h4>
+              <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.organizationNumber', 'Organisasjonsnummer')}</h3>
               <p className="rk-footer__contact-content">{organizationNumber}</p>
             </div>
 
             <div className="rk-footer__contact-column">
-              <h4 className="rk-footer__contact-title">{tWithFallback('footer.contact.email', 'E-post')}</h4>
+              <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.email', 'E-post')}</h3>
               <p className="rk-footer__contact-content">{email}</p>
             </div>
           </div>

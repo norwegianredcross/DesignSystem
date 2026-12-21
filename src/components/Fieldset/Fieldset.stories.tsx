@@ -74,7 +74,6 @@ export const WithTextfields: Story = {
   ),
   args: {
     'data-size': 'md',
-    'data-color': 'secondary-color-rust',
   },
   name: 'With Textfields',
 };

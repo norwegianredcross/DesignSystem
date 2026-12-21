@@ -16,18 +16,18 @@ import * as CardStories from './Card.stories';
 ## Bruk
 
 ```tsx
-import { Card, CardBlock } from '@norwegianredcross/designsystem';
+import { Card, CardBlock, Heading, Paragraph } from '@norwegianredcross/designsystem';
 
 // Standard kort med inndelinger
 <Card>
   <CardBlock>
-    <h3>Korttittel</h3>
+    <Heading level={3}>Korttittel</Heading>
   </CardBlock>
   <CardBlock>
-    <p>Dette er innholdet i kortet, plassert i en egen CardBlock.</p>
+    <Paragraph>Dette er innholdet i kortet, plassert i en egen CardBlock.</Paragraph>
   </CardBlock>
   <CardBlock>
-    <small>Fotnote</small>
+    <Paragraph data-size="sm">Fotnote</Paragraph>
   </CardBlock>
 </Card>
 
@@ -35,8 +35,8 @@ import { Card, CardBlock } from '@norwegianredcross/designsystem';
 <Card asChild>
   <a href="/sti/til/side">
     <CardBlock>
-      <h3>Klikkbar tittel</h3>
-      <p>Hele dette kortet er en lenke.</p>
+      <Heading level={3}>Klikkbar tittel</Heading>
+      <Paragraph>Hele dette kortet er en lenke.</Paragraph>
     </CardBlock>
   </a>
 </Card>
@@ -46,13 +46,15 @@ import { Card, CardBlock } from '@norwegianredcross/designsystem';
 
 En `Heading` i et `Card` får størrelsen `sm` når den ikke har egen `data-size`, og en lenke i den beholder tekstfargen uten understrek. Sett `data-size` på overskriften for en annen størrelse.
 
+Uten `data-color` følger kortet skalaen rundt. Eksemplene under setter `data-color` bare for å vise fargene; på en vanlig side trenger kortet den ikke.
+
 ---
 
 ## Kodeeksempler
 
 ### Standardkort
 
-#### Standardkortet har en nøytral bakgrunn og er den vanligste varianten. Innholdet er delt inn med `CardBlock`.
+#### Standardkortet har bakgrunnen `surface-default` fra skalaen rundt (hvit i lys modus i de vanlige sideskalaene) og er den vanligste varianten. Innholdet er delt inn med `CardBlock`.
 <Canvas of={CardStories.Default} />
 
 ### Farget variant

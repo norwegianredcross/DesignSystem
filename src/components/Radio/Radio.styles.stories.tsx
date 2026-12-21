@@ -48,7 +48,7 @@ const meta: Meta<typeof Radio> = {
       control: 'select',
       options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
       description: 'Changes color for descendant Designsystemet components.',
-      defaultValue: 'primary-color-red',
+      defaultValue: 'neutral',
     },
     error: {
       control: 'text',
@@ -147,7 +147,6 @@ export const RadioGroup: Story = {
     disabled: false,
     readOnly: false,
     'data-size': 'md',
-    'data-color': 'primary-color-red',
   },
 };
 
@@ -191,7 +190,6 @@ export const WithError: Story = {
   },
   args: {
     'data-size': 'md',
-    'data-color': 'primary-color-red',
     error: 'Du må velge en smak!', 
   },
   name: 'Group with Error',

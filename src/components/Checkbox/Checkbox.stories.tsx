@@ -48,7 +48,7 @@ const meta: Meta<typeof Checkbox> = {
       control: 'select',
       options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
       description: 'Changes color for descendant Designsystemet components.',
-      defaultValue: 'primary-color-red',
+      defaultValue: 'neutral',
     },
     error: {
       control: 'text',
@@ -109,14 +109,12 @@ export const ReadOnly: Story = {
 // --- Example Group ---
 export const CheckboxGroup: Story = {
   name: 'Example Group', // Renamed
-  render: (args) => {
+  render: () => {
     const [selectedValues, setSelectedValues] = useState<string[]>(['email']);
-    const errorMessage = args.error ? 'Du må velge minst ett alternativ' : undefined;
-    const { getCheckboxProps, validationMessageProps } = useCheckboxGroup({
+    const { getCheckboxProps } = useCheckboxGroup({
       name: 'contact-preference',
       value: selectedValues,
       onChange: setSelectedValues,
-      error: errorMessage,
     });
 
     return (
@@ -125,63 +123,55 @@ export const CheckboxGroup: Story = {
         <Fieldset.Description>
           Velg alle alternativene som er relevante for deg.
         </Fieldset.Description>
-        <Checkbox
-          label="E-post"
-          {...getCheckboxProps('email')}
-          data-size={args['data-size']}
-          data-color={args['data-color']}
-          disabled={args.disabled}
-          readOnly={args.readOnly}
-        />
-        <Checkbox
-          label="Telefon"
-          {...getCheckboxProps('phone')}
-          data-size={args['data-size']}
-          data-color={args['data-color']}
-          disabled={args.disabled}
-          readOnly={args.readOnly}
-        />
-        <Checkbox
-          label="SMS"
-          {...getCheckboxProps('sms')}
-          data-size={args['data-size']}
-          data-color={args['data-color']}
-          disabled={args.disabled}
-          readOnly={args.readOnly}
-        />
-        {errorMessage && (
-          <ValidationMessage {...validationMessageProps}>
-            {errorMessage}
-          </ValidationMessage>
-        )}
+        <Checkbox label="E-post" {...getCheckboxProps('email')} />
+        <Checkbox label="Telefon" {...getCheckboxProps('phone')} />
+        <Checkbox label="SMS" {...getCheckboxProps('sms')} />
       </Fieldset>
     );
   },
-  argTypes: {
-    label: { control: false },
-    description: { control: false },
-    value: { control: false },
-    checked: { control: false },
-    defaultChecked: { control: false },
-    error: { control: 'boolean', defaultValue: false },
-    disabled: { control: 'boolean', defaultValue: false },
-    readOnly: { control: 'boolean', defaultValue: false },
-    'data-size': { control: 'select', options: ['sm', 'md', 'lg'] },
-    'data-color': { control: 'select', options: ['primary-color-red', 'neutral'] },
+};
+
+// --- Example Group with error ---
+export const CheckboxGroupWithError: Story = {
+  name: 'Example Group With Error',
+  render: () => {
+    const [selectedValues, setSelectedValues] = useState<string[]>([]);
+    const { getCheckboxProps, validationMessageProps } = useCheckboxGroup({
+      name: 'contact-preference-error',
+      value: selectedValues,
+      onChange: setSelectedValues,
+      error: selectedValues.length === 0 ? 'Velg minst ett alternativ' : undefined,
+    });
+
+    return (
+      <Fieldset>
+        <Fieldset.Legend>Hvordan vil du helst at vi skal kontakte deg?</Fieldset.Legend>
+        <Checkbox label="E-post" {...getCheckboxProps('email')} />
+        <Checkbox label="Telefon" {...getCheckboxProps('phone')} />
+        <Checkbox label="SMS" {...getCheckboxProps('sms')} />
+        <ValidationMessage {...validationMessageProps} />
+      </Fieldset>
+    );
   },
-  args: {
-    error: false,
-    disabled: false,
-    readOnly: false,
-    'data-size': 'md',
-    'data-color': 'primary-color-red',
-  },
+};
+
+// --- Single checkbox with error ---
+export const SingleWithError: Story = {
+  name: 'Example Single With Error',
+  render: () => (
+    <Checkbox
+      label="Jeg samtykker til at opplysningene mine lagres"
+      name="samtykke"
+      value="ja"
+      error="Du må samtykke for å gå videre"
+    />
+  ),
 };
 
 // --- Example Indeterminate ---
 export const Indeterminate: Story = {
   name: 'Example Indeterminate', // Renamed
-  render: (args) => {
+  render: () => {
     const [selectedValues, setSelectedValues] = useState<string[]>([
       'content1',
       'content3',
@@ -199,8 +189,6 @@ export const Indeterminate: Story = {
         <Checkbox
           label="Select All"
           {...getCheckboxProps({ allowIndeterminate: true })}
-          data-size={args['data-size']}
-          data-color={args['data-color']}
         />
         <div style={{ marginLeft: '20px', display: 'flex', flexDirection: 'column' }}>
           {allValues.map((val) => (
@@ -208,8 +196,6 @@ export const Indeterminate: Story = {
               key={val}
               label={val.charAt(0).toUpperCase() + val.slice(1)}
               {...getCheckboxProps(val)}
-              data-size={args['data-size']}
-              data-color={args['data-color']}
             />
           ))}
         </div>
@@ -225,10 +211,6 @@ export const Indeterminate: Story = {
     error: { control: false },
     disabled: { control: false },
     readOnly: { control: false },
-  },
-  args: {
-    'data-size': 'md',
-    'data-color': 'primary-color-red',
   },
 };
 

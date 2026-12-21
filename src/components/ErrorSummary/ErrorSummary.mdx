@@ -67,13 +67,41 @@ Bruk `ErrorSummary` når du vil presentere en oversikt over feil som hindrer inn
 Vi anbefaler å vise `ErrorSummary` like over Neste/Send inn-knappen, slik at sammenhengen mellom feil og handling blir tydelig. I noen tilfeller kan det være bedre å plassere den i toppen.
 
 ### Synlighet
-Oppsummeringen bør først vises etter at brukeren har forsøkt å sende inn, eller når det ellers er klart at feilene må rettes for å komme videre. Når den dukker opp, bør fokus flyttes til `ErrorSummary`.
+Oppsummeringen bør først vises etter at brukeren har forsøkt å sende inn, eller når det ellers er klart at feilene må rettes for å komme videre.
+
+`ErrorSummary` flytter fokus til seg selv når den settes inn i siden, og får `role="group"` og navn fra overskriften. Står den allerede i siden ved neste mislykkede innsending, flyttes ikke fokus igjen: sett den inn på nytt, for eksempel med en `key` som endres for hvert forsøk. Lenkene er vanlige ankerlenker til feltets `id`, så `id` må stå på selve feltet (`Textfield` legger den på `input`).
+
+Komponenten under rendres der skjemaet viser oppsummeringen, med `attempt` økt for hver innsending:
+
+```tsx
+import { ErrorSummary } from '@norwegianredcross/designsystem';
+
+type FieldError = { id: string; message: string };
+
+export function Errors({ errors, attempt }: { errors: FieldError[]; attempt: number }) {
+  if (errors.length === 0) return null;
+  return (
+    <ErrorSummary key={attempt}>
+      <ErrorSummary.Heading>For å gå videre må du rette opp følgende feil:</ErrorSummary.Heading>
+      <ErrorSummary.List>
+        {errors.map((error) => (
+          <ErrorSummary.Item key={error.id}>
+            <ErrorSummary.Link href={`#${error.id}`}>{error.message}</ErrorSummary.Link>
+          </ErrorSummary.Item>
+        ))}
+      </ErrorSummary.List>
+    </ErrorSummary>
+  );
+}
+```
+
+Overskriften er en `h2` som standard; bruk `level` på `ErrorSummary.Heading` når skjemaet ligger under en `h2`.
 
 ---
 
 ## Tilgjengelighet
 
-Når `ErrorSummary` blir synlig anbefales det å flytte fokus til oppsummeringen, slik at skjermlesere leser den og brukeren kan navigere videre til hvert feilfelt via lenkene. Unngå å bruke live region for hele oppsummeringen da dette ofte blir for omfattende å høre på og vanskelig å navigere i.
+Når `ErrorSummary` blir synlig, flytter den fokus til seg selv (se Synlighet), slik at skjermlesere leser den og brukeren kan navigere videre til hvert feilfelt via lenkene. Unngå å bruke live region for hele oppsummeringen da dette ofte blir for omfattende å høre på og vanskelig å navigere i.
 
 ---
 

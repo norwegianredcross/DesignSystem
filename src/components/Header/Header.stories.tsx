@@ -46,7 +46,7 @@ const meta: Meta<typeof Header> = {
     'data-color': {
       control: 'select',
       options: ['primary-color-red', 'neutral', 'secondary-color-rust', 'additional-color-ocean'],
-      description: 'Theme scope for the header extension (top bar): background uses the scope base color with matching contrast text.',
+      description: 'Colour scale for the whole header, set on the `<header>` element: the components inside follow it, and the header extension (top bar) uses its base colour as background. Some red tokens are fixed regardless.',
       defaultValue: 'primary-color-red',
     },
     showUser: {
@@ -119,6 +119,27 @@ export const Default: Story = {
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: false,
+  },
+};
+
+export const WithNavItems: Story = {
+  name: 'With Navigation',
+  args: {
+    showSearch: false,
+    showLogin: false,
+    navItems: [
+      { label: 'Aktiviteter', href: '/aktiviteter' },
+      { label: 'Bli frivillig', href: '/bli-frivillig' },
+      { label: 'Om oss', href: '/om-oss' },
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The default variant with `navItems`: the links show in the bar on desktop and in the menu on mobile, where the menu button only shows on mobile.',
+      },
+    },
   },
 };
 
