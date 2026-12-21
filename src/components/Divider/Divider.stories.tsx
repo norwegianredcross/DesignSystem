@@ -6,7 +6,6 @@ import { Paragraph, Heading } from '@digdir/designsystemet-react';
 // 1. Lag en ny type som inkluderer data-attributtene
 type ExtendedDividerProps = DividerProps & {
   'data-size'?: 'sm' | 'md' | 'lg';
-  'data-color'?: 'primary-color-red' | 'secondary-color-orange' | 'secondary-color-rust' | 'secondary-color-pink' | 'additional-color-ocean' | 'additional-color-jungle' | 'neutral';
 };
 
 // 2. Bruk den nye typen i Meta
@@ -26,14 +25,8 @@ const meta: Meta<ExtendedDividerProps> = {
     'data-size': {
       control: 'select',
       options: ['sm', 'md', 'lg'],
-      description: 'Changes size of the divider',
+      description: 'Changes the space above and below the line (0.5em at this size), not its thickness',
       defaultValue: 'md',
-    },
-    'data-color': {
-      control: 'select',
-      options: ['primary-color-red', 'secondary-color-orange', 'secondary-color-rust', 'secondary-color-pink', 'additional-color-ocean', 'additional-color-jungle', 'neutral'],
-      description: 'Changes the color of the divider',
-      defaultValue: 'neutral',
     },
   } as ArgTypes<ExtendedDividerProps>, // 3. Bruk den nye typen her
 };
@@ -71,38 +64,6 @@ export const Default: Story = {
     </div>
   ),
   args: {
-    'data-color': 'neutral',
-    'data-size': 'md',
-  },
-};
-
-// --- Colored Example ---
-export const Colored: Story = {
-  render: (args) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div>
-        <Paragraph>Dette er en "secondary-color-rust" skillelinje.</Paragraph>
-        <Divider {...args} />
-      </div>
-      <div>
-        <Paragraph>Dette er en "additional-color-ocean" skillelinje.</Paragraph>
-        <Divider
-          {...args}
-          data-color="additional-color-ocean"
-        />
-      </div>
-      <div>
-        <Paragraph>Dette er en "lg" skillelinje.</Paragraph>
-        <Divider
-          {...args}
-          data-color={args['data-color']} 
-          data-size="lg"
-        />
-      </div>
-    </div>
-  ),
-  args: {
-    'data-color': 'secondary-color-rust', 
     'data-size': 'md',
   },
 };
@@ -112,7 +73,6 @@ export const TestStaticContract: Story = {
   tags: ['!autodocs'],
   render: (args) => <Divider {...args} />,
   args: {
-    'data-color': 'secondary-color-rust',
     'data-size': 'lg',
   },
   play: async ({ canvasElement }) => {
@@ -121,7 +81,6 @@ export const TestStaticContract: Story = {
     await expect(divider).toBeInTheDocument();
     await expect(divider).toHaveClass('ds-divider');
     await expect(divider).toHaveAttribute('aria-hidden', 'true');
-    await expect(divider).toHaveAttribute('data-color', 'secondary-color-rust');
     await expect(divider).toHaveAttribute('data-size', 'lg');
   },
 };

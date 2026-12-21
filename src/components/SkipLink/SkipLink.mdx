@@ -14,7 +14,7 @@ import * as SkipLinkStories from './SkipLink.stories';
 
 ## Bruk
 
-`SkipLink` bør være blant de første tabbable elementene på siden.
+`SkipLink` bør komme først i tabulatorrekkefølgen på siden.
 
 ```tsx
 import { SkipLink } from '@norwegianredcross/designsystem';
@@ -23,9 +23,10 @@ import { SkipLink } from '@norwegianredcross/designsystem';
 
 <main id="main-content" tabIndex={-1}>
   Region som kan motta fokus fra skiplink.
-  {/* tabIndex={-1} lar linken flytte fokus hit; ikke fjern fokusmarkeringen */}
 </main>
 ```
+
+`tabIndex={-1}` lar lenken flytte fokus til `main`. Ikke fjern fokusmarkeringen.
 
 ---
 

@@ -4,8 +4,34 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-// Each tsx fence as a module: a fence without imports gets the file's import block; a fence that is only JSX is
-// wrapped in a fragment, since a snippet may show a few elements side by side.
+// A snippet that ends in elements side by side (after any declarations they need) does not compile as a file:
+// those elements go in a component, and line comments between them become JSX comments. Used by the generator,
+// so the file shows what the test compiles.
+export function asComponent(body) {
+  const sf = ts.createSourceFile('x.tsx', body, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const imports = sf.statements.filter(
+    (st) => ts.isImportDeclaration(st) || (ts.isExpressionStatement(st) && ts.isStringLiteral(st.expression))
+  );
+  const end = imports.length ? imports.at(-1).end : 0;
+  const head = body.slice(0, end);
+  const lines = body.slice(end).split('\n');
+  let at = lines.findIndex((l) => /^</.test(l));
+  while (at > 0 && /^\s*\/\//.test(lines[at - 1])) at--;
+  if (at < 0 || /^\s*(export |function |const \w+ = \(|return)/m.test(lines.slice(at).join('\n'))) return body;
+  const jsx = lines
+    .slice(at)
+    .join('\n')
+    .trimEnd()
+    .replace(/^(\s*)\/\/(.*)$/gm, (_, sp, c) => `${sp}{/*${c.replace(/\*\//g, '')} */}`)
+    .split('\n')
+    .map((l) => (l.trim() ? `      ${l}` : ''))
+    .join('\n');
+  const before = lines.slice(0, at).join('\n').trim();
+  const parts = [head.trim(), before, `export function Example() {\n  return (\n    <>\n${jsx}\n    </>\n  );\n}`];
+  return parts.filter(Boolean).join('\n\n') + '\n';
+}
+
+// Each tsx fence as a module, as the file shows it; a fence without imports gets the file's import block.
 export function tsxModules(dir) {
   const out = [];
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
@@ -15,44 +41,19 @@ export function tsxModules(dir) {
       fences.find((b) => /^import /m.test(b) && !/</.test(b.replace(/^import .*$/gm, ''))) ?? '';
     fences.forEach((body, i) => {
       if (body === importBlock) return;
-      let src = /^import /m.test(body) ? body : importBlock + body;
-      const sf = ts.createSourceFile('x.tsx', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-      const imports = sf.statements.filter(
-        (st) =>
-          ts.isImportDeclaration(st) ||
-          (ts.isExpressionStatement(st) && ts.isStringLiteral(st.expression))
-      );
-      const end = imports.length ? imports.at(-1).end : 0;
-      const head = src.slice(0, end);
-      const rest = src.slice(end);
-      // Snippets end in elements side by side, after any declarations they need: those elements go in a
-      // fragment, and line comments between them become JSX comments.
-      const lines = rest.split('\n');
-      let at = lines.findIndex((l) => /^</.test(l));
-      while (at > 0 && /^\s*\/\//.test(lines[at - 1])) at--;
-      if (
-        at >= 0 &&
-        !/^\s*(export |function |const \w+ = \(|return)/m.test(lines.slice(at).join('\n'))
-      ) {
-        const jsx = lines
-          .slice(at)
-          .join('\n')
-          .replace(/^(\s*)\/\/(.*)$/gm, (_, sp, c) => `${sp}{/*${c.replace(/\*\//g, '')} */}`);
-        src = `${head}\n${lines.slice(0, at).join('\n')}\nexport const Example = () => (<>\n${jsx}\n</>);\n`;
-      }
-      out.push({ name: `${f}#${i}`, src });
+      out.push({ name: `${f}#${i}`, src: /^import /m.test(body) ? body : importBlock + body });
     });
   }
   return out;
 }
 
 export function compileTsx(modules, pkgName, typesFile) {
-  const files = new Map(modules.map((m, i) => [path.resolve(`__llms_example_${i}.tsx`), m]));
+  const files = new Map(modules.map((m, i) => [path.resolve(`__llms_example_${i}${m.ext ?? '.tsx'}`), m]));
   const options = {
     jsx: ts.JsxEmit.ReactJSX,
     strict: true,
     noEmit: true,
-    skipLibCheck: true,
+    skipLibCheck: false,
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     target: ts.ScriptTarget.ES2022,
@@ -68,7 +69,7 @@ export function compileTsx(modules, pkgName, typesFile) {
   const getSf = host.getSourceFile;
   host.getSourceFile = (f, lang) =>
     files.has(path.resolve(f))
-      ? ts.createSourceFile(f, files.get(path.resolve(f)).src, lang, true, ts.ScriptKind.TSX)
+      ? ts.createSourceFile(f, files.get(path.resolve(f)).src, lang, true, f.endsWith('.d.ts') ? ts.ScriptKind.TS : ts.ScriptKind.TSX)
       : getSf(f, lang);
   const program = ts.createProgram([...files.keys()], options, host);
   const errors = [];
@@ -83,14 +84,14 @@ export function compileTsx(modules, pkgName, typesFile) {
   return errors;
 }
 
-// The `ts` blocks under "Types used in the props": declarations a reader copies, so they must compile too.
+// The `ts` blocks (prop types, hook APIs): declarations a reader copies, so they must compile too.
 export function typeModules(dir) {
   const out = [];
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
     const md = fs.readFileSync(path.join(dir, f), 'utf8');
-    const section = md.split(/^## Types used in the props$/m)[1];
-    const block = section?.match(/^```ts\n([\s\S]*?)^```/m)?.[1];
-    if (block) out.push({ name: `${f}#types`, src: `${block}\nexport {};\n` });
+    [...md.matchAll(/^```ts\n([\s\S]*?)^```/gm)].forEach((m, i) =>
+      out.push({ name: `${f}#ts${i}`, src: `${m[1]}\nexport {};\n`, ext: '.d.ts' })
+    );
   }
   return out;
 }

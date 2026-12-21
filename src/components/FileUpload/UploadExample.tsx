@@ -40,7 +40,10 @@ export function UploadExample({ multiple, disabled, error, uploadProps }: Exampl
         </EXPERIMENTAL_FileUpload>
         {error && <ValidationMessage id={`${id}-error`}>{error}</ValidationMessage>}
       </Field>
-      <div>
+      <div style={{ display: 'flex', gap: 'var(--ds-size-2)' }}>
+        <Button type="submit" disabled={disabled}>
+          Last opp
+        </Button>
         <Button type="reset" variant="secondary" disabled={disabled}>
           Tilbakestill
         </Button>

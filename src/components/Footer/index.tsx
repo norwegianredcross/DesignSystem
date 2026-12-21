@@ -126,8 +126,8 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
   colorScheme,
   columns,
   showGraphicElements = false,
-  newsletterDescription = 'Tekst om rødekors som kan være rundt 2 linjebrudd i lengde.',
-  newsletterPlaceholder = 'Input tekst',
+  newsletterDescription = 'Få nyheter fra Røde Kors på e-post.',
+  newsletterPlaceholder = 'E-postadresse',
   newsletterInputLabel,
   newsletterButtonText = 'Meld deg på',
   newsletterConsentText,
@@ -344,6 +344,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 
             {/* Meta row: address / org number / email */}
             <div className="rk-footer__columns-meta">
+              <h2 className="ds-sr-only">{tWithFallback('footer.contact.title', 'Kontakt')}</h2>
               <div className="rk-footer__columns-meta-col">
                 <h3 className="rk-footer__columns-meta-title">
                   {tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}
@@ -437,6 +438,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 
             {/* Contact Information Section */}
             <div className="rk-footer__contact-section">
+              <h2 className="ds-sr-only">{tWithFallback('footer.contact.title', 'Kontakt')}</h2>
               <div className="rk-footer__contact-column">
                 <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}</h3>
                 <div className="rk-footer__contact-content">
@@ -464,7 +466,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
             <div className="rk-footer__bottom-row-contact">
               {legalLinks.length > 0 && renderLegalLinks()}
               <p className="rk-footer__copyright-text">
-                © {currentYear} {tWithFallback('footer.copyright', 'Rødekors')}
+                © {currentYear} {tWithFallback('footer.copyright', 'Røde Kors')}
               </p>
             </div>
 
@@ -591,6 +593,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 
           {/* Contact Information Section */}
           <div className="rk-footer__contact-section">
+            <h2 className="ds-sr-only">{tWithFallback('footer.contact.title', 'Kontakt')}</h2>
             <div className="rk-footer__contact-column">
               <h3 className="rk-footer__contact-title">{tWithFallback('footer.contact.visitingAddress', 'Besøksadresse')}</h3>
               <div className="rk-footer__contact-content">
@@ -617,7 +620,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
           {/* Copyright */}
           <div className="rk-footer__copyright-section">
             <p className="rk-footer__copyright-text">
-              © {currentYear} {tWithFallback('footer.copyright', 'Rødekors')}
+              © {currentYear} {tWithFallback('footer.copyright', 'Røde Kors')}
             </p>
           </div>
 

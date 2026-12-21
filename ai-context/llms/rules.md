@@ -36,7 +36,8 @@
   is `md`. These components take more sizes, listed in their props tables: {{extraSizes}}.
 - On `Heading`, `Paragraph` and `Spinner`, `data-size` sets only their own size: elements inside them keep the size
   around them (Digdir's `data-size-workaround.css`). `Heading` without `data-size` is 1.3 times the text around
-  it, not the `md` heading size.
+  it, not the `md` heading size, except where the stylesheet gives it one: `sm` inside a `Card`, `xs` as the
+  first element of an `Alert`, and one step above body text in an `ErrorSummary`. Set `data-size` when the size matters.
 - Spacing between and inside components uses `--ds-size-*` tokens, for example `--ds-size-4`.
 - [tokens.md](tokens.md) lists every size, spacing, typography, radius, border, shadow and opacity token with its
   value in each size mode. Use those for spacing, sizes, radii and type; do not write your own pixel or rem values
@@ -100,8 +101,8 @@ component file that is affected lists what to do without it. In short:
 
 - form fields: link label, description and input yourself (`for`/`id`, `aria-describedby`), and an error
   message too, with `aria-invalid="true"` on the field;
-- tabs: hide every panel but the selected one with `hidden`; content that must be reachable belongs on its own
-  page (a link to a hidden panel does not show it);
+- tabs cannot switch without JavaScript: without it, show the content as ordinary sections with headings (or
+  one page per tab, linked), not as tabs whose panels cannot be reached;
 - pagination: use links, one page per URL;
 - dialogs open and close with `commandfor` and the built-in commands (`show-modal`, `close`); tooltips do not
   appear, and dropdowns and popovers open unplaced: do not hide information that users need behind them;

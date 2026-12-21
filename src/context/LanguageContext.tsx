@@ -105,7 +105,7 @@ export const useLanguageOptional = (): LanguageContextType => {
           'footer.followUs': 'Følg oss',
           'footer.newsletterEmailLabel': 'E-postadresse',
           'footer.links': 'Lenker',
-          'footer.copyright': 'Rødekors',
+          'footer.copyright': 'Røde Kors',
           'footer.legal.privacy': 'Personvern',
           'footer.legal.press': 'For presse',
           'footer.legal.procurement': 'Regler for innkjøp',

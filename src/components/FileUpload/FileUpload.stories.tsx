@@ -36,7 +36,7 @@ const meta = {
       source: sourceFor(),
       description: {
         component:
-          'Eksperimentell filvelger med Digdirs Field-oppsett. Eksemplene viser filvalg, ikke opplasting eller egen filnavnvisning. Konsumenten må tilby mottak og validering på serveren.',
+          'Eksperimentell filvelger med Digdirs Field-oppsett. Skjemaet sendes som `multipart/form-data` med «Last opp», også uten JavaScript. Eksemplene viser ikke egen filnavnvisning. Serveren må ta imot filen og sjekke type og størrelse på nytt, siden `accept` bare styrer filvelgeren.',
       },
     },
   },
@@ -89,6 +89,8 @@ export const TestLabelAndKeyboard: Story = {
     input.focus();
     await expect(input).toHaveFocus();
     await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Last opp' })).toHaveFocus();
+    await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'Tilbakestill' })).toHaveFocus();
   },
 };
@@ -122,6 +124,7 @@ export const TestDisabledState: Story = {
     input.focus();
     await expect(input).not.toHaveFocus();
     await expect(new FormData(input.form!).has('attachments')).toBe(false);
+    await expect(canvas.getByRole('button', { name: 'Last opp' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Tilbakestill' })).toBeDisabled();
   },
 };

@@ -58,8 +58,9 @@ export const translations = {
         visitingAddress: 'Besøksadresse',
         organizationNumber: 'Organisasjonsnummer',
         email: 'E-post',
+        title: 'Kontakt',
       },
-      copyright: 'Rødekors',
+      copyright: 'Røde Kors',
       legal: {
         privacy: 'Personvern',
         press: 'For presse',
@@ -138,6 +139,7 @@ export const translations = {
         visitingAddress: 'Visiting address',
         organizationNumber: 'Organization number',
         email: 'Email',
+        title: 'Contact',
       },
       copyright: 'Red Cross',
       legal: {

@@ -113,19 +113,26 @@ const PAIRS = [
 ];
 const HEX = /^#[0-9a-f]{6}$/i;
 
-function contrastSection(themes, scales) {
+export function contrastSection(themes, scales) {
   // Each pair's lowest contrast over every scale, both schemes and both themes, with where it is below 4.5:1.
   const rows = [];
   for (const [fg, bgs] of PAIRS) {
     for (const bg of bgs) {
       let min = Infinity;
+      let compared = 0;
       const low = [];
       for (const [file, tokens] of themes) {
         for (const s of scales) {
           for (const scheme of ['light', 'dark']) {
             const f = tokens.get(`--ds-color-${s}-${fg}`)?.[scheme];
             const b = tokens.get(`--ds-color-${s}-${bg}`)?.[scheme];
-            if (!HEX.test(f ?? '') || !HEX.test(b ?? '')) continue;
+            // A value that is not a plain colour (a var(), a missing token) cannot be checked: say so.
+            if (!HEX.test(f ?? '') || !HEX.test(b ?? '')) {
+              if (f !== undefined || b !== undefined)
+                throw new Error(`contrast: --ds-color-${s}-${fg} on ${bg} (${scheme}, ${file}) is not a hex colour`);
+              continue;
+            }
+            compared++;
             const c = contrast(f, b);
             min = Math.min(min, c);
             if (c < 4.5)
@@ -135,6 +142,8 @@ function contrastSection(themes, scales) {
           }
         }
       }
+      // A pair no scale defines would otherwise count as safe.
+      if (!compared) throw new Error(`contrast: no scale defines ${fg} on ${bg}`);
       rows.push({ pair: `${code(fg)} on ${code(bg)}`, min, low });
     }
   }

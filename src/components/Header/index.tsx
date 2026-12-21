@@ -40,9 +40,10 @@ export interface HeaderProps {
   /** Layout density. 'compact' renders a slimmer header with a transparent (non-boxed) logo area and reduced height — useful for documentation sites, dashboards or any app that wants a lighter top bar. Defaults to 'default'. */
   variant?: 'default' | 'compact';
   /**
-   * Colour scale for the whole header, set on the `<header>` element: the
-   * components inside follow it, and the header extension (top bar) uses its
-   * base colour as background. Some red tokens are fixed regardless.
+   * Colour scale for the header, set on the `<header>` element: the components
+   * inside follow it. The header extension (top bar) does not: it sets light
+   * mode on itself, which puts it back on `hoved-beige`. Some red tokens are
+   * fixed regardless.
    */
   'data-color'?: Color | HeaderLegacyColor;
   activePage?: string;

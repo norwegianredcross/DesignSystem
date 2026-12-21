@@ -1,4 +1,5 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { useState } from 'react'; 
 import { Radio, RadioProps, Fieldset, useRadioGroup } from './index'; 
 import { ValidationMessage } from '@digdir/designsystemet-react'; 
@@ -152,14 +153,13 @@ export const RadioGroup: Story = {
 
 // --- Radio Group with Error ---
 export const WithError: Story = {
-  render: (args) => {
-    const [selectedValue, setSelectedValue] = useState<string>(''); 
-    const errorMessage = args.error || 'Du må velge en smak!';
+  render: () => {
+    const [selectedValue, setSelectedValue] = useState<string>('');
     const { getRadioProps, validationMessageProps } = useRadioGroup({
       name: 'ice-cream-error',
       value: selectedValue,
       onChange: setSelectedValue,
-      error: errorMessage, 
+      error: selectedValue ? undefined : 'Velg en smak',
     });
 
     return (
@@ -171,28 +171,18 @@ export const WithError: Story = {
         <Radio label="Vanilje" {...getRadioProps('vanilje')} />
         <Radio label="Jordbær" {...getRadioProps('jordbaer')} />
         <Radio label="Sjokolade" {...getRadioProps('sjokolade')} />
-        {/* Spread props onto ValidationMessage */}
-        <ValidationMessage {...validationMessageProps}>
-          {errorMessage}
-        </ValidationMessage>
+        <ValidationMessage {...validationMessageProps} />
       </Fieldset>
     );
   },
-  argTypes: {
-    label: { control: false },
-    description: { control: false },
-    value: { control: false },
-    checked: { control: false },
-    defaultChecked: { control: false },
-    disabled: { control: false },
-    readOnly: { control: false },
-    error: { control: 'text', defaultValue: 'Du må velge en smak!' }, 
-  },
-  args: {
-    'data-size': 'md',
-    error: 'Du må velge en smak!', 
-  },
   name: 'Group with Error',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Velg en smak')).toBeVisible();
+    await userEvent.click(canvas.getByLabelText('Jordbær'));
+    await expect(canvas.queryByText('Velg en smak')).toBeNull();
+    await expect(canvas.getByLabelText('Jordbær')).not.toHaveAttribute('aria-invalid', 'true');
+  },
 };
 
 // --- Inline Example ---

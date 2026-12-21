@@ -1479,11 +1479,11 @@ import { Footer } from '@norwegianredcross/designsystem';
   newsletterAction="…" // valgfri: string
   newsletterButtonText="Meld deg på" // valgfri, default Meld deg på: string
   // newsletterConsentText — valgfri: ReactNode
-  newsletterDescription="Tekst om rødekors som kan være rundt 2 linjebrudd i lengde." // valgfri, default Tekst om rødekors som kan være rundt …: string
+  newsletterDescription="Få nyheter fra Røde Kors på e-post." // valgfri, default Få nyheter fra Røde Kors på e-post.: string
   newsletterInputLabel="…" // valgfri: string
   newsletterInputName="email" // valgfri, default email: string
   newsletterMethod="post" // valgfri, default post: 'get' | 'post'
-  newsletterPlaceholder="Input tekst" // valgfri, default Input tekst: string
+  newsletterPlaceholder="E-postadresse" // valgfri, default E-postadresse: string
   onNewsletterSubmit={(email) => {}} // valgfri: ((email: string) => void)
   organizationNumber="XXX XXX XXX" // valgfri, default XXX XXX XXX: string
   primaryLogoAlt="Røde Kors Logo" // valgfri, default Røde Kors Logo: string

@@ -172,11 +172,8 @@ export const SingleWithError: Story = {
 export const Indeterminate: Story = {
   name: 'Example Indeterminate', // Renamed
   render: () => {
-    const [selectedValues, setSelectedValues] = useState<string[]>([
-      'content1',
-      'content3',
-    ]);
-    const allValues = ['content1', 'content2', 'content3', 'content4'];
+    const [selectedValues, setSelectedValues] = useState<string[]>(['nyheter', 'kurs']);
+    const allValues = ['nyheter', 'arrangementer', 'kurs', 'innsamlinger'];
     const { getCheckboxProps } = useCheckboxGroup({
       name: 'indeterminate-group',
       value: selectedValues,
@@ -185,12 +182,12 @@ export const Indeterminate: Story = {
 
     return (
       <Fieldset>
-        <Fieldset.Legend>Select Items</Fieldset.Legend>
+        <Fieldset.Legend>Velg innhold</Fieldset.Legend>
         <Checkbox
-          label="Select All"
+          label="Velg alle"
           {...getCheckboxProps({ allowIndeterminate: true })}
         />
-        <div style={{ marginLeft: '20px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginInlineStart: 'var(--ds-size-5)', display: 'flex', flexDirection: 'column' }}>
           {allValues.map((val) => (
             <Checkbox
               key={val}

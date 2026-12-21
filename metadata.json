@@ -1740,7 +1740,7 @@
             "use": "primary-color-red"
           }
         ],
-        "description": "Colour scale for the whole header, set on the `<header>` element: the\ncomponents inside follow it, and the header extension (top bar) uses its\nbase colour as background. Some red tokens are fixed regardless.",
+        "description": "Colour scale for the header, set on the `<header>` element: the components\ninside follow it. The header extension (top bar) does not: it sets light\nmode on itself, which puts it back on `hoved-beige`. Some red tokens are\nfixed regardless.",
         "defaultValue": "primary-color-red",
         "required": false
       },
@@ -2128,14 +2128,14 @@
         "name": "newsletterDescription",
         "type": "string",
         "description": "Newsletter section description text",
-        "defaultValue": "Tekst om rødekors som kan være rundt 2 linjebrudd i lengde.",
+        "defaultValue": "Få nyheter fra Røde Kors på e-post.",
         "required": false
       },
       {
         "name": "newsletterPlaceholder",
         "type": "string",
         "description": "Newsletter input placeholder text",
-        "defaultValue": "Input tekst",
+        "defaultValue": "E-postadresse",
         "required": false
       },
       {

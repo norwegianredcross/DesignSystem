@@ -25,11 +25,11 @@ import { Fieldset, Field, Label, Textfield, Textarea } from '@norwegianredcross/
     <Fieldset.Legend>Kontaktinformasjon</Fieldset.Legend>
     <Fieldset.Description>Fyll ut feltene under</Fieldset.Description>
 
-    <Textfield label="E‑post" type="email" autoComplete="email" />
+    <Textfield label="E‑post" name="epost" type="email" autoComplete="email" />
 
     <Field>
       <Label htmlFor="message">Melding</Label>
-      <Textarea id="message" rows={3} />
+      <Textarea id="message" name="melding" rows={3} />
     </Field>
   </Fieldset>
 </form>

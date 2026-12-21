@@ -10,7 +10,7 @@ import test from 'node:test';
 import { publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { numberSvgs } from './llms-drift.mjs';
-import { contrast, readTokens } from './llms-tokens.mjs';
+import { contrast, contrastSection, readTokens } from './llms-tokens.mjs';
 import { compileTsx, tsxModules, typeModules } from './llms-tsx.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
@@ -402,6 +402,38 @@ test('every required prop in the published types is in the props table', () => {
   }
 });
 
+test('the props tables agree with an independent reading of the published types', () => {
+  // Straight from the checker, not through publishedProps: a prop every form of the props type requires.
+  const program = ts.createProgram([pkg.types], { strict: true, skipLibCheck: true });
+  const checker = program.getTypeChecker();
+  const mod = checker.getSymbolAtLocation(program.getSourceFile(pkg.types));
+  const files = Object.fromEntries(
+    [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+\{([^}]+)\}\s+from\s+'\.\/components\/([^']+)'/g)].flatMap((m) =>
+      m[1].split(',').map((n) => [n.trim(), m[2].replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()]),
+    ),
+  );
+  const checked = [];
+  for (const sym of checker.getExportsOfModule(mod)) {
+    if (!/^[A-Z]/.test(sym.name) || DEPRECATED.includes(sym.name) || !files[sym.name]) continue;
+    const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
+    const decl = target.valueDeclaration;
+    if (!decl) continue;
+    const sig = checker.getTypeOfSymbolAtLocation(target, decl).getCallSignatures()[0];
+    const param = sig?.getParameters()[0];
+    if (!param) continue;
+    const propsType = checker.getTypeOfSymbolAtLocation(param, decl);
+    const table = fs.readFileSync(`dist/llms/components/${files[sym.name]}.md`, 'utf8').split(`## Props: ${sym.name}\n`)[1]?.split('\n## ')[0];
+    if (table === undefined) continue;
+    for (const p of checker.getPropertiesOfType(propsType)) {
+      if (p.flags & ts.SymbolFlags.Optional || p.name === 'children' || p.name === 'ref') continue;
+      assert.match(table, new RegExp(`^\\| \`${p.name}\` \\(required\\)`, 'm'), `${sym.name}: required ${p.name} is not marked required`);
+      checked.push(`${sym.name}.${p.name}`);
+    }
+  }
+  // Required in the source, so a reading that finds none of them is broken.
+  for (const known of ['Heading.level', 'SkipLink.href', 'Tooltip.content']) assert.ok(checked.includes(known), `${known} was not read`);
+});
+
 test('the plain-HTML notes for breadcrumbs and the error summary cover what the JavaScript adds', () => {
   const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
   // One sentence per variant, each checked on its own.
@@ -567,5 +599,64 @@ test('rules.md has the accessibility rules', () => {
   assert.match(rules, /^## Accessibility$/m);
   for (const topic of [/semantic html/i, /h1/, /label/i, /aria-label/, /keyboard/i, /focus/i, /contrast/i, /lang/]) {
     assert.match(rules.split(/^## Accessibility$/m)[1].split(/^## /m)[0], topic);
+  }
+});
+
+test('the contrast tiers sort known values correctly and refuse what they cannot check', () => {
+  // Hand-picked values, independent of the theme: #767676 on white is 4.54:1 and #949494 on white 3.03:1 (WebAIM).
+  const roles = ['text-default', 'text-subtle', 'base-contrast-default', 'base-contrast-subtle'];
+  const backgrounds = ['background-default', 'background-tinted', 'surface-default', 'surface-tinted', 'surface-hover',
+    'surface-active', 'base-default', 'base-hover', 'base-active'];
+  const tokens = new Map();
+  for (const r of backgrounds) tokens.set(`--ds-color-x-${r}`, { light: '#ffffff', dark: '#000000' });
+  for (const r of roles) tokens.set(`--ds-color-x-${r}`, { light: '#000000', dark: '#ffffff' });
+  tokens.set('--ds-color-x-text-subtle', { light: '#767676', dark: '#ffffff' });
+  tokens.set('--ds-color-x-base-contrast-default', { light: '#949494', dark: '#ffffff' });
+  // Below 4.5:1 only in dark mode, and only on one background.
+  tokens.set('--ds-color-x-base-active', { light: '#ffffff', dark: '#949494' });
+  // Below 3:1: white on white.
+  tokens.set('--ds-color-x-text-default', { light: '#ffffff', dark: '#ffffff' });
+  const md = contrastSection([['theme.css', tokens]], ['x']);
+  const tier = (heading) => md.split(heading)[1].split('\n\n')[1];
+  assert.match(tier('Normal text: these reach 4.5:1 everywhere.'), /`text-subtle` on `surface-default`/);
+  assert.match(tier('Large text and control edges only'), /`base-contrast-default` on `base-default`: x light 3\.03:1/);
+  assert.match(tier('Large text and control edges only'), /`base-contrast-subtle` on `base-active`: x dark 3\.03:1/);
+  assert.match(tier('Normal text: these reach 4.5:1 everywhere.'), /`base-contrast-subtle` on `base-default`/);
+  assert.doesNotMatch(tier('Normal text: these reach 4.5:1 everywhere.'), /`base-contrast-subtle` on `base-active`/);
+  assert.match(tier('Not for text'), /`text-default` on `surface-default`: x light 1\.00:1/);
+
+  const broken = new Map(tokens);
+  broken.set('--ds-color-x-text-subtle', { light: 'var(--other)', dark: '#ffffff' });
+  assert.throws(() => contrastSection([['theme.css', broken]], ['x']), /not a hex colour/);
+  assert.throws(() => contrastSection([['theme.css', new Map()]], ['x']), /no scale defines/);
+});
+
+
+test('rules.md lists the extra sizes, read from both quote styles', () => {
+  const rules = fs.readFileSync('dist/llms/rules.md', 'utf8');
+  const line = rules.match(/These components take more sizes, listed in their props tables: (.*)/s)?.[1] ?? '';
+  assert.match(line, /`Heading`[^;.]*`2xl`/);
+  assert.match(line, /`Heading`[^;.]*`2xs`/);
+});
+
+test('every field in the plain-HTML examples links its label, description and error to its control', () => {
+  for (const f of fs.readdirSync('dist/llms/components').filter((f) => f.endsWith('.md'))) {
+    const md = fs.readFileSync(`dist/llms/components/${f}`, 'utf8');
+    for (const [html] of md.matchAll(/^```html\n[\s\S]*?^```/gm)) {
+      for (const [field] of html.matchAll(/<ds-field\b[^>]*>[\s\S]*?<\/ds-field>/g)) {
+        const controls = [...field.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].map((m) => m[0]).filter((c) => !/type="hidden"/.test(c));
+        if (controls.length !== 1) continue;
+        const id = controls[0].match(/\sid="([^"]+)"/)?.[1];
+        assert.ok(id, `${f}: a field control has no id: ${controls[0]}`);
+        const label = field.match(/<label\b[^>]*>/)?.[0];
+        if (label) assert.match(label, new RegExp(`\\sfor="${id}"`), `${f}: label not linked to ${id}`);
+        const described = controls[0].match(/\saria-describedby="([^"]*)"/)?.[1].split(' ') ?? [];
+        for (const [tag] of field.matchAll(/<[^>]*\bdata-field="(?:description|validation)"[^>]*>/g)) {
+          if (/\shidden/.test(tag)) continue;
+          assert.ok(described.includes(tag.match(/\sid="([^"]+)"/)?.[1]), `${f}: ${tag} is not in aria-describedby of ${id}`);
+        }
+        if (/data-field="validation"/.test(field)) assert.match(controls[0], /aria-invalid="true"/, `${f}: ${id} has an error but no aria-invalid`);
+      }
+    }
   }
 });

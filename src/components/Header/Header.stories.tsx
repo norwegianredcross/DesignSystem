@@ -46,7 +46,7 @@ const meta: Meta<typeof Header> = {
     'data-color': {
       control: 'select',
       options: ['primary-color-red', 'neutral', 'secondary-color-rust', 'additional-color-ocean'],
-      description: 'Colour scale for the whole header, set on the `<header>` element: the components inside follow it, and the header extension (top bar) uses its base colour as background. Some red tokens are fixed regardless.',
+      description: 'Colour scale for the header, set on the `<header>` element: the components inside follow it. The header extension (top bar) does not: it sets light mode on itself, which puts it back on `hoved-beige`. Some red tokens are fixed regardless.',
       defaultValue: 'primary-color-red',
     },
     showUser: {
@@ -127,6 +127,7 @@ export const WithNavItems: Story = {
   args: {
     showSearch: false,
     showLogin: false,
+    showMenuButton: false,
     navItems: [
       { label: 'Aktiviteter', href: '/aktiviteter' },
       { label: 'Bli frivillig', href: '/bli-frivillig' },
@@ -137,7 +138,7 @@ export const WithNavItems: Story = {
     docs: {
       description: {
         story:
-          'The default variant with `navItems`: the links show in the bar on desktop and in the menu on mobile. The menu button shows on every screen size; with `showMenuButton={false}` it shows on mobile only.',
+          'The default variant with `navItems` and no other menu content: the links show in the bar on desktop and in the menu on mobile. `showMenuButton={false}` keeps the menu button on mobile only, so desktop has no empty menu.',
       },
     },
   },
@@ -1026,8 +1027,28 @@ export const TestBareHeaderHasNoPlaceholders: Story = {
     expect(canvas.queryByText(/frodo/i)).not.toBeInTheDocument();
     expect(canvas.queryByRole('link', { name: /logg inn/i })).not.toBeInTheDocument();
     expect(canvas.queryByRole('button', { name: /søk/i })).not.toBeInTheDocument();
-    // Opting in without a userName still shows no invented identity
-    expect(canvasElement.querySelector('[class*="userInfo"]')).toBeNull();
+    expect(canvasElement.querySelector('.rk-header__user-info')).toBeNull();
+  },
+};
+
+/** Opting in to the user block without a userName still shows no invented identity. */
+export const TestShowUserWithoutName: Story = {
+  name: 'Test: showUser Without userName Shows No User',
+  args: { showUser: true },
+  play: async ({ canvasElement }) => {
+    expect(canvasElement.querySelector('.rk-header__user-info')).toBeNull();
+    expect(within(canvasElement).queryByText(/frodo/i)).not.toBeInTheDocument();
+  },
+};
+
+/** The control for the two above: with a name, the block is there under the class the tests look for. */
+export const TestShowUserWithName: Story = {
+  name: 'Test: showUser With userName Shows The User',
+  args: { showUser: true, userName: 'Kari Nordmann' },
+  play: async ({ canvasElement }) => {
+    const info = canvasElement.querySelector('.rk-header__user-info');
+    expect(info).not.toBeNull();
+    expect(info).toHaveTextContent('Kari Nordmann');
   },
 };
 

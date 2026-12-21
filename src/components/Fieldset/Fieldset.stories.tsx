@@ -60,14 +60,14 @@ export const WithTextfields: Story = {
           <Label id="short-desc-label" htmlFor="short-desc">
             Kort beskrivelse
           </Label>
-          <Input id="short-desc" />
+          <Input id="short-desc" name="kort-beskrivelse" />
         </Field>
 
         <Field>
           <Label id="long-desc-label" htmlFor="long-desc">
             Lang beskrivelse
           </Label>
-          <Textarea id="long-desc" aria-labelledby="long-desc-label" />
+          <Textarea id="long-desc" name="lang-beskrivelse" aria-labelledby="long-desc-label" />
         </Field>
       </Fieldset>
     </form>
@@ -85,21 +85,14 @@ export const WithCheckbox: Story = {
       <Fieldset {...args}>
         <Fieldset.Legend>Hvilke nyhetsbrev ønsker du?</Fieldset.Legend>
         <Fieldset.Description>Velg ett eller flere alternativer</Fieldset.Description>
-        <label style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <input type="checkbox" /> Produktnyheter
-        </label>
-        <label style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <input type="checkbox" /> Blogginnlegg
-        </label>
-        <label style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <input type="checkbox" /> Invitasjoner til webinar
-        </label>
+        <Checkbox label="Produktnyheter" name="nyhetsbrev" value="produkt" />
+        <Checkbox label="Blogginnlegg" name="nyhetsbrev" value="blogg" />
+        <Checkbox label="Invitasjoner til webinar" name="nyhetsbrev" value="webinar" />
       </Fieldset>
     </form>
   ),
   args: {
     'data-size': 'md',
-    'data-color': 'neutral',
   },
   name: 'With Checkbox',
 };
@@ -114,11 +107,11 @@ export const LegendAsHeading: Story = {
         </Fieldset.Legend>
         <Field>
           <Label id="address-line1-label" htmlFor="address-line1">Adresse</Label>
-          <Input id="address-line1" autoComplete="address-line1" />
+          <Input id="address-line1" name="adresse" autoComplete="address-line1" />
         </Field>
         <Field>
           <Label id="zip-label" htmlFor="zip">Postnummer</Label>
-          <Input id="zip" size={6} inputMode="numeric" autoComplete="postal-code" />
+          <Input id="zip" name="postnummer" size={6} inputMode="numeric" autoComplete="postal-code" />
         </Field>
       </Fieldset>
     </form>

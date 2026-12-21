@@ -3,7 +3,7 @@ import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { SkeletonLoader, SkeletonProps } from './index'; // Import the main Skeleton component
 // Import components for context/examples
-import { Heading, Paragraph, Button } from '@digdir/designsystemet-react';
+import { Heading, Paragraph } from '@digdir/designsystemet-react';
 
 const meta: Meta<typeof SkeletonLoader> = {
   title: 'Components/SkeletonLoader',
@@ -110,22 +110,19 @@ export const ComposedLayout: Story = {
 // --- Example 4: Sized by Children ---
 export const SizedByChildren: Story = {
   name: 'Sized By Children',
-  render: (args) => {
-    const { variant, asChild } = args;
-
-    return (
-      <SkeletonLoader variant={variant} asChild={asChild}>
-        {/* Content inside determines size */}
+  render: (args) => (
+    // asChild makes the div the skeleton, so it can hold paragraphs; the content is hidden from screen readers.
+    <SkeletonLoader variant={args.variant} asChild>
+      <div>
         <Paragraph>
           Her er en tekst som blir sendt inn som barn av en Skeleton.
         </Paragraph>
         <Paragraph>
           Se hvordan Skeleton da dekker den samlede bredden og høyden til barna.
         </Paragraph>
-        <Button>Knapp</Button>
-      </SkeletonLoader>
-    );
-  },
+      </div>
+    </SkeletonLoader>
+  ),
 
   args: {
     variant: 'rectangle',

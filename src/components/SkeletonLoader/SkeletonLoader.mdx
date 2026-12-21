@@ -32,7 +32,7 @@ Du kan bygge opp komponenter og seksjoner ved å kombinere flere skeletons slik 
 <Canvas of={SkeletonStories.BasicRectangle} />
 
 ### Størrelse fra children
-Skeleton kan også skaleres etter innholdet du legger som `children`.
+Skeleton kan også skaleres etter innholdet du legger som `children`. Med blokkinnhold som avsnitt bruker du `asChild` og et `div`, siden Skeleton ellers er et `span`. Innholdet skjules for skjermlesere, så ikke legg knapper eller lenker inni.
 <Canvas of={SkeletonStories.SizedByChildren} />
 
 ### `variant="text"`

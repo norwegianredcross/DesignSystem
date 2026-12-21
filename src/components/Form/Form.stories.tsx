@@ -11,6 +11,7 @@ import { Tag } from '../Tag';
 import { Heading } from '../Heading';
 import { ErrorSummary, ErrorSummaryHeading, ErrorSummaryItem, ErrorSummaryLink, ErrorSummaryList } from '../ErrorSummary';
 import { Radio } from '../Radio';
+import { ValidationMessage } from '../ValidationMessage';
 
 const meta: Meta<typeof Form> = {
   title: 'Components/Form',
@@ -57,6 +58,7 @@ export const Default: Story = {
       <Field>
         <Label htmlFor="epost">E-post</Label>
         <Input id="epost" name="epost" type="email" autoComplete="email" aria-invalid />
+        <ValidationMessage>Skriv inn e-postadressen din</ValidationMessage>
       </Field>
       <Fieldset>
         <FieldsetLegend>

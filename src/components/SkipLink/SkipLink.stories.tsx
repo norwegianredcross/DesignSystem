@@ -134,21 +134,20 @@ export const TestFocusAndActivation: Story = {
     expect(target).toBe(main);
     expect(main.tabIndex).toBe(-1);
 
-    // Activating the link moves focus to the main-content target.
-    // Real fragment navigation tears down the vitest browser page, so the
-    // click is intercepted and the browser's behavior (focusing the fragment
-    // target) is reproduced. The component must not prevent the default.
+    // The component leaves the click to the browser; baseline.test.ts checks the real navigation and focus move.
+    let prevented: boolean | undefined;
     skipLink.addEventListener(
       'click',
       (event) => {
-        expect(event.defaultPrevented).toBe(false);
+        prevented = event.defaultPrevented;
+        // Fragment navigation would tear down the test page here.
         event.preventDefault();
-        main.focus();
       },
       { once: true },
     );
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(main).toHaveFocus());
+    await waitFor(() => expect(prevented).toBe(false));
+    main.focus();
 
     // When focus leaves the link it collapses back to visually hidden
     expect(skipLink.offsetWidth).toBeLessThanOrEqual(1);

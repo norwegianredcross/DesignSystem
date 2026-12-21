@@ -143,9 +143,9 @@ export const AsButton: Story = {
   args: {
     asChild: true,
     children: (
+      // A button holds phrasing content only: no headings or paragraphs inside it.
       <button type="button" onClick={() => alert('Card clicked!')}>
-        <h3>Button Card</h3>
-        <p>This entire card is a button.</p>
+        Legg til et nytt kort
       </button>
     ),
     'data-color': 'additional-color-ocean',

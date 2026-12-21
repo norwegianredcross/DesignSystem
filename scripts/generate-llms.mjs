@@ -21,6 +21,7 @@ import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { colorTypes, colorsMd, tokensMd } from './llms-tokens.mjs';
 import { hookExample, reactExample } from './llms-react.mjs';
+import { asComponent } from './llms-tsx.mjs';
 import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import {
   CANVAS,
@@ -137,7 +138,7 @@ const defaultFixes = { AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' }, EXP
 // What plain HTML does without the JavaScript, and what to write instead.
 const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
-  [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: every `ds-tabpanel` is visible. Add `hidden` to all panels except the selected one. The tabs cannot switch panels, and a link to a hidden panel does not show it, so content that must be reachable belongs on its own page.'],
+  [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: the tabs cannot switch panels, so every `ds-tabpanel` stays visible. Without JavaScript, do not use tabs: show the content as ordinary sections with headings, or one page per tab with links between them.'],
   [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript. Add `role="navigation"` to `<ds-pagination>` yourself, and keep its `aria-label`.'],
   [({ needsTags }) => needsTags.includes('ds-breadcrumbs'), 'Breadcrumbs: the JavaScript names the landmark only while the list of links is visible. `role` and `aria-label` below are on `<ds-breadcrumbs>`; the back link keeps its own `aria-label`. With a list of links only: add `role="navigation"` to `<ds-breadcrumbs>`, keep its `aria-label`, and put `aria-current="page"` on the last link in the list (the current page). With only a back link: leave out `role` and `aria-label` on `<ds-breadcrumbs>`, and `aria-current`; the back link is never the current page. With both (the responsive variant), the CSS hides the list below 650px and the JavaScript then drops `role` and `aria-label` from `<ds-breadcrumbs>`; without JavaScript nothing does, so leave them out there too (remove the `aria-label` React passes for the JavaScript from that example), and keep `aria-current="page"` on the last link in the list.'],
   [({ allHtml }) => allHtml.includes('<dialog'), 'Dialog: it gets no accessible name from its heading. Give the heading an `id` and the `<dialog>` `aria-labelledby` pointing to it, or give the `<dialog>` an `aria-label`.'],
@@ -202,6 +203,51 @@ const sheets = [
     .filter((f) => f.endsWith('.css') && f !== 'index.css')
     .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
 ];
+// Digdir's ds-field script links a field's label, description and error to its control in the browser, so the server
+// HTML has none of it. Write the links into the examples, so they also work without JavaScript.
+function linkFields(html, prefix) {
+  let n = 0;
+  const setAttr = (tag, name, value) =>
+    new RegExp(`\\s${name}="`).test(tag) ? tag : tag.replace(/\s*(\/?)>$/, ` ${name}="${value}"$1>`);
+  const idOf = (tag) => tag.match(/\sid="([^"]+)"/)?.[1];
+  return html.replace(/<ds-field\b[^>]*>[\s\S]*?<\/ds-field>/g, (block) => {
+    const controls = [...block.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].filter((m) => !/type="hidden"/.test(m[0]));
+    if (controls.length !== 1) return block;
+    let control = controls[0][0];
+    const id = idOf(control) ?? `${prefix}-field-${++n}`;
+    control = setAttr(control, 'id', id);
+    const described = [];
+    let out = block.replace(/<label\b[^>]*>/, (label) => setAttr(label, 'for', id));
+    out = out.replace(/<(p|div|span)\b[^>]*\bdata-field="(description|validation)"[^>]*>/g, (tag, el, kind) => {
+      if (/\shidden(=""|\s|>)/.test(tag)) return tag;
+      const own = idOf(tag) ?? `${id}-${kind}`;
+      described.push([own, kind]);
+      return setAttr(tag, 'id', own);
+    });
+    if (described.length) {
+      const existing = control.match(/\saria-describedby="([^"]*)"/)?.[1].split(/\s+/).filter(Boolean) ?? [];
+      const ids = [...new Set([...existing, ...described.map(([d]) => d)])].join(' ');
+      control = existing.length
+        ? control.replace(/\saria-describedby="[^"]*"/, ` aria-describedby="${ids}"`)
+        : setAttr(control, 'aria-describedby', ids);
+      if (described.some(([, kind]) => kind === 'validation')) control = setAttr(control, 'aria-invalid', 'true');
+    }
+    return out.replace(controls[0][0], control);
+  });
+}
+
+// Components whose stylesheet has another name, or whose HTML starts with another component's block.
+const cssAliases = {
+  radio: ['input', 'field'],
+  checkbox: ['input', 'field'],
+  switch: ['input', 'field'],
+  textfield: ['input', 'field'],
+  textarea: ['input', 'field'],
+  select: ['input', 'field'],
+  tooltip: ['tooltip'],
+  'spinner-loader': ['spinner'],
+  'skeleton-loader': ['skeleton'],
+};
 const rows = [];
 const extraSizes = [];
 const allExports = new Set([...folders.values()].flatMap((f) => f.values));
@@ -247,7 +293,7 @@ for (const [folder, ex] of folders) {
         rendered.set(
           name,
           // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
-          htmlAttributeNames(
+          linkFields(htmlAttributeNames(
             storyHtml(
               name,
               renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
@@ -260,7 +306,7 @@ for (const [folder, ex] of folders) {
               (svg) => iconNames.get(iconKey(svg)),
               (w) => warnings.push(`${folder}: ${w}`),
             ),
-          )
+          ), `${slug(folder)}-${slug(name)}`)
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
             .replace(/><(?!\/)/g, '>\n<'),
         );
@@ -316,18 +362,18 @@ for (const [folder, ex] of folders) {
   }
   else if (dsClasses.length) md += `Digdir Designsystemet component. Classes: ${dsClasses.slice(0, 6).map(code).join(', ')}, with ${code('data-*')} attributes.\n\n`;
   // Where its default padding, radius and colours are, so nobody has to guess them.
-  const cssFiles = [
-    ...new Set(
-      [...classes]
-        .filter((c) => /^ds-/.test(c))
-        .map((c) => c.replace(/^ds-/, '').split('__')[0].split('--')[0])
-        .filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)))
-        // Its own block only, not those of other components in its examples.
-        .filter((b, i, all) => (all.includes(slug(folder)) ? b === slug(folder) : i === 0))
-        .map((b) => `@digdir/designsystemet-css/dist/src/${b}.css`),
-    ),
-  ];
-  if (rkClasses.length) cssFiles.push(`${pkg.name}/dist/rk-designsystem.css`);
+  // The component's own stylesheets: by name, by the alias below, or the first Digdir block in its HTML.
+  const ownBlocks = (cssAliases[slug(folder)] ?? [slug(folder)]).filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)));
+  const usedBlocks = [...classes]
+    .filter((c) => /^ds-/.test(c))
+    .map((c) => c.replace(/^ds-/, '').split('__')[0].split('--')[0])
+    .filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)));
+  const cssBlocks = ownBlocks.length ? ownBlocks : rkClasses.length ? [] : usedBlocks.slice(0, 1);
+  const cssFiles = cssBlocks.map((b) => `@digdir/designsystemet-css/dist/src/${b}.css`);
+  // Our stylesheet too when it has its own rules (rk-*) or overrides one of those Digdir blocks (Tag's radius).
+  if (rkClasses.length || cssBlocks.some((b) => new RegExp(`\\.ds-${b}(?![\\w-])`).test(rkCssForSheets))) {
+    cssFiles.push(`${pkg.name}/dist/rk-designsystem.css`);
+  }
   if (cssFiles.length) md += `Default sizes, padding, radii and colours: ${cssFiles.map(code).join(', ')}.\n\n`;
   // Colours this component takes from a fixed scale, which data-color around it does not change.
   const blocks = [...new Set([...classes].filter((c) => /^(ds|rk)-/.test(c)).map((c) => c.split('__')[0].split('--')[0]))].filter(
@@ -336,7 +382,7 @@ for (const [folder, ex] of folders) {
   const fixed = new Set();
   for (const [, css] of sheets) {
     postcss.parse(css).walkRules((r) => {
-      if (!blocks.some((b) => new RegExp(`\\.${b}(?![\\w-])`).test(r.selector))) return;
+      if (!blocks.some((b) => new RegExp(`\\.${b}(?:(?:__|--)[\\w-]+)?(?![\\w-])`).test(r.selector))) return;
       r.walkDecls((d) => {
         for (const m of d.value.matchAll(/--ds-color-([a-z-]+?)-(?:background|surface|border|text|base)-[a-z-]+/g)) {
           if (scales.includes(m[1])) fixed.add(m[0]);
@@ -455,9 +501,20 @@ for (const [folder, ex] of folders) {
     const kebab = hook.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
     const apiFile = `node_modules/@digdir/designsystemet-react/dist/esm/utilities/hooks/${kebab}/${kebab}.d.ts`;
     if (fs.existsSync(apiFile)) {
+      // Its imports point inside Digdir's dist; write them against the packages a reader has.
       const api = fs
         .readFileSync(apiFile, 'utf8')
-        .replace(/^import .*$\n?/gm, '')
+        .replace(/^import "[^"]+";?$\n?/gm, '')
+        .replace(/^import \{([^}]+)\} from "([^"]+)";?$/gm, (m, names, from) => {
+          if (from === 'react') return `import type {${names}} from 'react';`;
+          const list = names.split(',').map((n) => n.trim()).filter(Boolean);
+          const ours = list.filter((n) => ownExports.has(n));
+          const theirs = list.filter((n) => !ownExports.has(n));
+          return [
+            ours.length ? `import type { ${ours.join(', ')} } from '${pkg.name}';` : '',
+            theirs.length ? `import type { ${theirs.join(', ')} } from '@digdir/designsystemet-react';` : '',
+          ].filter(Boolean).join('\n');
+        })
         .replace(/^export \{\};?$/gm, '')
         .trim();
       md += `\n### ${hook}: options and return value\n\nFrom Digdir's types. Types it names that are not here are in the props tables or \`dist/index.d.ts\`.\n\n` + '```ts\n' + api + '\n```\n';
@@ -479,7 +536,11 @@ for (const [folder, ex] of folders) {
     const oneOf = fromTypes.oneOf;
     const props = [
       // The published type wins over react-docgen's reading of it (Button's loading is boolean | ReactNode).
-      ...known.map((k) => ({ ...k, type: fromTypes.find((p) => p.name === k.name)?.type ?? k.type })),
+      // Except where metadata.json has left deprecated values (data-color aliases) out of the type on purpose.
+      ...known.map((k) => ({
+        ...k,
+        type: k.deprecatedValues ? k.type : (fromTypes.find((p) => p.name === k.name)?.type ?? k.type),
+      })),
       ...fromTypes
         .filter((p) => !known.some((k) => k.name === p.name))
         .map((p) => (known.length && p.fromDigdir ? { ...p, description: '' } : p)),
@@ -496,7 +557,7 @@ for (const [folder, ex] of folders) {
     }
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
     const sizes = props.find((p) => p.name === 'data-size')?.type ?? '';
-    const more = [...sizes.matchAll(/'([\w-]+)'/g)].map((m) => m[1]).filter((v) => !['sm', 'md', 'lg'].includes(v));
+    const more = [...sizes.matchAll(/['"]([\w-]+)['"]/g)].map((m) => m[1]).filter((v) => !['sm', 'md', 'lg'].includes(v));
     if (more.length) extraSizes.push(`${code(name)} (${more.map(code).join(', ')})`);
     for (const p of props) {
       // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
@@ -534,6 +595,13 @@ for (const [folder, ex] of folders) {
   if (!purpose) warnings.push(`${folder}: no purpose for components.md (an MDX lead under the title, or a doc comment on ${main})`);
 
   const file = `components/${slug(folder)}.md`;
+  // Every tsx example as a file that compiles when pasted: elements side by side go in a component.
+  // One that calls a hook needs "use client" in a Next.js Server Component tree.
+  md = md.replace(/^```tsx\n([\s\S]*?)^```/gm, (m, body) => {
+    const code = asComponent(body);
+    const client = /\buse[A-Z]\w*\(/.test(code) && !/^['"]use client['"]/m.test(code) ? "'use client';\n\n" : '';
+    return '```tsx\n' + client + code + '```';
+  });
   fs.writeFileSync(path.join(OUT, file), md.trim().replace(/\n{3,}/g, '\n\n') + '\n');
   rows.push({ main, status, file, purpose, values: ex.values, types: ex.types, replacement: deprecation.get(main) });
 }
