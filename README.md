@@ -323,6 +323,10 @@ These still work, but Digdir removes them in the next major version:
 npm install @digdir/designsystemet-react@^1.26 @digdir/designsystemet-css@^1.26
 ```
 
+Without React, update `@digdir/designsystemet-web` to `^1.26` together with the
+CSS. The 1.26 CSS only shows hover on a clickable `Card` when the element has
+`data-clickdelegatehover`, which web 1.26 sets and web 1.25 does not.
+
 What you may notice:
 
 - `List` shows its bullets and numbers even when a CSS reset such as Tailwind
