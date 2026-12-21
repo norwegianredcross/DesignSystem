@@ -221,7 +221,7 @@ export const TintedGroup: Story = {
   name: 'Tinted Group',
   args: { variant: 'tinted' },
   render: ({ variant, ...args }) => (
-    <Card data-variant={variant}>
+    <Card variant={variant}>
       <Details {...args}>
         <Details.Summary>Hvordan blir jeg frivillig?</Details.Summary>
         <Details.Content>Ta kontakt med din lokalforening. Vi finner en aktivitet som passer interessene og tiden din.</Details.Content>
@@ -282,7 +282,7 @@ export const SizesAndSupportingText: Story = {
           <Details {...args} variant="tinted">
             <Details.Summary>
               <span>
-                Hvordan kan jeg bidra som frivillig i lokalforeningen når jeg har begrenset tid?
+                Hvordan kan jeg bidra som frivillig i lokalforeningen når jeg har begrenset tid?{' '}
                 <small>Finn en aktivitet som passer deg.</small>
               </span>
             </Details.Summary>
