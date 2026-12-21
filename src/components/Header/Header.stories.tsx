@@ -112,8 +112,19 @@ const meta: Meta<typeof Header> = {
 export default meta;
 type Story = StoryObj<typeof Header>;
 
+// Example stories give search, login and the menu somewhere to go, so a copied example has no dead controls.
+const menuLinks = (
+  <ul style={{ display: 'grid', gap: 'var(--ds-size-3)', padding: 'var(--ds-size-6)', margin: 0, listStyle: 'none' }}>
+    <li><a className="ds-link" href="/aktiviteter">Aktiviteter</a></li>
+    <li><a className="ds-link" href="/bli-frivillig">Bli frivillig</a></li>
+    <li><a className="ds-link" href="/om-oss">Om oss</a></li>
+  </ul>
+);
+const workingDefaults = { searchHref: '/sok', children: menuLinks };
+
 export const Default: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     userName: 'Kari Nordmann',
     showSearch: true,
@@ -146,10 +157,12 @@ export const WithNavItems: Story = {
 
 export const Guest: Story = {
   args: {
+    ...workingDefaults,
     showUser: false,
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: true,
+    loginHref: '/logg-inn',
   },
   parameters: {
     docs: {
@@ -162,6 +175,7 @@ export const Guest: Story = {
 
 export const NoSearch: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     userName: 'Kari Nordmann',
     showSearch: false,
@@ -171,6 +185,7 @@ export const NoSearch: Story = {
 
 export const Mobile: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     userName: 'Kari Nordmann', // On mobile the name is hidden via CSS; only the avatar shows
     showSearch: true,
@@ -186,6 +201,7 @@ export const Mobile: Story = {
 
 export const WithSecondaryLogo: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     userName: 'Kari Nordmann',
     showSearch: true,
@@ -211,18 +227,14 @@ export const WithMenuContent: Story = {
     showSearch: true,
     searchItems: searchItemsFixture,
     showLogin: false,
-    children: (
-      <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <a href="#" style={{ textDecoration: 'none', color: 'var(--ds-color-text-default)' }}>Design</a>
-        <a href="#" style={{ textDecoration: 'none', color: 'var(--ds-color-text-default)' }}>Komponenter</a>
-        <a href="#" style={{ textDecoration: 'none', color: 'var(--ds-color-text-default)' }}>Kode</a>
-      </div>
-    ),
+    searchHref: '/sok',
+    children: menuLinks,
   },
 };
 
 export const WithRealUser: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     showSearch: true,
     searchItems: searchItemsFixture,
@@ -240,6 +252,7 @@ export const WithRealUser: Story = {
 
 export const WithExplicitInitials: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     showSearch: true,
     searchItems: searchItemsFixture,
@@ -258,6 +271,7 @@ export const WithExplicitInitials: Story = {
 
 export const WithAvatarImage: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     showSearch: true,
     searchItems: searchItemsFixture,
@@ -276,6 +290,7 @@ export const WithAvatarImage: Story = {
 
 export const ClickableUser: Story = {
   args: {
+    ...workingDefaults,
     showUser: true,
     showSearch: true,
     searchItems: searchItemsFixture,
@@ -294,6 +309,7 @@ export const ClickableUser: Story = {
 
 export const NeutralColor: Story = {
   args: {
+    ...workingDefaults,
     'data-color': 'neutral',
     showUser: true,
     userName: 'Kari Nordmann',
@@ -304,7 +320,7 @@ export const NeutralColor: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Header with neutral background color for the top bar (neutral-base-default).',
+        story: '`data-color="neutral"` sets the colour scale for the components inside the header. The top bar (`extension`) does not follow it: it stays on light `hoved-beige`.',
       },
     },
   },
@@ -312,6 +328,7 @@ export const NeutralColor: Story = {
 
 export const Compact: Story = {
   args: {
+    searchHref: '/sok',
     variant: 'compact',
     showUser: false,
     showSearch: true,

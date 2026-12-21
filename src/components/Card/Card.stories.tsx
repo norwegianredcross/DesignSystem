@@ -58,18 +58,16 @@ export const Default: Story = {
   render: (args) => (
     <Card {...args}>
       <CardBlock>
-        <h3>Card Title</h3>
+        <h3>Bli frivillig</h3>
         <p>
-          Most provide as with carried business are much better more the
-          perfected designer. Writing slightly explain desk unable at supposedly
-          about this.
+          Finn en aktivitet i lokalforeningen din og bli med som frivillig.
         </p>
       </CardBlock>
       <CardBlock>
-        <p>Another block of content.</p>
+        <p>Over 40 000 frivillige er med i dag.</p>
       </CardBlock>
       <CardBlock>
-        <small>Footer text</small>
+        <small>Oppdatert i år</small>
       </CardBlock>
     </Card>
   ),
@@ -128,8 +126,8 @@ export const AsLink: Story = {
     asChild: true,
     children: (
       <a href="https://designsystemet.no/">
-        <h3>Link Card</h3>
-        <p>This entire card is a link.</p>
+        <h3>Finn lokalforeningen din</h3>
+        <p>Hele kortet er en lenke.</p>
       </a>
     ),
     'data-color': 'secondary-color-rust',
@@ -157,16 +155,16 @@ export const ComposedContent: Story = {
   render: (args) => (
     <Card {...args}>
       <CardBlock>
-        <h3>Composed Card</h3>
-        <p>This card contains other components.</p>
+        <h3>Førstehjelpskurs</h3>
+        <p>Lær grunnleggende førstehjelp på tre timer.</p>
         <div style={{ marginTop: 'var(--ds-size-4, 16px)' }}>
           <Button variant="primary" data-size="sm">
-            Action
+            Meld deg på
           </Button>
         </div>
       </CardBlock>
       <CardBlock>
-        <small>Footer with more info</small>
+        <small>Kurset er gratis</small>
       </CardBlock>
     </Card>
   ),
@@ -225,11 +223,9 @@ export const ComplexComposition: Story = {
             <img src={cat1} alt="katt" style={{ width: '100%', display: 'block' }}/>
           </CardBlock>
           <CardBlock>
-            <Heading level={3} data-size="sm">Card Neutral</Heading>
+            <Heading level={3} data-size="sm">Nøytralt kort</Heading>
             <Paragraph>
-              Most provide as with carried business are much better more the
-              perfected designer. Writing slightly explain desk unable at supposedly
-              about this.
+              Finn en aktivitet i lokalforeningen din og bli med som frivillig.
             </Paragraph>
           </CardBlock>
         </Card>
@@ -258,10 +254,7 @@ export const TestCardAsButton: Story = {
   name: 'Test: Card As Button Keyboard Operable',
   render: (args) => (
     <Card {...args} style={{ maxWidth: '320px' }}>
-      <button type="button">
-        <h3>Meld deg som frivillig</h3>
-        <p>Bli med på en aktivitet i din lokalforening.</p>
-      </button>
+      <button type="button">Meld deg som frivillig</button>
     </Card>
   ),
   args: {

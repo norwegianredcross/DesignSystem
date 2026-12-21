@@ -21,7 +21,7 @@ import { Field, Label, Suggestion } from '@norwegianredcross/designsystem';
 
 <Field>
   <Label>Velg en destinasjon</Label>
-  <Suggestion>
+  <Suggestion name="destinasjon">
     <Suggestion.Input />
     <Suggestion.Clear />
     <Suggestion.List>
@@ -35,6 +35,23 @@ import { Field, Label, Suggestion } from '@norwegianredcross/designsystem';
 
 `Suggestion.Input` tar ikke `value` eller `onChange`: de fjernes med en advarsel. Styr valget med `selected` og
 `onSelectedChange` på `Suggestion`, og bruk `onInput` på `Suggestion.Input` for å hente alternativer mens brukeren skriver.
+
+`name` på `Suggestion` er navnet valget sendes med i skjemaet.
+
+### Uten JavaScript
+
+Listen åpner og filtrerer ikke uten JavaScript. Bruk da en vanlig `select` (eller `input` med `list` og `datalist`
+når brukeren også kan skrive inn noe eget), så valget sendes med skjemaet:
+
+```html
+<ds-field class="ds-field">
+  <label class="ds-label" for="destinasjon">Velg en destinasjon</label>
+  <select class="ds-input" id="destinasjon" name="destinasjon">
+    <option value="sogndal">Sogndal</option>
+    <option value="oslo">Oslo</option>
+  </select>
+</ds-field>
+```
 
 ---
 

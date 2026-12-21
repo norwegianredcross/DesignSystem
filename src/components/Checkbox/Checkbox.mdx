@@ -19,14 +19,14 @@ import * as CheckboxStories from './Checkbox.stories';
 import { Checkbox, Fieldset } from '@norwegianredcross/designsystem';
 
 // Enkel sjekkboks
-<Checkbox label="Jeg godtar vilkårene" value="terms" />
+<Checkbox label="Jeg godtar vilkårene" name="vilkar" value="ja" />
 
 // Gruppe med sjekkbokser
 <Fieldset>
   <Fieldset.Legend>Velg dine interesser</Fieldset.Legend>
-  <Checkbox label="Sport" value="sport" />
-  <Checkbox label="Musikk" value="music" />
-  <Checkbox label="Teknologi" value="tech" />
+  <Checkbox label="Sport" name="interesser" value="sport" />
+  <Checkbox label="Musikk" name="interesser" value="musikk" />
+  <Checkbox label="Teknologi" name="interesser" value="teknologi" />
 </Fieldset>
 ```
 
@@ -68,7 +68,7 @@ import { Checkbox, Fieldset } from '@norwegianredcross/designsystem';
 
 ### Deaktiverte stater
 
-#### En sjekkboks kan være `disabled` (kan ikke interageres med) eller `readOnly` (kan ikke endres, men kan leses og sendes med skjema).
+#### En sjekkboks kan være `disabled` (kan ikke brukes, og sendes ikke med skjemaet) eller `readOnly` (kan leses og sendes med skjemaet, og React-komponenten hindrer endring). I ren HTML hindrer ikke `readonly` at sjekkboksen endres: vis en låst verdi som tekst, og bruk et skjult felt hvis verdien skal sendes med skjemaet.
 
 <Canvas of={CheckboxStories.Disabled} />
 <Canvas of={CheckboxStories.ReadOnly} />

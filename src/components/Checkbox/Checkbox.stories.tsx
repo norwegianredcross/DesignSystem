@@ -69,8 +69,9 @@ type Story = StoryObj<typeof Checkbox>;
 export const Default: Story = {
   name: 'Example Default', // Renamed
   args: {
-    label: 'Default Checkbox',
-    value: 'default',
+    label: 'Jeg vil ha nyhetsbrev',
+    name: 'nyhetsbrev',
+    value: 'ja',
   },
 };
 
@@ -78,9 +79,10 @@ export const Default: Story = {
 export const WithDescription: Story = {
   name: 'Example with Description', // Renamed
   args: {
-    label: 'Checkbox with Description',
-    description: 'This explains the checkbox choice.',
-    value: 'description',
+    label: 'Jeg vil bli kontaktet om frivillig arbeid',
+    description: 'Vi ringer deg innen en uke.',
+    name: 'kontakt',
+    value: 'ja',
   },
 };
 
@@ -88,9 +90,10 @@ export const WithDescription: Story = {
 export const Disabled: Story = {
   name: 'Example Disabled', // Renamed
   args: {
-    label: 'Disabled Checkbox',
+    label: 'Medlemskap (allerede valgt)',
     disabled: true,
-    value: 'disabled',
+    name: 'medlemskap',
+    value: 'ja',
     checked: true,
   },
 };
@@ -99,9 +102,10 @@ export const Disabled: Story = {
 export const ReadOnly: Story = {
   name: 'Example ReadOnly', // Renamed
   args: {
-    label: 'Read Only Checkbox',
+    label: 'Vilkårene er godtatt',
     readOnly: true,
-    value: 'readonly',
+    name: 'vilkar',
+    value: 'ja',
     checked: true,
   },
 };
@@ -158,14 +162,31 @@ export const CheckboxGroupWithError: Story = {
 // --- Single checkbox with error ---
 export const SingleWithError: Story = {
   name: 'Example Single With Error',
-  render: () => (
-    <Checkbox
-      label="Jeg samtykker til at opplysningene mine lagres"
-      name="samtykke"
-      value="ja"
-      error="Du må samtykke for å gå videre"
-    />
-  ),
+  render: () => {
+    const [samtykke, setSamtykke] = useState(false);
+    return (
+      <Checkbox
+        label="Jeg samtykker til at opplysningene mine lagres"
+        name="samtykke"
+        value="ja"
+        checked={samtykke}
+        onChange={(event) => setSamtykke(event.target.checked)}
+        error={samtykke ? undefined : 'Du må samtykke for å gå videre'}
+      />
+    );
+  },
+};
+
+export const TestSingleErrorClears: Story = {
+  name: 'Test: Single Error Clears When Checked',
+  tags: ['!autodocs'],
+  render: SingleWithError.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Du må samtykke for å gå videre')).toBeVisible();
+    await userEvent.click(canvas.getByLabelText('Jeg samtykker til at opplysningene mine lagres'));
+    await expect(canvas.queryByText('Du må samtykke for å gå videre')).toBeNull();
+  },
 };
 
 // --- Example Indeterminate ---

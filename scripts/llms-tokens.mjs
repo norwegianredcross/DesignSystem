@@ -126,11 +126,9 @@ export function contrastSection(themes, scales) {
           for (const scheme of ['light', 'dark']) {
             const f = tokens.get(`--ds-color-${s}-${fg}`)?.[scheme];
             const b = tokens.get(`--ds-color-${s}-${bg}`)?.[scheme];
-            // A value that is not a plain colour (a var(), a missing token) cannot be checked: say so.
+            // Every scale, scheme and theme must give a plain colour: a missing or var() value would pass unchecked.
             if (!HEX.test(f ?? '') || !HEX.test(b ?? '')) {
-              if (f !== undefined || b !== undefined)
-                throw new Error(`contrast: --ds-color-${s}-${fg} on ${bg} (${scheme}, ${file}) is not a hex colour`);
-              continue;
+              throw new Error(`contrast: --ds-color-${s}-${fg} on ${bg} (${scheme}, ${file}) is missing or not a hex colour`);
             }
             compared++;
             const c = contrast(f, b);
@@ -198,6 +196,10 @@ export function colorsMd({ css, konfCss, scales, version, colorTypes }) {
     return `- ${code(`--ds-color-${r}`)}: only set by ${has.map(code).join(', ')}. Under any other scale it keeps the value of an outer element that set it, or has none: do not use it there`;
   };
   let md = `# Colours in @norwegianredcross/design-tokens@${version}
+
+Generated from this tokens version. The package accepts a newer compatible one: if the project has another
+version installed (\`node_modules/@norwegianredcross/design-tokens/package.json\`), take exact values from its
+\`theme.css\` instead.
 
 Set a scale with \`data-color="<scale>"\` on any element; children inherit it. An element with \`data-color-scheme\`
 goes back to \`hoved-beige\` unless it has its own \`data-color\`: see [rules.md](rules.md). Values are from
@@ -274,7 +276,8 @@ export function tokensMd({ css, konfCss, version }) {
   const used = new Set();
   let md = `# Tokens in @norwegianredcross/design-tokens@${version}
 
-Every token in the installed theme except colours (see [colors.md](colors.md)). Values are from \`theme.css\`, the
+Every token in this tokens version except colours (see [colors.md](colors.md)); with another version installed,
+check its \`theme.css\`. Values are from \`theme.css\`, the
 theme the package stylesheet brings. \`konferansesenter.css\` is a second theme file in the tokens package with the
 same tokens; a column gives its value where it differs. Another column gives the selectors that set a token to
 something else. A value written \`md … · lg … · sm …\` depends on the size mode (\`data-size\`, see

@@ -185,7 +185,7 @@ export const Header = ({
 }: HeaderProps) => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
-  const menuOverlayRef = React.useRef<HTMLElement>(null);
+  const menuOverlayRef = React.useRef<HTMLDivElement>(null);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const menuId = React.useId();
@@ -539,9 +539,10 @@ export const Header = ({
       </div>
 
       {/* Slottable Menu Area */}
-      <section
+      <div
         id={menuId}
         popover="auto"
+        role="region"
         aria-label={t('header.menu')}
         tabIndex={-1}
         autoFocus
@@ -587,7 +588,7 @@ export const Header = ({
               </div>
             </div>
           </div>
-      </section>
+      </div>
 
       {/* Search Overlay */}
       {isSearchOpen && (

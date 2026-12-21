@@ -415,7 +415,7 @@ export const TestInteraction: Story = {
     const canvas = within(canvasElement);
 
     // Newsletter input should accept text
-    const emailInput = canvas.getByPlaceholderText('E-postadresse');
+    const emailInput = canvas.getByPlaceholderText(/input tekst/i);
     expect(emailInput).toBeInTheDocument();
 
     await userEvent.type(emailInput, 'test@example.com');
@@ -446,7 +446,7 @@ export const TestNewsletterValidation: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const emailInput = canvas.getByPlaceholderText('E-postadresse') as HTMLInputElement;
+    const emailInput = canvas.getByPlaceholderText(/input tekst/i) as HTMLInputElement;
     const submit = canvas.getByRole('button', { name: /meld deg på/i });
 
     await userEvent.type(emailInput, 'ugyldig-adresse');
@@ -478,7 +478,7 @@ export const TestColumnsSemanticContract: Story = {
     expect(canvas.getByText('864 139 442')).toBeVisible();
     expect(canvas.getByText('post@redcross.no')).toBeVisible();
     expect(
-      canvas.getByText(new RegExp(`©\\s*${new Date().getFullYear()}\\s*Røde Kors`, 'i')),
+      canvas.getByText(new RegExp(`©\\s*${new Date().getFullYear()}\\s*Rødekors`, 'i')),
     ).toBeVisible();
   },
 };

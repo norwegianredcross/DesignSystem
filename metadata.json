@@ -2128,14 +2128,14 @@
         "name": "newsletterDescription",
         "type": "string",
         "description": "Newsletter section description text",
-        "defaultValue": "Få nyheter fra Røde Kors på e-post.",
+        "defaultValue": "Tekst om rødekors som kan være rundt 2 linjebrudd i lengde.",
         "required": false
       },
       {
         "name": "newsletterPlaceholder",
         "type": "string",
         "description": "Newsletter input placeholder text",
-        "defaultValue": "E-postadresse",
+        "defaultValue": "Input tekst",
         "required": false
       },
       {

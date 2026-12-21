@@ -36,11 +36,19 @@ const meta = {
       source: sourceFor(),
       description: {
         component:
-          'Eksperimentell filvelger med Digdirs Field-oppsett. Skjemaet sendes som `multipart/form-data` med «Last opp», også uten JavaScript. Eksemplene viser ikke egen filnavnvisning. Serveren må ta imot filen og sjekke type og størrelse på nytt, siden `accept` bare styrer filvelgeren.',
+          'Eksperimentell filvelger med Digdirs Field-oppsett. Skjemaet sendes som `multipart/form-data` med «Last opp», også uten JavaScript. Eksemplene viser ikke egen filnavnvisning. Bytt ut `/upload` med ditt eget endepunkt. Serveren må ta imot filen og sjekke type og størrelse på nytt, siden `accept` bare styrer filvelgeren. I Storybook sendes ingen fil.',
       },
     },
   },
   render: (args) => <UploadExample uploadProps={args} />,
+  // The example posts a real form; in Storybook nothing is sent anywhere.
+  decorators: [
+    (Story) => (
+      <div onSubmitCapture={(event) => event.preventDefault()}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof EXPERIMENTAL_FileUpload>;
 
 export default meta;
@@ -194,5 +202,22 @@ export const TestIndependentFields: Story = {
     await expect(new FormData(second.form!).get('attachments')).toMatchObject({
       name: 'andre.pdf',
     });
+  },
+};
+
+export const TestNoUploadFromStorybook: Story = {
+  name: 'Test: No Upload From Storybook',
+  tags: ['!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector('form')!;
+    let prevented: boolean | undefined;
+    form.addEventListener('submit', (event) => {
+      prevented = event.defaultPrevented;
+    });
+    const before = window.location.href;
+    await userEvent.click(canvas.getByRole('button', { name: 'Last opp' }));
+    await expect(prevented).toBe(true);
+    await expect(window.location.href).toBe(before);
   },
 };

@@ -31,6 +31,42 @@ export function asComponent(body) {
   return parts.filter(Boolean).join('\n\n') + '\n';
 }
 
+// Compound members (<Fieldset.Legend>) cannot cross a Server Component boundary: use the flat export
+// (FieldsetLegend) where the package has one, and add it to the package import.
+export function flattenCompounds(code, pkgName, exported) {
+  const used = new Set();
+  let out = code.replace(/(<\/?)([A-Z]\w*)\.([A-Z]\w*)(?=[\s>/])/g, (m, open, parent, member) => {
+    const flat = parent + member;
+    if (!exported.has(flat)) return m;
+    used.add(flat);
+    return open + flat;
+  });
+  if (!used.size) return code;
+  const importRe = new RegExp(`import \\{([^}]*)\\} from '${pkgName.replace(/[/@]/g, (c) => `\\${c}`)}';`);
+  const names = (out.match(importRe)?.[1] ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+  const all = [...new Set([...names, ...used])];
+  const still = (n) => names.includes(n) && new RegExp(`\\b${n}\\b`).test(out.replace(importRe, ''));
+  const list = all.filter((n) => used.has(n) || still(n)).sort();
+  const line = `import { ${list.join(', ')} } from '${pkgName}';`;
+  return importRe.test(out) ? out.replace(importRe, line) : `${line}\n${out}`;
+}
+
+// What makes an example a client module in Next.js: a hook call (also with type arguments), an event handler
+// prop, or a compound member that is still there.
+export function needsClient(code) {
+  const sf = ts.createSourceFile('x.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let found = false;
+  const visit = (node) => {
+    if (found) return;
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && /^use[A-Z]/.test(node.expression.text)) found = true;
+    else if (ts.isJsxAttribute(node) && /^on[A-Z]/.test(node.name.getText(sf))) found = true;
+    else if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && ts.isPropertyAccessExpression(node.tagName)) found = true;
+    else ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
 // Each tsx fence as a module, as the file shows it; a fence without imports gets the file's import block.
 export function tsxModules(dir) {
   const out = [];

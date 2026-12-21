@@ -176,6 +176,12 @@ export const WithError: Story = {
     );
   },
   name: 'Group with Error',
+};
+
+export const TestGroupErrorClears: Story = {
+  name: 'Test: Group Error Clears On Choice',
+  tags: ['!autodocs'],
+  render: WithError.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Velg en smak')).toBeVisible();

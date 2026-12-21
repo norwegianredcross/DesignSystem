@@ -62,9 +62,7 @@ export const Default: Story = {
           border: 'var(--ds-border-width-default) dashed var(--ds-color-border-default)',
         }}
       >
-        Region som kan motta fokus fra skiplink. (ID: {args.href})
-        <br />
-        (Click here and press Tab to see the SkipLink)
+        Hovedinnholdet, som hopplenken flytter fokus til. Last siden på nytt og trykk Tab for å vise lenken.
       </main>
     </>
   ),

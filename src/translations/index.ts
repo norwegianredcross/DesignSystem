@@ -55,12 +55,11 @@ export const translations = {
         contact: 'Kontakt oss',
       },
       contact: {
-        visitingAddress: 'Besøksadresse',
+        visitingAddress: 'Besøks adresse',
         organizationNumber: 'Organisasjonsnummer',
         email: 'E-post',
-        title: 'Kontakt',
       },
-      copyright: 'Røde Kors',
+      copyright: 'Rødekors',
       legal: {
         privacy: 'Personvern',
         press: 'For presse',
@@ -139,7 +138,6 @@ export const translations = {
         visitingAddress: 'Visiting address',
         organizationNumber: 'Organization number',
         email: 'Email',
-        title: 'Contact',
       },
       copyright: 'Red Cross',
       legal: {

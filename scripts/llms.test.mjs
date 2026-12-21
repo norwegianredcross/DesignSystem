@@ -423,9 +423,9 @@ test('the props tables agree with an independent reading of the published types'
     if (!param) continue;
     const propsType = checker.getTypeOfSymbolAtLocation(param, decl);
     const table = fs.readFileSync(`dist/llms/components/${files[sym.name]}.md`, 'utf8').split(`## Props: ${sym.name}\n`)[1]?.split('\n## ')[0];
-    if (table === undefined) continue;
+    assert.ok(table !== undefined, `${sym.name}: no props table in ${files[sym.name]}.md`);
     for (const p of checker.getPropertiesOfType(propsType)) {
-      if (p.flags & ts.SymbolFlags.Optional || p.name === 'children' || p.name === 'ref') continue;
+      if (p.flags & ts.SymbolFlags.Optional || p.name === 'ref') continue;
       assert.match(table, new RegExp(`^\\| \`${p.name}\` \\(required\\)`, 'm'), `${sym.name}: required ${p.name} is not marked required`);
       checked.push(`${sym.name}.${p.name}`);
     }
@@ -447,7 +447,13 @@ test('the plain-HTML notes for breadcrumbs and the error summary cover what the 
   const backOnly = read('breadcrumbs').split('### Kun tilbake-knapp')[1]?.match(/```html\n([\s\S]*?)```/)?.[1] ?? '';
   assert.match(backOnly, /^<ds-breadcrumbs class="ds-breadcrumbs">\n<a class="ds-link" aria-label="Tilbake til nivå 3"/);
   for (const file of ['error-summary', 'form']) {
-    assert.match(read(file), /^- Error summary: it does not take focus.*`role="group"`.*give its heading an `id` and point `aria-labelledby` to it/m, file);
+    assert.match(read(file), /^- Error summary: it does not take focus.*`role="group"`.*an `id` on its heading and `aria-labelledby` pointing to it/m, file);
+    // ...and every summary in the HTML has them.
+    const htmlBlocks = [...read(file).matchAll(/^```html\n([\s\S]*?)^```/gm)].map((m) => m[1]).join('\n');
+    for (const [summary] of htmlBlocks.matchAll(/<ds-error-summary\b[^>]*>[\s\S]*?<\/ds-error-summary>/g)) {
+      const id = summary.match(/^<ds-error-summary[^>]*\srole="group" aria-labelledby="([^"]+)"/)?.[1];
+      assert.ok(id && summary.includes(` id="${id}">`), `${file}: an error summary has no role or name`);
+    }
   }
   assert.match(read('error-summary'), /^- Error summary: .*role="group".*aria-labelledby/m);
 });
@@ -549,7 +555,7 @@ test('every TSX example, placed in a component, and every type block compiles ag
   const errors = compileTsx(
     [...tsxModules('dist/llms/components'), ...typeModules('dist/llms/components')],
     pkg.name,
-    'dist/index.d.ts',
+    pkg.types,
   );
   assert.deepEqual(errors, []);
 });
@@ -628,7 +634,13 @@ test('the contrast tiers sort known values correctly and refuse what they cannot
   const broken = new Map(tokens);
   broken.set('--ds-color-x-text-subtle', { light: 'var(--other)', dark: '#ffffff' });
   assert.throws(() => contrastSection([['theme.css', broken]], ['x']), /not a hex colour/);
-  assert.throws(() => contrastSection([['theme.css', new Map()]], ['x']), /no scale defines/);
+  // A second theme that lacks the tokens must not pass as "everywhere".
+  assert.throws(() => contrastSection([['theme.css', tokens], ['konferansesenter.css', new Map()]], ['x']), /konferansesenter\.css\) is missing/);
+  // A difference only in dark mode in the second theme is found.
+  const dark = new Map(tokens);
+  dark.set('--ds-color-x-text-subtle', { light: '#767676', dark: '#333333' });
+  const both = contrastSection([['theme.css', tokens], ['konferansesenter.css', dark]], ['x']);
+  assert.match(both, /`text-subtle` on `background-default`: x dark in konferansesenter\.css 1\.\d\d:1/);
 });
 
 
@@ -644,7 +656,7 @@ test('every field in the plain-HTML examples links its label, description and er
     const md = fs.readFileSync(`dist/llms/components/${f}`, 'utf8');
     for (const [html] of md.matchAll(/^```html\n[\s\S]*?^```/gm)) {
       for (const [field] of html.matchAll(/<ds-field\b[^>]*>[\s\S]*?<\/ds-field>/g)) {
-        const controls = [...field.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].map((m) => m[0]).filter((c) => !/type="hidden"/.test(c));
+        const controls = [...field.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].map((m) => m[0]).filter((c) => !/type="hidden"|\shidden(="")?[\s/>]/.test(c));
         if (controls.length !== 1) continue;
         const id = controls[0].match(/\sid="([^"]+)"/)?.[1];
         assert.ok(id, `${f}: a field control has no id: ${controls[0]}`);
@@ -657,6 +669,26 @@ test('every field in the plain-HTML examples links its label, description and er
         }
         if (/data-field="validation"/.test(field)) assert.match(controls[0], /aria-invalid="true"/, `${f}: ${id} has an error but no aria-invalid`);
       }
+    }
+  }
+});
+
+test('an example that must be a client module in Next.js says so', async () => {
+  const { needsClient, flattenCompounds } = await import('./llms-tsx.mjs');
+  assert.ok(needsClient('const [d, setD] = useState<Date | null>(null);'));
+  assert.ok(needsClient('const r = useRef<HTMLDialogElement>(null);'));
+  assert.ok(needsClient('<Button onClick={() => {}}>A</Button>'));
+  assert.ok(needsClient('<Suggestion.Input />'));
+  assert.ok(!needsClient('<Card><Heading level={2}>A</Heading></Card>'));
+  assert.equal(
+    flattenCompounds("import { Fieldset } from 'pkg';\n<Fieldset><Fieldset.Legend>A</Fieldset.Legend></Fieldset>", 'pkg', new Set(['Fieldset', 'FieldsetLegend'])),
+    "import { Fieldset, FieldsetLegend } from 'pkg';\n<Fieldset><FieldsetLegend>A</FieldsetLegend></Fieldset>",
+  );
+  const { needsClient: check } = await import('./llms-tsx.mjs');
+  for (const f of fs.readdirSync('dist/llms/components').filter((f) => f.endsWith('.md'))) {
+    const md = fs.readFileSync(`dist/llms/components/${f}`, 'utf8');
+    for (const [, body] of md.matchAll(/^```tsx\n([\s\S]*?)^```/gm)) {
+      if (check(body)) assert.match(body, /^'use client';/, `${f}: a client example lacks 'use client'`);
     }
   }
 });

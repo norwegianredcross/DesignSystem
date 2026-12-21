@@ -21,7 +21,7 @@ import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { colorTypes, colorsMd, tokensMd } from './llms-tokens.mjs';
 import { hookExample, reactExample } from './llms-react.mjs';
-import { asComponent } from './llms-tsx.mjs';
+import { asComponent, flattenCompounds, needsClient } from './llms-tsx.mjs';
 import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import {
   CANVAS,
@@ -98,6 +98,8 @@ function checkerExports(file) {
 const privateTypes = new Map();
 const digdirTypes = 'node_modules/@digdir/designsystemet-react/dist/esm/components';
 const ownExports = new Set(checkerExports(typesFile));
+// Where the published types are, as consumers see it (package.json types).
+const typesPath = pkg.types.replace(/^\.\//, '');
 const digdirReactExports = new Set(
   [...fs.readFileSync('node_modules/@digdir/designsystemet-react/dist/esm/index.d.ts', 'utf8').matchAll(/(?:type )?(\w+)(?: as (\w+))?[,}]/g)].map((m) => m[2] ?? m[1]),
 );
@@ -137,13 +139,13 @@ const defaultFixes = { AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' }, EXP
 
 // What plain HTML does without the JavaScript, and what to write instead.
 const fallbacks = [
-  [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: link each label, description and input yourself, with `for`/`id`, and `aria-describedby` on the input pointing to the description. A field with an error also gets `aria-invalid="true"`, and the error message gets an `id` that is added to the same `aria-describedby`. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
+  [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: the script that links label, description and input does not run. The HTML below has the links written in (`for`/`id`, `aria-describedby` on the input pointing to the description and error, `aria-invalid="true"` on a field with an error): keep them, and do the same for your own fields. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
   [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: the tabs cannot switch panels, so every `ds-tabpanel` stays visible. Without JavaScript, do not use tabs: show the content as ordinary sections with headings, or one page per tab with links between them.'],
   [({ needsTags }) => needsTags.includes('ds-pagination'), 'Pagination: use the link variant (`<a href>` for each page, `aria-current="true"` on the current one) so every page works without JavaScript. Add `role="navigation"` to `<ds-pagination>` yourself, and keep its `aria-label`.'],
   [({ needsTags }) => needsTags.includes('ds-breadcrumbs'), 'Breadcrumbs: the JavaScript names the landmark only while the list of links is visible. `role` and `aria-label` below are on `<ds-breadcrumbs>`; the back link keeps its own `aria-label`. With a list of links only: add `role="navigation"` to `<ds-breadcrumbs>`, keep its `aria-label`, and put `aria-current="page"` on the last link in the list (the current page). With only a back link: leave out `role` and `aria-label` on `<ds-breadcrumbs>`, and `aria-current`; the back link is never the current page. With both (the responsive variant), the CSS hides the list below 650px and the JavaScript then drops `role` and `aria-label` from `<ds-breadcrumbs>`; without JavaScript nothing does, so leave them out there too (remove the `aria-label` React passes for the JavaScript from that example), and keep `aria-current="page"` on the last link in the list.'],
   [({ allHtml }) => allHtml.includes('<dialog'), 'Dialog: it gets no accessible name from its heading. Give the heading an `id` and the `<dialog>` `aria-labelledby` pointing to it, or give the `<dialog>` an `aria-label`.'],
   [({ allHtml }) => /<input[^>]*type="checkbox"[^>]*value=""/.test(allHtml), '"Select all" checkboxes do nothing: they cannot check the others or show the mixed state. Leave the "select all" checkbox out and keep the individual choices.'],
-  [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus, and it gets no role or name. Add `role="group"` to `<ds-error-summary>`, give its heading an `id` and point `aria-labelledby` to it. Render it after server-side validation, just above the submit button (or at the top of a long form, as error-summary.md says), with links to the fields.'],
+  [({ needsTags }) => needsTags.includes('ds-error-summary'), 'Error summary: it does not take focus, and the script that gives it a role and name does not run. The HTML below has them written in (`role="group"` on `<ds-error-summary>`, an `id` on its heading and `aria-labelledby` pointing to it): keep them. Render it after server-side validation, just above the submit button (or at the top of a long form, as error-summary.md says), with links to the fields.'],
   [({ needsAttrs }) => needsAttrs.includes('data-tooltip'), 'Tooltip: it does not appear. Do not put information only in a tooltip; the button still needs an `aria-label`.'],
   [({ needsAttrs }) => needsAttrs.includes('commandfor'), 'Buttons with `commandfor`: the built-in commands (`show-modal`, `close`, `toggle-popover`, `show-popover`, `hide-popover`) work without JavaScript in current browsers; older browsers get them from the JavaScript. Custom commands that start with `--`, such as `--show-non-modal`, need JavaScript: use `show-modal` instead.'],
   [
@@ -203,6 +205,20 @@ const sheets = [
     .filter((f) => f.endsWith('.css') && f !== 'index.css')
     .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
 ];
+// Digdir's error summary script gives it role="group" and a name from its heading in the browser; write that in
+// too, as the plain-HTML note asks.
+function nameErrorSummaries(html, prefix) {
+  let n = 0;
+  return html.replace(/<ds-error-summary\b([^>]*)>([\s\S]*?)<\/ds-error-summary>/g, (block, attrs, inner) => {
+    if (/\saria-labelledby=/.test(attrs)) return block;
+    const heading = inner.match(/<h[1-6]\b[^>]*>/)?.[0];
+    if (!heading) return block;
+    const id = heading.match(/\sid="([^"]+)"/)?.[1] ?? `${prefix}-errors-${++n}`;
+    const named = heading.includes(' id="') ? heading : heading.replace(/>$/, ` id="${id}">`);
+    return `<ds-error-summary${attrs} role="group" aria-labelledby="${id}">${inner.replace(heading, named)}</ds-error-summary>`;
+  });
+}
+
 // Digdir's ds-field script links a field's label, description and error to its control in the browser, so the server
 // HTML has none of it. Write the links into the examples, so they also work without JavaScript.
 function linkFields(html, prefix) {
@@ -211,7 +227,7 @@ function linkFields(html, prefix) {
     new RegExp(`\\s${name}="`).test(tag) ? tag : tag.replace(/\s*(\/?)>$/, ` ${name}="${value}"$1>`);
   const idOf = (tag) => tag.match(/\sid="([^"]+)"/)?.[1];
   return html.replace(/<ds-field\b[^>]*>[\s\S]*?<\/ds-field>/g, (block) => {
-    const controls = [...block.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].filter((m) => !/type="hidden"/.test(m[0]));
+    const controls = [...block.matchAll(/<(?:input|textarea|select)\b[^>]*>/g)].filter((m) => !/type="hidden"|\shidden(="")?[\s/>]/.test(m[0]));
     if (controls.length !== 1) return block;
     let control = controls[0][0];
     const id = idOf(control) ?? `${prefix}-field-${++n}`;
@@ -270,12 +286,15 @@ for (const [folder, ex] of folders) {
     .filter((f) => f.endsWith('.stories.tsx'))
     .sort((a, b) => (b === `${folder}.stories.tsx`) - (a === `${folder}.stories.tsx`));
   let stories = {};
+  // Without an MDX, the stories' own component description is the prose.
+  let metaDescription = '';
   // Stories file (without .tsx) → its section, so a Canvas finds the story in the file its MDX imports.
   const sections = new Map();
   for (const [i, storiesFile] of storiesFiles.entries()) {
     try {
       const mod = await vite.ssrLoadModule('/' + path.join(dir, storiesFile));
       const section = i === 0 ? '' : (mod.default?.title ?? storiesFile).split('/').at(-1).replace(/\W/g, '');
+      if (i === 0) metaDescription = mod.default?.parameters?.docs?.description?.component ?? '';
       sections.set(storiesFile.replace(/\.tsx$/, ''), section);
       addStories(stories, section, composeStories(mod), (w) => warnings.push(`${folder}: ${w}`));
     } catch (e) {
@@ -293,7 +312,7 @@ for (const [folder, ex] of folders) {
         rendered.set(
           name,
           // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
-          linkFields(htmlAttributeNames(
+          nameErrorSummaries(linkFields(htmlAttributeNames(
             storyHtml(
               name,
               renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
@@ -306,7 +325,7 @@ for (const [folder, ex] of folders) {
               (svg) => iconNames.get(iconKey(svg)),
               (w) => warnings.push(`${folder}: ${w}`),
             ),
-          ), `${slug(folder)}-${slug(name)}`)
+          ), `${slug(folder)}-${slug(name)}`), `${slug(folder)}-${slug(name)}`)
             // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
             .replace(/><(?!\/)/g, '>\n<'),
         );
@@ -377,7 +396,13 @@ for (const [folder, ex] of folders) {
   if (cssFiles.length) md += `Default sizes, padding, radii and colours: ${cssFiles.map(code).join(', ')}.\n\n`;
   // Colours this component takes from a fixed scale, which data-color around it does not change.
   const blocks = [...new Set([...classes].filter((c) => /^(ds|rk)-/.test(c)).map((c) => c.split('__')[0].split('--')[0]))].filter(
-    (b) => b === `ds-${slug(folder)}` || b === `ds-${slug(folder).replace(/-/g, '')}` || b.startsWith(`rk-${slug(folder)}`) || (rkClasses.length && b.startsWith('rk-')),
+    (b) =>
+      b === `ds-${slug(folder)}` ||
+      b === `ds-${slug(folder).replace(/-/g, '')}` ||
+      // The stylesheets named in the line above (Radio: input and field; SkeletonLoader: skeleton).
+      cssBlocks.some((c) => b === `ds-${c}`) ||
+      b.startsWith(`rk-${slug(folder)}`) ||
+      (rkClasses.length && b.startsWith('rk-')),
   );
   const fixed = new Set();
   for (const [, css] of sheets) {
@@ -460,6 +485,7 @@ for (const [folder, ex] of folders) {
       .replace(/\n{3,}/g, '\n\n');
     md = dropEmptyHeadings(md);
   }
+  if (!mdxFile && metaDescription) md += `\n${metaDescription.trim()}\n`;
   // Every component file shows React; without a TSX example in the MDX, one is written from the first story.
   const hasReact = [...md.matchAll(/^```tsx\n([\s\S]*?)^```/gm)].some((m) => /<[A-Z]/.test(m[1]));
   if (!hasReact && storiesFiles.length) {
@@ -517,7 +543,7 @@ for (const [folder, ex] of folders) {
         })
         .replace(/^export \{\};?$/gm, '')
         .trim();
-      md += `\n### ${hook}: options and return value\n\nFrom Digdir's types. Types it names that are not here are in the props tables or \`dist/index.d.ts\`.\n\n` + '```ts\n' + api + '\n```\n';
+      md += `\n### ${hook}: options and return value\n\nFrom Digdir's types. Types it names that are not here are in the props tables or \`${typesPath}\`.\n\n` + '```ts\n' + api + '\n```\n';
     } else warnings.push(`${folder}: no type file for ${hook} at ${apiFile}`);
   }
   const rest = exampleStories.filter((n) => !shown.has(n));
@@ -553,6 +579,8 @@ for (const [folder, ex] of folders) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
         warnings.push(`${folder}: no props for ${name}`);
       }
+      // Say so, so a missing table never reads as "not documented".
+      if (typeProps.has(name)) md += `\n\n## Props: ${name}\n\nNo props of its own: it takes the HTML attributes of the element it renders.\n`;
       continue;
     }
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
@@ -568,7 +596,7 @@ for (const [folder, ex] of folders) {
     }
     if (oneOf) md += `\nOne of these is required: ${oneOf.map(code).join(', ')}.\n`;
     if (fromTypes.variants) {
-      md += `\nThe props of ${code(name)} are a union of ${fromTypes.variants} forms, so some only go together. Check its props type in the published types (\`dist/index.d.ts\`) before combining them.\n`;
+      md += `\nThe props of ${code(name)} are a union of ${fromTypes.variants} forms, so some only go together. Check its props type in the published types (\`${typesPath}\`) before combining them.\n`;
     }
   }
 
@@ -598,8 +626,8 @@ for (const [folder, ex] of folders) {
   // Every tsx example as a file that compiles when pasted: elements side by side go in a component.
   // One that calls a hook needs "use client" in a Next.js Server Component tree.
   md = md.replace(/^```tsx\n([\s\S]*?)^```/gm, (m, body) => {
-    const code = asComponent(body);
-    const client = /\buse[A-Z]\w*\(/.test(code) && !/^['"]use client['"]/m.test(code) ? "'use client';\n\n" : '';
+    const code = flattenCompounds(asComponent(body), pkg.name, ownExports);
+    const client = needsClient(code) && !/^['"]use client['"]/m.test(code) ? "'use client';\n\n" : '';
     return '```tsx\n' + client + code + '```';
   });
   fs.writeFileSync(path.join(OUT, file), md.trim().replace(/\n{3,}/g, '\n\n') + '\n');
@@ -739,12 +767,12 @@ fs.writeFileSync(
   path.join(DIST, 'llms.txt'),
   `# Røde Kors design system ${pkg.version}
 
-> React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet (generated with ${digdirCssVersion}; the package accepts ${pkg.peerDependencies['@digdir/designsystemet-css']}) and @norwegianredcross/design-tokens ${tokensPkg.version}. This file and every file it links are generated from the package source at build time, for exactly this version.
+> React components and plain-HTML classes for Norwegian Red Cross, built on Digdir Designsystemet (generated with ${digdirCssVersion}; the package accepts ${pkg.peerDependencies['@digdir/designsystemet-css']}) and @norwegianredcross/design-tokens (generated with ${tokensPkg.version}; the package accepts ${pkg.dependencies['@norwegianredcross/design-tokens']}). This file and every file it links are generated from the package source at build time, for exactly this version.
 
 Use the llms.txt of the exact version installed in the project. Take that version from \`node_modules/${pkg.name}/package.json\` or the exact version in the lockfile, never from the range in the project's package.json (such as \`^2.0.0\`). For a project not yet installed, use the exact version you are about to install:
 \`node_modules/${pkg.name}/dist/llms.txt\`, or \`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`.
 This file is ${CDN} on jsDelivr. The links below are relative to it.
-Do not invent components, props, classes, data attributes or tokens. These files list every component, its own props and every token in the installed tokens version; native HTML attributes are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
+Do not invent components, props, classes, data attributes or tokens. These files list every component, its own props and every token in the tokens version it was generated with; native HTML attributes are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
 
 ## Start here
 

@@ -17,6 +17,14 @@ const meta: Meta<typeof Form> = {
   title: 'Components/Form',
   component: Form,
   tags: ['autodocs'],
+  // The examples post to /neste; in Storybook nothing is sent.
+  decorators: [
+    (Story) => (
+      <div onSubmitCapture={(event) => event.preventDefault()}>
+        <Story />
+      </div>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
@@ -33,10 +41,12 @@ type Story = StoryObj<typeof Form>;
 
 export const Default: Story = {
   render: () => (
-    <Form aria-label="Eksempel" style={{ maxWidth: '36rem' }} noValidate>
-      <Button variant="tertiary" data-color="neutral" back type="button">
-        <ArrowLeftIcon aria-hidden />
-        Tilbake
+    <Form aria-label="Eksempel" action="/neste" method="post" style={{ maxWidth: '36rem' }} noValidate>
+      <Button asChild variant="tertiary" data-color="neutral" back>
+        <a href="/forrige">
+          <ArrowLeftIcon aria-hidden />
+          Tilbake
+        </a>
       </Button>
       <Heading level={1} data-size="md">
         Dine opplysninger
@@ -86,7 +96,7 @@ export const Default: Story = {
     await expect(getComputedStyle(label).display).toBe('flex');
 
     // The back button is pulled out to the left so its arrow lines up with the title.
-    const back = canvas.getByRole('button', { name: 'Tilbake' });
+    const back = canvas.getByRole('link', { name: 'Tilbake' });
     await expect(getComputedStyle(back).marginInlineStart).not.toBe('0px');
   },
 };

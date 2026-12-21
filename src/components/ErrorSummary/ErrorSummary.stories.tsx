@@ -49,17 +49,17 @@ export const Default: Story = {
       </ErrorSummary.Heading>
       <ErrorSummary.List>
         <ErrorSummary.Item>
-          <ErrorSummary.Link href="#textfield-error-1">
+          <ErrorSummary.Link href="#fodselsdato">
             Fødselsdato kan ikke være etter år 2005
           </ErrorSummary.Link>
         </ErrorSummary.Item>
         <ErrorSummary.Item>
-          <ErrorSummary.Link href="#textfield-error-2">
+          <ErrorSummary.Link href="#telefon">
             Telefonnummer kan kun inneholde siffer
           </ErrorSummary.Link>
         </ErrorSummary.Item>
         <ErrorSummary.Item>
-          <ErrorSummary.Link href="#textfield-error-3">
+          <ErrorSummary.Link href="#epost">
             E-post må være gyldig
           </ErrorSummary.Link>
         </ErrorSummary.Item>

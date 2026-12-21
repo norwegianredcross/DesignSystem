@@ -1,4 +1,5 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, within, userEvent } from 'storybook/test';
 import { Radio, RadioProps, Fieldset } from './index';
 import { ValidationMessage } from '../ValidationMessage';
@@ -107,18 +108,41 @@ export const Group: Story = {
 
 // --- With Error ---
 export const WithError: Story = {
-  render: (args) => (
-    <Fieldset>
-      <Fieldset.Legend>Velg en farge</Fieldset.Legend>
-      {/* @ts-expect-error Storybook args spread */}
-      <Radio {...args} value="red" label="Rød" name="farge" aria-invalid aria-describedby="radio-error-note" />
-      {/* @ts-expect-error Storybook args spread */}
-      <Radio {...args} value="green" label="Grønn" name="farge" aria-invalid aria-describedby="radio-error-note" />
-      <ValidationMessage id="radio-error-note">Du må velge en farge</ValidationMessage>
-    </Fieldset>
-  ),
-  args: {
-    'data-size': 'md',
+  render: () => {
+    const [farge, setFarge] = useState('');
+    const error = farge ? undefined : 'Du må velge en farge';
+    return (
+      <Fieldset>
+        <Fieldset.Legend>Velg en farge</Fieldset.Legend>
+        {['Rød', 'Grønn'].map((label) => (
+          <Radio
+            key={label}
+            label={label}
+            name="farge"
+            value={label.toLowerCase()}
+            checked={farge === label.toLowerCase()}
+            onChange={(event) => setFarge(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'radio-error-note' : undefined}
+          />
+        ))}
+        {error && <ValidationMessage id="radio-error-note">{error}</ValidationMessage>}
+      </Fieldset>
+    );
+  },
+};
+
+export const TestErrorClearsOnChoice: Story = {
+  name: 'Test: Error Clears On Choice',
+  tags: ['!autodocs'],
+  render: WithError.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Du må velge en farge')).toBeVisible();
+    await expect(canvas.getByLabelText('Rød')).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.click(canvas.getByLabelText('Rød'));
+    await expect(canvas.queryByText('Du må velge en farge')).toBeNull();
+    await expect(canvas.getByLabelText('Rød')).not.toHaveAttribute('aria-invalid');
   },
 };
 

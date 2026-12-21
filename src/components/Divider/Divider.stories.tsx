@@ -41,26 +41,24 @@ export const Default: Story = {
   render: (args) => (
     <div>
       <Heading level={3} data-size="xs">
-        Section 1 Title
+        Om Røde Kors
       </Heading>
       <Paragraph>
-        This is the first section of content. Dividers help visually separate
-        distinct blocks of information, improving readability and structure.
+        Røde Kors er en frivillig, humanitær organisasjon.
       </Paragraph>
 
       <Divider {...args} /> 
 
       <Heading level={3} data-size="xs">
-        Section 2 Title
+        Bli frivillig
       </Heading>
       <Paragraph>
-        This is the second section, clearly separated from the first by the
-        divider line above. It uses predefined CSS variables for styling.
+        Finn en aktivitet i lokalforeningen din.
       </Paragraph>
 
       <Divider {...args} /> 
 
-      <Paragraph>More content can follow.</Paragraph>
+      <Paragraph>Les mer om arbeidet vårt.</Paragraph>
     </div>
   ),
   args: {

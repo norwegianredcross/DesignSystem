@@ -350,10 +350,8 @@
   letter-spacing: 0.09px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .rk-header__nav-link:hover {
-    text-decoration: underline;
-  }
+.rk-header__nav-link:hover {
+  text-decoration: underline;
 }
 
 .rk-header__actions {
@@ -626,19 +624,16 @@
 }
 
 .rk-header__remaining-text {
-  color: var(--ds-color-neutral-text-subtle);
+  color: var(--ds-color-neutral-border-subtle); /* User requested: color/neutral/border-subtle */
 }
 
-.rk-header__result-link:focus-visible {
-  outline: var(--ds-color-focus-outer) solid var(--ds-border-width-focus);
-  outline-offset: var(--ds-border-width-focus);
-  box-shadow: 0 0 0 var(--ds-border-width-focus) var(--ds-color-focus-inner);
+.rk-header__result-link:hover .rk-header__suggestion-text {
+  text-decoration: underline;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .rk-header__result-link:hover .rk-header__suggestion-text {
-    text-decoration: underline;
-  }
+.rk-header__result-link:hover, .rk-header__result-link:focus {
+  background: none; /* No background on hover, just text underline */
+  outline: none;
 }
 
 .rk-header__view-all-link {
@@ -660,10 +655,8 @@ button.rk-header__view-all-link {
   cursor: pointer;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .rk-header__view-all-link:hover {
-    background-color: var(--ds-color-neutral-surface-hover);
-  }
+.rk-header__view-all-link:hover {
+  background-color: var(--ds-color-neutral-surface-hover);
 }
 
 
