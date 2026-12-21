@@ -35,7 +35,7 @@ const config: StorybookConfig = {
     mergeConfig(
       cfg,
       defineConfig({
-        // GitHub Pages serves Storybook under a subpath. Vitest browser tests require '/'.
+        // The portal's Storybook service serves it under /DesignSystem/storybook/. Vitest browser tests require '/'.
         ...(configType === 'PRODUCTION' ? { base: '/DesignSystem/storybook/' } : {}),
         resolve: {
           alias: {

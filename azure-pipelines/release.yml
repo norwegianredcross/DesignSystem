@@ -27,8 +27,9 @@ parameters:
 pool:
   name: mdp-prod-devopspool-azdo-shared-euw
 
-# Azure Pipelines lacks npm trusted publishing. When direct token publishing ends,
-# use npm stage publish with maintainer approval via 2FA.
+# Azure Pipelines lacks npm trusted publishing. npm ends direct publishing with
+# bypass-2FA tokens in January 2027; then use npm stage publish with maintainer
+# approval via 2FA.
 variables:
   # Dry runs must work without a publish token.
   - ${{ if ne(parameters.mode, 'dry-run') }}:
