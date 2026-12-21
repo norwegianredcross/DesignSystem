@@ -528,7 +528,7 @@ export const AffixStates: Story = {
         const group = input.closest('.ds-field-affixes')!;
         const field = input.closest('.ds-field')!;
         const affixes = group.querySelectorAll('.ds-field-affix');
-        const scope = state === 'error' ? 'danger-' : state === 'readonly' ? 'neutral-' : '';
+        const scope = state === 'error' ? 'danger-' : 'neutral-';
         const probe = document.createElement('span');
         group.appendChild(probe);
         const tokenColor = (token: string) => {
