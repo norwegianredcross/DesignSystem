@@ -3,8 +3,8 @@ import { AvatarStack as DigdirAvatarStack } from '@digdir/designsystemet-react';
 export type { AvatarStackProps } from '@digdir/designsystemet-react';
 
 /**
- * Digdir's `AvatarStack` shows avatars in one row. Give each avatar its own labeled `<li>`.
- * Keep the list short and end with a count of the remaining avatars.
+ * Digdirs `AvatarStack` viser flere avatarer samlet i én rad. Legg hver avatar i en egen `<li>` med en
+ * ledetekst, hold listen kort og avslutt med et antall for resten.
  */
 export const AvatarStack: typeof DigdirAvatarStack = DigdirAvatarStack;
 

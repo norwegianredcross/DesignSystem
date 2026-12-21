@@ -5,7 +5,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Shows validation errors or help text.
+ * ValidationMessage-komponent for å vise valideringsfeil eller hjelpetekst.
  */
 export interface ValidationMessageProps extends DigDirHelpTextProps {
   children?: ReactNode;

@@ -586,6 +586,7 @@ for (const [folder, ex] of folders) {
     md += `\n\n## Types used in the props\n\nThis package does not export these types; write values of this shape. \`ColorDefinitions\` and \`SeverityColorDefinitions\` are the scales in [colors.md](../colors.md).\n\n` + '```ts\n' + "import type * as React from 'react';\n" + (digdirImports.length ? `import type { ${digdirImports.join(', ')} } from '@digdir/designsystemet-react';\n` : '') + '\n' + named.map((n) => privateTypes.get(n)).join('\n\n') + '\n```\n';
   }
 
+  // Without an MDX lead, the component's doc comment is its line in the Norwegian list, so it stays in Norwegian.
   purpose ||= sentence(docs.get(main)?.doc || docs.get(`${main}Props`)?.doc || '');
   if (!purpose) warnings.push(`${folder}: no purpose for components.md (an MDX lead under the title, or a doc comment on ${main})`);
 

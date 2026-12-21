@@ -5,7 +5,7 @@ import {
 } from '@digdir/designsystemet-react';
 import './paragraph.css';
 
-/** Renders a paragraph of text. */
+/** Paragraph-komponent for avsnittstekst. */
 export interface ParagraphProps extends DigDirParagraphProps {
   children?: ReactNode;
   /** Font weight. Defaults to Digdir's standard weight. */

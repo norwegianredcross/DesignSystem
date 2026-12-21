@@ -5,7 +5,7 @@ import {
 } from '@digdir/designsystemet-react';
 
 /**
- * Labels a form field.
+ * Label-komponent for å merke skjemafelter.
  */
 export interface LabelProps extends DigDirLabelProps {
   children?: ReactNode;
