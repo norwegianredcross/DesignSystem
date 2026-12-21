@@ -90,6 +90,8 @@ The stylesheet does not reset `body`'s margin: set `body { margin: 0 }` in your 
 - Digdir's CSS is in cascade layers (`@layer ds.theme, ds.base, ds.components, ds.utils`) and the Røde Kors
   classes are not. Any CSS of yours outside a layer beats Digdir's components whatever its specificity, so a rule
   on `.ds-button` changes every button.
+- Digdir's `--dsc-*` custom properties are internal to its components: set one only where a component file
+  names it (AvatarStack's `--dsc-avatar-stack-gap`).
 - Do not import Digdir's CSS, the token theme or Source Sans 3 a second time: the package stylesheet already
   brings all of them (in plain HTML, link only what setup.md lists).
 
