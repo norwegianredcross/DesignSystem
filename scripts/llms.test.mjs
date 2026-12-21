@@ -10,6 +10,8 @@ import test from 'node:test';
 import { publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import { DEPRECATED } from './deprecated-exports.mjs';
 import { numberSvgs } from './llms-drift.mjs';
+import { contrast, readTokens } from './llms-tokens.mjs';
+import { compileTsx, tsxModules } from './llms-tsx.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const llmsFiles = () =>
@@ -39,7 +41,15 @@ test('links between the llms files are relative and resolve inside dist/', () =>
       // An absolute link to an llms file only works once that version is on the CDN, and points to its build.
       assert.doesNotMatch(url, new RegExp(`^https?://.*${pkg.name}[^/]*/dist/llms`), `${file}: ${url} is absolute`);
       if (!/^(https?:|mailto:|#)/.test(url)) {
-        const target = path.resolve(path.dirname(file), url);
+        const [rel, anchor] = url.split('#');
+        const target = path.resolve(path.dirname(file), rel);
+        if (anchor) {
+          const slugs = fs
+            .readFileSync(target, 'utf8')
+            .match(/^#+ .*$/gm)
+            .map((h) => h.replace(/^#+ /, '').toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'));
+          assert.ok(slugs.includes(anchor), `${file}: ${url} has no heading #${anchor}`);
+        }
         assert.ok(target.startsWith(path.resolve('dist') + path.sep), `${file}: ${url} points outside dist/`);
         assert.ok(fs.existsSync(target), `${file}: ${url} does not exist next to it`);
       }
@@ -483,12 +493,61 @@ test('every --ds-* token in each theme of the installed tokens package is in col
   }
 });
 
-test('every ds-* and rk-* class in the package stylesheet is in the llms files', () => {
-  const css = fs.readFileSync('dist/rk-designsystem.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  // ds-togglegroup is Digdir's old name, styled for HTML written before ds-toggle-group.
-  const classes = [...new Set([...css.matchAll(/\.((?:ds|rk)-[a-z0-9_-]+)/g)].map((m) => m[1]))].filter((c) => c !== 'ds-togglegroup');
+const named = (text, word) => new RegExp(`(^|[^\\w-])${word.replace(/-/g, '\\-')}(?![\\w-])`).test(text);
+const stylesheets = () => [
+  fs.readFileSync('dist/rk-designsystem.css', 'utf8'),
+  ...fs
+    .readdirSync('node_modules/@digdir/designsystemet-css/dist/src')
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join('node_modules/@digdir/designsystemet-css/dist/src', f), 'utf8')),
+].map((css) => css.replace(/\/\*[\s\S]*?\*\//g, ''));
+
+test('every ds-* and rk-* class and every data-* attribute the stylesheets style is named in the llms files', () => {
   const text = llmsText();
-  assert.deepEqual(classes.filter((c) => !text.includes(c)), [], 'classes in rk-designsystem.css that no llms file shows');
+  const names = new Set(
+    stylesheets().flatMap((css) => [
+      ...[...css.matchAll(/\.((?:ds|rk)-[a-z0-9_-]+)/g)].map((m) => m[1]),
+      ...[...css.matchAll(/\[(data-[a-z-]+)/g)].map((m) => m[1]),
+    ]),
+  );
+  assert.deepEqual([...names].filter((n) => !named(text, n)), [], 'styled but named in no llms file');
+});
+
+test('every TSX example compiles against the published types', () => {
+  const errors = compileTsx(tsxModules('dist/llms/components'), pkg.name, 'dist/index.d.ts');
+  assert.deepEqual(errors, []);
+});
+
+test('every scale token row gives the konferansesenter.css value where it differs', () => {
+  const konf = readTokens(fs.readFileSync(path.join(tokensBuild, 'konferansesenter.css'), 'utf8'));
+  const theme = readTokens(fs.readFileSync(path.join(tokensBuild, 'theme.css'), 'utf8'));
+  const colors = fs.readFileSync('dist/llms/colors.md', 'utf8');
+  for (const [name, t] of theme) {
+    const k = konf.get(name);
+    if (!name.startsWith('--ds-color-') || !k?.light || k.light === t.light) continue;
+    const row = colors.split('\n').find((l) => l.startsWith('| `' + name + '` |'));
+    assert.ok(row?.includes(k.light), `${name}: konferansesenter.css ${k.light} is not in its row`);
+  }
+});
+
+test('the text pairs colors.md calls safe reach 4.5:1 in every scale, scheme and theme', () => {
+  const colors = fs.readFileSync('dist/llms/colors.md', 'utf8');
+  const safe = colors.split('These reach 4.5:1')[1].split('These fall below')[0];
+  const pairs = [...safe.matchAll(/`([\w-]+)` on `([\w-]+)`/g)].map((m) => [m[1], m[2]]);
+  assert.ok(pairs.length);
+  for (const file of ['theme.css', 'konferansesenter.css']) {
+    const tokens = readTokens(fs.readFileSync(path.join(tokensBuild, file), 'utf8'));
+    const scales = [...colors.split('## Scales')[1].split('##')[0].matchAll(/^- `([\w-]+)`/gm)].map((m) => m[1]);
+    for (const [fg, bg] of pairs) {
+      for (const s of scales) {
+        for (const scheme of ['light', 'dark']) {
+          const f = tokens.get(`--ds-color-${s}-${fg}`)?.[scheme];
+          const b = tokens.get(`--ds-color-${s}-${bg}`)?.[scheme];
+          if (f && b) assert.ok(contrast(f, b) >= 4.5, `${file} ${s} ${scheme}: ${fg} on ${bg}`);
+        }
+      }
+    }
+  }
 });
 
 test('every component file has a React example', () => {

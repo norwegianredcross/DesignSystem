@@ -9,6 +9,7 @@
 //   tokens       theme.css and konferansesenter.css from @norwegianredcross/design-tokens (scripts/llms-tokens.mjs)
 // Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
 import fs from 'node:fs';
+import ts from 'typescript';
 import path from 'node:path';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -17,8 +18,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
-import { colorsMd, tokensMd } from './llms-tokens.mjs';
-import { reactExample } from './llms-react.mjs';
+import { colorTypes, colorsMd, tokensMd } from './llms-tokens.mjs';
+import { hookExample, reactExample } from './llms-react.mjs';
 import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import {
   CANVAS,
@@ -75,10 +76,40 @@ const deprecation = publishedDeprecations(typesFile);
 const docs = publishedDocs(typesFile);
 // Props from the published types, for every component export: they fill in what metadata.json lacks (exports
 // react-docgen has no record for, such as CardBlock, and props such as a required `children` it leaves out).
-const typeProps = publishedProps(
-  typesFile,
-  [...folders.values()].flatMap((f) => f.values).filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v)),
+// Compound members without a flat export of their own (Suggestion.List) get their own props table.
+const flatValues = new Set([...folders.values()].flatMap((f) => f.values));
+const memberOnly = new Map(
+  [...compoundMembers(typesFile)]
+    .filter(([root]) => flatValues.has(root) && !DEPRECATED.includes(root))
+    .map(([root, members]) => [root, members.map((m) => `${root}.${m}`).filter((n) => !flatValues.has(n.replace('.', '')) && !deprecation.has(n))]),
 );
+const typeProps = publishedProps(typesFile, [
+  ...[...flatValues].filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v)),
+  ...[...memberOnly.values()].flat(),
+]);
+// Types the props tables name that the package does not export (Footer's SocialLink): their declaration is shown.
+// Digdir's own types that we do not export (Suggestion's Filter, Size) too, which our types pass on.
+function checkerExports(file) {
+  const program = ts.createProgram([file], { skipLibCheck: true });
+  return program.getTypeChecker().getExportsOfModule(program.getTypeChecker().getSymbolAtLocation(program.getSourceFile(file))).map((e) => e.name);
+}
+const privateTypes = new Map();
+const digdirTypes = 'node_modules/@digdir/designsystemet-react/dist/esm/components';
+const ownExports = new Set(checkerExports(typesFile));
+for (const file of [
+  typesFile,
+  'node_modules/@digdir/designsystemet-types/dist/types.d.ts',
+  ...fs.readdirSync(digdirTypes, { recursive: true }).filter((f) => f.endsWith('.d.ts')).map((f) => path.join(digdirTypes, f)),
+]) {
+  const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const st of sf.statements) {
+    if (!(ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st))) continue;
+    if (ownExports.has(st.name.text) || privateTypes.has(st.name.text)) continue;
+    // The colour names are augmented by the tokens package: colors.md lists them.
+    if (/ColorDefinitions$/.test(st.name.text)) continue;
+    privateTypes.set(st.name.text, st.getText(sf).replace(/^declare /, '').replace(/\bdefault_\d+\./g, 'React.'));
+  }
+}
 const isExperimental = (name) => name.startsWith('EXPERIMENTAL_') || docs.get(name)?.experimental;
 
 // Custom elements and attributes whose behaviour comes from Digdir's web package, which React loads.
@@ -151,6 +182,8 @@ const cell = (s) =>
 const code = (s) => '`' + s + '`';
 const rkCss = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const rows = [];
+const extraSizes = [];
+const allExports = new Set([...folders.values()].flatMap((f) => f.values));
 const warnings = [];
 // Links written for Storybook (/docs/<group>-<name>--docs) point to the component file whose folder or export is
 // <name>; the ids in the MDX do not always match Storybook's own.
@@ -334,10 +367,37 @@ for (const [folder, ex] of folders) {
     const file = path.join(dir, storiesFiles[0]);
     const source = fs.readFileSync(file, 'utf8');
     const first = exampleStories.find((n) => new RegExp(`export const ${n}\\b`).test(source));
+    let example = null;
     if (first) {
-      const example = reactExample({ source, file, storyName: first, story: stories[first], component: main });
-      md += `\n\n## React\n\n` + '```tsx\n' + example + '\n```\n';
-    } else warnings.push(`${folder}: no story to write a React example from`);
+      example = reactExample({ source, file, storyName: first, story: stories[first], component: main });
+      if (!example) warnings.push(`${folder}: story ${first} reads its args in a way no React example can be written from; add a TSX example to the MDX`);
+    }
+    if (first && example) {
+      // The example imports every package component it uses, so it compiles as it is copied.
+      const used = [...new Set([...example.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]))].filter((n) => allExports.has(n));
+      const imports = /^import /m.test(example) || !used.length ? '' : `import { ${used.join(', ')} } from '${pkg.name}';\n\n`;
+      md += `\n\n## React\n\n` + '```tsx\n' + imports + example + '\n```\n';
+    } else if (!first) warnings.push(`${folder}: no story to write a React example from`);
+  }
+  // Each exported hook gets a working example from the story that uses it.
+  for (const hook of ex.values.filter((v) => /^use[A-Z]/.test(v))) {
+    let example = null;
+    for (const storiesFile of storiesFiles) {
+      const file = path.join(dir, storiesFile);
+      const section = sections.get(storiesFile.replace(/\.tsx$/, '')) ?? '';
+      example = hookExample({ source: fs.readFileSync(file, 'utf8'), file, hook, argsOf: (n) => stories[section + n]?.args });
+      if (example) break;
+    }
+    if (!example) {
+      warnings.push(`${folder}: no story shows ${hook}, so it has no React example`);
+      continue;
+    }
+    const used = [...new Set([...example.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]))].filter((n) => allExports.has(n));
+    const reactHooks = [...new Set([...example.matchAll(/\b(use(?:State|Id|Ref|Effect|Memo|Callback))[<(]/g)].map((m) => m[1]))];
+    const imports =
+      (reactHooks.length ? `import { ${reactHooks.join(', ')} } from 'react';\n` : '') +
+      `import { ${[...new Set([hook, ...used])].join(', ')} } from '${pkg.name}';\n\n`;
+    md += `\n\n## React: ${hook}\n\n` + '```tsx\n' + imports + example + '\n```\n';
   }
   const rest = exampleStories.filter((n) => !shown.has(n));
   if (rest.length) {
@@ -345,7 +405,8 @@ for (const [folder, ex] of folders) {
     for (const n of rest) md += `\n### ${n.replace(/([a-z])([A-Z])/g, '$1 $2')}\n\n` + '```html\n' + html(n) + '\n```\n';
   }
 
-  for (const name of [main, ...ex.values.filter((v) => v !== main)]) {
+  const memberNames = ex.values.flatMap((v) => memberOnly.get(v) ?? []);
+  for (const name of [main, ...ex.values.filter((v) => v !== main), ...memberNames]) {
     // metadata.json first, then the props it lacks from the published types (a required children). A prop only
     // Digdir declares keeps its row but not its description, which may be written for another component
     // (Input's role, on Textfield).
@@ -365,6 +426,9 @@ for (const [folder, ex] of folders) {
       continue;
     }
     md += `\n\n## Props: ${name}\n\n| Prop | Type | Default | Description |\n|---|---|---|---|\n`;
+    const sizes = props.find((p) => p.name === 'data-size')?.type ?? '';
+    const more = [...sizes.matchAll(/'([\w-]+)'/g)].map((m) => m[1]).filter((v) => !['sm', 'md', 'lg'].includes(v));
+    if (more.length) extraSizes.push(`${code(name)} (${more.map(code).join(', ')})`);
     for (const p of props) {
       // metadata.json leaves deprecated values (data-color aliases) out of the type and lists them here.
       const description = p.deprecatedValues
@@ -376,6 +440,15 @@ for (const [folder, ex] of folders) {
     if (fromTypes.variants) {
       md += `\nThe props of ${code(name)} are a union of ${fromTypes.variants} forms, so some only go together. Check its props type in the published types (\`dist/index.d.ts\`) before combining them.\n`;
     }
+  }
+
+  // Only names in the Type column of the props tables.
+  const typeCells = [...md.matchAll(/^\| `[^`]+`(?: \(required\))? \| `([^`]*)`/gm)].map((m) => m[1]).join(' ');
+  const named = [...new Set([...typeCells.matchAll(/\b([A-Z]\w+)\b/g)].map((m) => m[1]))].filter((n) => privateTypes.has(n));
+  if (!named.length && /ColorDefinitions/.test(typeCells)) {
+    md += `\n\n\`ColorDefinitions\` and \`SeverityColorDefinitions\` in the props are the scales in [colors.md](../colors.md).\n`;
+  } else if (named.length) {
+    md += `\n\n## Types used in the props\n\nThis package does not export these types; write values of this shape. \`ColorDefinitions\` and \`SeverityColorDefinitions\` are the scales in [colors.md](../colors.md).\n\n` + '```ts\n' + named.map((n) => privateTypes.get(n)).join('\n\n') + '\n```\n';
   }
 
   // Without an MDX lead: the doc comment on the export, or on its props type.
@@ -410,6 +483,35 @@ const deprecatedNames = [...deprecation.keys()].filter((n) => rowOf(n));
 const deprecatedValues = [...metadata.values()].flatMap((c) =>
   (c.props ?? []).filter((p) => p.deprecatedValues?.length).map((p) => [c.componentName, p.name, p.deprecatedValues]),
 );
+// Classes and data attributes the stylesheets style that no component file shows (Digdir's utilities such as
+// ds-focus, attributes set by React such as data-enhanced), so none of them has to be guessed.
+const componentText = fs
+  .readdirSync(path.join(OUT, 'components'))
+  .map((f) => fs.readFileSync(path.join(OUT, 'components', f), 'utf8'))
+  .join('\n');
+const shownWord = (w) => new RegExp(`(^|[^\\w-])${w.replace(/[-]/g, '\\-')}(?![\\w-])`).test(componentText);
+const digdirCssDir = 'node_modules/@digdir/designsystemet-css/dist/src';
+const sheets = [
+  ['rk-designsystem.css', rkCss],
+  ...fs
+    .readdirSync(digdirCssDir)
+    .filter((f) => f.endsWith('.css') && f !== 'index.css')
+    .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
+];
+const unshown = new Map();
+for (const [sheet, css] of sheets) {
+  const found = [
+    ...[...css.matchAll(/\.((?:ds|rk)-[a-z0-9_-]+)/g)].map((m) => `.${m[1]}`),
+    ...[...css.matchAll(/\[(data-[a-z-]+)/g)].map((m) => m[1]),
+  ];
+  for (const name of new Set(found)) {
+    if (shownWord(name.replace(/^\./, ''))) continue;
+    unshown.set(name, [...(unshown.get(name) ?? []), sheet]);
+  }
+}
+const otherStyled = [...unshown]
+  .map(([name, files]) => `- ${code(name)}: ${[...new Set(files)].join(', ')}`)
+  .join('\n');
 fs.writeFileSync(
   path.join(OUT, 'components.md'),
   `# Components in ${pkg.name}@${pkg.version}
@@ -445,6 +547,14 @@ See setup.md for how to use them.
 
 ${otherExports}
 
+## Other classes and attributes in the stylesheets
+
+No component file shows these. They are Digdir's utilities and older class names, and attributes the React
+components set while they run. Read the CSS file named before using one; do not use an older class name in new
+code.
+
+${otherStyled || '- none'}
+
 ## Every export, by file
 
 ${list(
@@ -456,7 +566,8 @@ ${list(
 `,
 );
 const konfCss = fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/konferansesenter.css', 'utf8');
-fs.writeFileSync(path.join(OUT, 'colors.md'), colorsMd({ css: theme, konfCss, scales, version: tokensPkg.version }));
+const tokenTypes = colorTypes(fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/types.d.ts', 'utf8'));
+fs.writeFileSync(path.join(OUT, 'colors.md'), colorsMd({ css: theme, konfCss, scales, version: tokensPkg.version, colorTypes: tokenTypes }));
 fs.writeFileSync(path.join(OUT, 'tokens.md'), tokensMd({ css: theme, konfCss, version: tokensPkg.version }));
 
 // Compounds with members a Server Component cannot reach, because they have no flat export (Suggestion.Input).
@@ -476,6 +587,7 @@ const values = {
   peerInstall: peers.filter(([n]) => n.startsWith('@digdir')).map(([n, r]) => `${n}@"${r}"`).join(' '),
   peerList: peers.map(([n, r]) => `${code(n)} ${r}`).join(', '),
   compoundOnly: compoundOnly || 'none',
+  extraSizes: extraSizes.join(', '),
 };
 for (const f of ['setup.md', 'rules.md']) {
   const text = fs.readFileSync(path.join('ai-context/llms', f), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => {

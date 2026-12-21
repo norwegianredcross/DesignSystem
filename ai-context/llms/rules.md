@@ -26,22 +26,25 @@
 ## Size and spacing
 
 - `data-size` (`sm`, `md`, `lg`) sets the size of the element and everything inside it. Without it the size
-  is `md`. `Heading` and `Paragraph` have more sizes: see their component files.
+  is `md`. These components take more sizes, listed in their props tables: {{extraSizes}}.
 - Spacing between and inside components uses `--ds-size-*` tokens, for example `--ds-size-4`.
 - [tokens.md](tokens.md) lists every size, spacing, typography, radius, border, shadow and opacity token with its
   value in each size mode. Use those; do not write your own pixel or rem values.
 
 ## Accessibility
 
-The components are accessible when they are used as documented. What you build around them must be too:
+The components are accessible when they are used as documented. What you build around them must be too. Where a
+component file says something more specific, follow the component file.
 
 - Semantic HTML: `<header>`, `<nav>`, `<main>`, `<footer>`, lists for lists, `<table>` for tabular data. Use
   `Button` (`<button>`) for actions and `Link` (`<a href>`) for navigation; never a click handler on a `<div>` or
   `<span>`.
 - One `h1` per page and no skipped heading levels. `Heading`'s `level` sets the element (`h1`–`h6`) and
   `data-size` only its look: choose the level from the page structure, the size from the design.
-- Every form field has a visible label (`Field` with `Label`, or the component's `label` prop). Errors use
-  `ValidationMessage` on the field and `ErrorSummary` above a form that fails, linked to the fields.
+- Every form field has a label: a visible one by default (`Field` with `Label`, or the component's `label` prop).
+  Where the design hides it (a field in a table), give the field an accessible name with `aria-label` or
+  `aria-labelledby`. Errors use `ValidationMessage` on the field; for a form with several errors add an
+  `ErrorSummary` with a link to each field, placed and focused as its component file says.
 - An icon-only button gets an `aria-label`; a decorative icon gets `aria-hidden="true"`. Images that carry
   information get an `alt` text, decorative images `alt=""`.
 - Link texts say where they go on their own; not «les mer» or «klikk her» alone.
@@ -49,8 +52,10 @@ The components are accessible when they are used as documented. What you build a
   focus outside a `Dialog`.
 - Keep the focus outline. The components draw it with `--ds-color-focus-inner` and `--ds-color-focus-outer`;
   never `outline: none` without an equally visible replacement.
-- Contrast: pair the tokens as they are meant to be used: `text-*` on `background-*` and `surface-*`, and
-  `base-contrast-*` on `base-*`. Do not put text on a `base-*` colour in any other text colour.
+- Contrast: normal text needs 4.5:1. Use text and background tokens of the same scale, and only the pairs that
+  [colors.md](colors.md#text-contrast) lists as reaching 4.5:1; the others are for large text or decoration.
+  `text-default` on any `background-*` or `surface-*`, and `base-contrast-default` on `base-default`, are the safe
+  defaults. Do not put text in any other colour on a `base-*` colour.
 - Set the page language (`<html lang="nb">`), and `lang` on text in another language.
 - Do not convey information by colour alone: an error, status or required field also needs text or an icon
   with a text alternative.
@@ -59,8 +64,10 @@ The components are accessible when they are used as documented. What you build a
 
 Style the layout around the components with whatever the app already uses: plain CSS, CSS Modules, Tailwind or
 anything else. Take the values from the `--ds-*` tokens. With Tailwind, use the tokens as arbitrary values, such
-as `bg-[var(--ds-color-neutral-background-default)]` or `p-[var(--ds-size-4)]` (Tailwind 4 also accepts
-`bg-(--ds-color-neutral-background-default)`), so colours follow `data-color` and `data-color-scheme`.
+as `bg-[var(--ds-color-background-default)]` or `p-[var(--ds-size-4)]` (Tailwind 4 also accepts
+`bg-(--ds-color-background-default)`). Role tokens such as `--ds-color-background-default` follow `data-color`
+and `data-color-scheme`; a scale's own token such as `--ds-color-neutral-background-default` follows only the
+scheme.
 
 ## What not to override
 

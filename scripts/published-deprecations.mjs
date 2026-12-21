@@ -83,15 +83,26 @@ export function publishedProps(typesFile, names) {
   const checker = program.getTypeChecker();
   const entry = checker.getSymbolAtLocation(program.getSourceFile(typesFile));
   const result = new Map();
-  for (const exported of checker.getExportsOfModule(entry)) {
-    if (!names.includes(exported.name)) continue;
+  const exports = new Map(checker.getExportsOfModule(entry).map((e) => [e.name, e]));
+  // A compound member (Suggestion.List) is read from its export's type.
+  for (const name of names) {
+    const [root, ...path] = name.split('.');
+    const exported = exports.get(root);
+    if (!exported) continue;
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     const decl = symbol.valueDeclaration;
     if (!decl) continue;
-    const signatures = checker.getTypeOfSymbolAtLocation(symbol, decl).getCallSignatures();
+    let type = checker.getTypeOfSymbolAtLocation(symbol, decl);
+    for (const member of path) {
+      const p = type.getProperty(member);
+      type = p ? checker.getTypeOfSymbolAtLocation(p, decl) : null;
+      if (!type) break;
+    }
+    if (!type) continue;
+    const signatures = type.getCallSignatures();
     // A namespace of components (Chip, List) has no props of its own; its members are listed separately.
     if (!signatures.length) {
-      result.set(exported.name, null);
+      result.set(name, null);
       continue;
     }
     // Every overload, and every member of a union of props: a prop is required only when all of them require it.
@@ -170,7 +181,7 @@ export function publishedProps(typesFile, names) {
       props.variants = variants.length;
     }
     // An empty list: the component takes only the attributes of its HTML element.
-    result.set(exported.name, props);
+    result.set(name, props);
   }
   return result;
 }
