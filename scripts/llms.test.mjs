@@ -47,9 +47,9 @@ test('links between the llms files are relative and resolve inside dist/', () =>
   }
 });
 
-test('llms.txt links to the four files every reader needs', () => {
+test('llms.txt links to the files every reader needs', () => {
   const text = fs.readFileSync('dist/llms.txt', 'utf8');
-  for (const file of ['setup.md', 'components.md', 'colors.md', 'rules.md']) {
+  for (const file of ['setup.md', 'components.md', 'colors.md', 'tokens.md', 'rules.md']) {
     assert.match(text, new RegExp(`\\]\\(llms/${file.replace('.', '\\.')}\\)`), `llms.txt does not link to llms/${file}`);
   }
 });
@@ -467,4 +467,42 @@ test('a deprecated component keeps its purpose next to the replacement', () => {
   const replacement = publishedDeprecations(pkg.types).get('Search');
   assert.ok(row.endsWith(replacement), row);
   assert.ok(row.slice(0, -replacement.length).trim().length > 20, `no purpose before the replacement: ${row}`);
+});
+
+// Coverage against the package itself, not against an older document.
+const llmsText = () => llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const tokensBuild = 'node_modules/@norwegianredcross/design-tokens/design-tokens-build';
+
+test('every --ds-* token in each theme of the installed tokens package is in colors.md or tokens.md', () => {
+  const text = fs.readFileSync('dist/llms/colors.md', 'utf8') + fs.readFileSync('dist/llms/tokens.md', 'utf8');
+  for (const theme of ['theme.css', 'konferansesenter.css']) {
+    const css = fs.readFileSync(path.join(tokensBuild, theme), 'utf8');
+    const tokens = [...new Set([...css.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))];
+    const missing = tokens.filter((t) => !text.includes('`' + t + '`'));
+    assert.deepEqual(missing, [], `${theme}: tokens not in llms`);
+  }
+});
+
+test('every ds-* and rk-* class in the package stylesheet is in the llms files', () => {
+  const css = fs.readFileSync('dist/rk-designsystem.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // ds-togglegroup is Digdir's old name, styled for HTML written before ds-toggle-group.
+  const classes = [...new Set([...css.matchAll(/\.((?:ds|rk)-[a-z0-9_-]+)/g)].map((m) => m[1]))].filter((c) => c !== 'ds-togglegroup');
+  const text = llmsText();
+  assert.deepEqual(classes.filter((c) => !text.includes(c)), [], 'classes in rk-designsystem.css that no llms file shows');
+});
+
+test('every component file has a React example', () => {
+  for (const f of fs.readdirSync('dist/llms/components')) {
+    const md = fs.readFileSync(path.join('dist/llms/components', f), 'utf8');
+    const react = [...md.matchAll(/^```tsx\n([\s\S]*?)^```/gm)].some((m) => /<[A-Z]/.test(m[1]));
+    assert.ok(react, `${f} has no React example`);
+  }
+});
+
+test('rules.md has the accessibility rules', () => {
+  const rules = fs.readFileSync('dist/llms/rules.md', 'utf8');
+  assert.match(rules, /^## Accessibility$/m);
+  for (const topic of [/semantic html/i, /h1/, /label/i, /aria-label/, /keyboard/i, /focus/i, /contrast/i, /lang/]) {
+    assert.match(rules.split(/^## Accessibility$/m)[1].split(/^## /m)[0], topic);
+  }
 });

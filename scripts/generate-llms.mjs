@@ -6,7 +6,7 @@
 //   prose        the component .mdx
 //   HTML         every example story rendered on the server, i.e. what a page without JavaScript gets;
 //                Aksel icons are named instead of repeated, other SVG (logos, spinner, graphics) is kept
-//   colours      theme.css from @norwegianredcross/design-tokens
+//   tokens       theme.css and konferansesenter.css from @norwegianredcross/design-tokens (scripts/llms-tokens.mjs)
 // Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +17,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { composeStories } from '@storybook/react';
 import * as akselIcons from '@navikt/aksel-icons';
 import { DEPRECATED } from './deprecated-exports.mjs';
+import { colorsMd, tokensMd } from './llms-tokens.mjs';
+import { reactExample } from './llms-react.mjs';
 import { compoundMembers, publishedDeprecations, publishedDocs, publishedProps } from './published-deprecations.mjs';
 import {
   CANVAS,
@@ -147,6 +149,7 @@ const cell = (s) =>
     .trim()
     .replace(/\|/g, '\\|');
 const code = (s) => '`' + s + '`';
+const rkCss = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const rows = [];
 const warnings = [];
 // Links written for Storybook (/docs/<group>-<name>--docs) point to the component file whose folder or export is
@@ -247,7 +250,16 @@ for (const [folder, ex] of folders) {
   }
   for (const [k, t] of deprecation) if (ex.values.some((v) => k.startsWith(v + '.'))) md += `> **Deprecated: ${code(k)}.** ${t}\n\n`;
   if (experimental.length) md += `> Experimental: ${experimental.map(code).join(', ')}. The API can change in a minor release.\n\n`;
-  if (rkClasses.length) md += `Røde Kors component. Classes: ${rkClasses.slice(0, 8).map(code).join(', ')}${rkClasses.length > 8 ? ' …' : ''}.\n\n`;
+  if (rkClasses.length) {
+    // Every class of the component's blocks in the stylesheet; those the server HTML lacks come from React state.
+    const blocks = new Set(rkClasses.map((c) => c.split('__')[0].split('--')[0]));
+    const all = [...new Set([...rkCss.matchAll(/\.(rk-[a-z0-9_-]+)/g)].map((m) => m[1]))].filter((c) =>
+      blocks.has(c.split('__')[0].split('--')[0]),
+    );
+    const jsOnly = all.filter((c) => !classes.has(c));
+    md += `Røde Kors component. Classes: ${all.filter((c) => classes.has(c)).map(code).join(', ')}.\n\n`;
+    if (jsOnly.length) md += `In the stylesheet but not in the HTML below (other props, or added by React in the browser): ${jsOnly.map(code).join(', ')}.\n\n`;
+  }
   else if (dsClasses.length) md += `Digdir Designsystemet component. Classes: ${dsClasses.slice(0, 6).map(code).join(', ')}, with ${code('data-*')} attributes.\n\n`;
 
   const needsTags = webTags.filter((t) => allHtml.includes(`<${t}`));
@@ -315,6 +327,17 @@ for (const [folder, ex] of folders) {
       })
       .replace(/\n{3,}/g, '\n\n');
     md = dropEmptyHeadings(md);
+  }
+  // Every component file shows React; without a TSX example in the MDX, one is written from the first story.
+  const hasReact = [...md.matchAll(/^```tsx\n([\s\S]*?)^```/gm)].some((m) => /<[A-Z]/.test(m[1]));
+  if (!hasReact && storiesFiles.length) {
+    const file = path.join(dir, storiesFiles[0]);
+    const source = fs.readFileSync(file, 'utf8');
+    const first = exampleStories.find((n) => new RegExp(`export const ${n}\\b`).test(source));
+    if (first) {
+      const example = reactExample({ source, file, storyName: first, story: stories[first], component: main });
+      md += `\n\n## React\n\n` + '```tsx\n' + example + '\n```\n';
+    } else warnings.push(`${folder}: no story to write a React example from`);
   }
   const rest = exampleStories.filter((n) => !shown.has(n));
   if (rest.length) {
@@ -432,10 +455,9 @@ ${list(
 )}
 `,
 );
-fs.writeFileSync(
-  path.join(OUT, 'colors.md'),
-  `# Colour scales in @norwegianredcross/design-tokens@${tokensPkg.version}\n\nSet with \`data-color="<scale>"\` on any element; children inherit it. An element with \`data-color-scheme\` goes back to \`hoved-beige\` unless it has its own \`data-color\`: see [rules.md](rules.md).\n\n${scales.map((s) => `- ${code(s)}`).join('\n')}\n`,
-);
+const konfCss = fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/konferansesenter.css', 'utf8');
+fs.writeFileSync(path.join(OUT, 'colors.md'), colorsMd({ css: theme, konfCss, scales, version: tokensPkg.version }));
+fs.writeFileSync(path.join(OUT, 'tokens.md'), tokensMd({ css: theme, konfCss, version: tokensPkg.version }));
 
 // Compounds with members a Server Component cannot reach, because they have no flat export (Suggestion.Input).
 const allValues = new Set([...folders.values()].flatMap((f) => f.values));
@@ -472,14 +494,15 @@ fs.writeFileSync(
 Use the llms.txt of the exact version installed in the project. Take that version from \`node_modules/${pkg.name}/package.json\` or the exact version in the lockfile, never from the range in the project's package.json (such as \`^2.0.0\`). For a project not yet installed, use the exact version you are about to install:
 \`node_modules/${pkg.name}/dist/llms.txt\`, or \`https://cdn.jsdelivr.net/npm/${pkg.name}@<version>/dist/llms.txt\`.
 This file is ${CDN} on jsDelivr. The links below are relative to it.
-Do not invent components, props, classes, data attributes or tokens. These files list the components and their own props; native HTML attributes and the full token set are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
+Do not invent components, props, classes, data attributes or tokens. These files list every component, its own props and every token in the installed tokens version; native HTML attributes are not repeated here. If something is missing, check the types and CSS files of the installed version before using it.
 
 ## Start here
 
 - [Setup](llms/setup.md): install, peers, styles for React and plain HTML, icons, language
 - [Components](llms/components.md): what each component is for, the deprecated and experimental ones, and every export by file
-- [Colour scales](llms/colors.md): the \`data-color\` values in this tokens version
-- [Rules](llms/rules.md): how colour, scheme and size behave; your own layout; what not to override
+- [Colours](llms/colors.md): the \`data-color\` scales, the role tokens for your own CSS, and every colour token with its light and dark value
+- [Tokens](llms/tokens.md): typography, size and spacing, radius, border, shadow and opacity tokens with their values
+- [Rules](llms/rules.md): how colour, scheme and size behave; accessibility; your own layout; what not to override
 
 ## Components
 

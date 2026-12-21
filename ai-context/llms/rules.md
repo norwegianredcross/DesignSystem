@@ -20,12 +20,40 @@
   by default, so a field needs no `data-color="neutral"`. Errors use the danger colours. Checked and
   indeterminate checkboxes, radios and switches, and choices such as selected dates, still use the scale.
 - Colours users see come from `--ds-color-*` tokens. Never hex, `rgb()`, `hsl()`, `oklch()` or named colours.
+- In your own CSS use the role tokens (`--ds-color-text-default`, `--ds-color-surface-tinted`, …), which follow
+  `data-color` and the scheme. [colors.md](colors.md) lists every role, every scale and their light and dark values.
 
 ## Size and spacing
 
 - `data-size` (`sm`, `md`, `lg`) sets the size of the element and everything inside it. Without it the size
   is `md`. `Heading` and `Paragraph` have more sizes: see their component files.
 - Spacing between and inside components uses `--ds-size-*` tokens, for example `--ds-size-4`.
+- [tokens.md](tokens.md) lists every size, spacing, typography, radius, border, shadow and opacity token with its
+  value in each size mode. Use those; do not write your own pixel or rem values.
+
+## Accessibility
+
+The components are accessible when they are used as documented. What you build around them must be too:
+
+- Semantic HTML: `<header>`, `<nav>`, `<main>`, `<footer>`, lists for lists, `<table>` for tabular data. Use
+  `Button` (`<button>`) for actions and `Link` (`<a href>`) for navigation; never a click handler on a `<div>` or
+  `<span>`.
+- One `h1` per page and no skipped heading levels. `Heading`'s `level` sets the element (`h1`–`h6`) and
+  `data-size` only its look: choose the level from the page structure, the size from the design.
+- Every form field has a visible label (`Field` with `Label`, or the component's `label` prop). Errors use
+  `ValidationMessage` on the field and `ErrorSummary` above a form that fails, linked to the fields.
+- An icon-only button gets an `aria-label`; a decorative icon gets `aria-hidden="true"`. Images that carry
+  information get an `alt` text, decorative images `alt=""`.
+- Link texts say where they go on their own; not «les mer» or «klikk her» alone.
+- Everything works with the keyboard alone, in reading order: do not add a positive `tabindex`, and do not trap
+  focus outside a `Dialog`.
+- Keep the focus outline. The components draw it with `--ds-color-focus-inner` and `--ds-color-focus-outer`;
+  never `outline: none` without an equally visible replacement.
+- Contrast: pair the tokens as they are meant to be used: `text-*` on `background-*` and `surface-*`, and
+  `base-contrast-*` on `base-*`. Do not put text on a `base-*` colour in any other text colour.
+- Set the page language (`<html lang="nb">`), and `lang` on text in another language.
+- Do not convey information by colour alone: an error, status or required field also needs text or an icon
+  with a text alternative.
 
 ## Your own layout
 
