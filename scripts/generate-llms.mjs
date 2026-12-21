@@ -182,9 +182,8 @@ const cell = (s) =>
 const code = (s) => '`' + s + '`';
 const rkCss = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const digdirCssDir = 'node_modules/@digdir/designsystemet-css/dist/src';
-const rkCssForSheets = fs.readFileSync(path.join(DIST, 'rk-designsystem.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const sheets = [
-  ['rk-designsystem.css', rkCssForSheets],
+  ['rk-designsystem.css', rkCss],
   ...fs
     .readdirSync(digdirCssDir)
     .filter((f) => f.endsWith('.css') && f !== 'index.css')
@@ -368,7 +367,7 @@ for (const [folder, ex] of folders) {
   const cssBlocks = ownBlocks.length ? ownBlocks : rkClasses.length ? [] : usedBlocks.slice(0, 1);
   const cssFiles = cssBlocks.map((b) => `@digdir/designsystemet-css/dist/src/${b}.css`);
   // Package overrides can affect Digdir blocks even when the component has no rk-* classes.
-  if (rkClasses.length || cssBlocks.some((b) => new RegExp(`\\.ds-${b}(?![\\w-])`).test(rkCssForSheets))) {
+  if (rkClasses.length || cssBlocks.some((b) => new RegExp(`\\.ds-${b}(?![\\w-])`).test(rkCss))) {
     cssFiles.push(`${pkg.name}/dist/rk-designsystem.css`);
   }
   if (cssFiles.length) md += `Default sizes, padding, radii and colours: ${cssFiles.map(code).join(', ')}.\n\n`;

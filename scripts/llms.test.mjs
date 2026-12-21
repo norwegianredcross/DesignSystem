@@ -43,10 +43,11 @@ test('links between the llms files are relative and resolve inside dist/', () =>
         const [rel, anchor] = url.split('#');
         const target = path.resolve(path.dirname(file), rel);
         if (anchor) {
-          const slugs = fs
-            .readFileSync(target, 'utf8')
-            .match(/^#+ .*$/gm)
-            .map((h) => h.replace(/^#+ /, '').toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'));
+          const headings = fs.readFileSync(target, 'utf8').match(/^#+ .*$/gm) ?? [];
+          assert.ok(headings.length, `${file}: ${url} links to an anchor in a file with no headings`);
+          const slugs = headings.map((h) =>
+            h.replace(/^#+ /, '').toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'),
+          );
           assert.ok(slugs.includes(anchor), `${file}: ${url} has no heading #${anchor}`);
         }
         assert.ok(target.startsWith(path.resolve('dist') + path.sep), `${file}: ${url} points outside dist/`);
