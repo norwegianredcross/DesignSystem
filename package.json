@@ -115,7 +115,7 @@
   "dependencies": {
     "@digdir/designsystemet-types": "^1.26.0",
     "@navikt/aksel-icons": "^8.16.1",
-    "@norwegianredcross/design-tokens": "^1.0.53",
+    "@norwegianredcross/design-tokens": "^1.0.54",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0"
   },
