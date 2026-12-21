@@ -40,7 +40,6 @@ export const WithInput: Story = {
   ),
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestLabelsInput: Story = {
   name: 'Test: Labels Input',
@@ -53,7 +52,6 @@ export const TestLabelsInput: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The label must be programmatically associated with the input
     const input = canvas.getByLabelText('Telefonnummer');
     expect(input).toBeInTheDocument();
     expect(input.tagName).toBe('INPUT');

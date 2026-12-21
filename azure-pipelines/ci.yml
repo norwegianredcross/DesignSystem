@@ -1,14 +1,5 @@
-# Kvalitetssjekk av @norwegianredcross/designsystem i Azure DevOps.
-#
-# Testpolicy: test tidlig og kontinuerlig, full regresjon på hver endring,
-# ingenting produksjonssettes utestet (se TESTING.md).
-#
-# Kjører på push til main. PR-er valideres gjennom branch policyen «Build
-# validation» på main: for Azure Repos Git styres PR-kjøringer der, ikke av en
-# `pr:`-trigger i YAML.
-#
-# Publisering til GitHub Pages er ikke med. Storybook og AI-konteksten blir
-# liggende på dagens adresse til designportalen overtar dem.
+# Azure Repos runs PR checks through the build validation policy on main.
+# TESTING.md requires a full regression run for every change.
 
 trigger:
   branches:
@@ -16,19 +7,15 @@ trigger:
       - main
 pr: none
 
-# Organisasjonens delte pool. Aldri `vmImage:` – se rkdotno sin
-# azure-pipelines-skill.
+# Use the shared pool. Organization policy rules out vmImage.
 pool:
   name: mdp-prod-devopspool-azdo-shared-euw
 
 variables:
-  # Nettleserne legges i arbeidsmappen, som tømmes før hver kjøring. I
-  # hjemmemappen ville hver Playwright-versjon hope seg opp på en delt agent
-  # som allerede har lite diskplass.
+  # The shared agent keeps its home directory, so browser versions would accumulate there.
   - name: PLAYWRIGHT_BROWSERS_PATH
     value: $(Pipeline.Workspace)/ms-playwright
-  # npm-cachen legges også i arbeidsmappen. I ~/.npm ville den vokse med hver
-  # kjøring, siden verken workspace: clean eller oppryddingen når den.
+  # Workspace cleanup cannot clear the npm cache in the agent's home directory.
   - name: npm_config_cache
     value: $(Pipeline.Workspace)/.npm
 
@@ -36,7 +23,7 @@ jobs:
   - job: test
     displayName: Lint, typecheck, test og bygg
     timeoutInMinutes: 45
-    # Den delte poolen beholder arbeidsmappen mellom kjøringer.
+    # Shared agents keep the workspace between runs.
     workspace:
       clean: all
     steps:
@@ -53,9 +40,7 @@ jobs:
       - script: npm ci
         displayName: Installer avhengigheter
 
-      # Bare det som sendes til forbrukerne: en high/critical-advisory i en
-      # runtime-avhengighet skal stoppe mergen. Utviklerverktøy håndteres av
-      # avhengighetsoppdateringene.
+      # High and critical runtime advisories block merges. Dependency updates cover dev tools.
       - script: npm audit --omit=dev --audit-level=high
         displayName: Audit av produksjonsavhengigheter
 
@@ -74,14 +59,12 @@ jobs:
       - script: npx playwright install --with-deps chromium firefox webkit
         displayName: Installer Playwright-nettlesere
 
-      # En grønn kjøring bruker rundt fire minutter. Grensen gjør at en
-      # nettleser som henger på en overfylt agent feiler i løpet av 20
-      # minutter, i stedet for å holde agenten til jobben tar slutt.
+      # A stalled browser can otherwise occupy a shared agent for the entire job.
       - script: npm test
         displayName: Test (full regresjon, alle stories + a11y)
         timeoutInMinutes: 20
 
-      # Bygget feiler også når generatoren for llms.txt finner docs-drift.
+      # The llms.txt generator also fails the build on documentation drift.
       - script: npm run build
         displayName: Bygg pakken
 
@@ -94,9 +77,8 @@ jobs:
       - script: npm run build-storybook
         displayName: Bygg Storybook
 
-      # Baselines tas på den delte poolen med pipelinen
-      # «rk-designsystem visual baselines». Ved tilsiktede visuelle endringer:
-      # kjør den på PR-branchen, så committes nye baselines dit.
+      # For intentional visual changes, run “rk-designsystem visual baselines” on the PR branch.
+      # The pipeline commits the new baselines to that branch.
       - bash: |
           set -euo pipefail
           if [ -d tests/visual/__screenshots__ ]; then
@@ -107,7 +89,6 @@ jobs:
           fi
         displayName: Visuell regresjon (nøkkel-stories)
 
-      # Ved avvik ligger expected/actual/diff-bildene her til review.
       - bash: |
           mkdir -p "$(Build.ArtifactStagingDirectory)/visual"
           for dir in tests/visual/__screenshots__ test-results; do
@@ -124,9 +105,7 @@ jobs:
           targetPath: $(Build.ArtifactStagingDirectory)/visual
           artifact: visual-screenshots-$(System.JobAttempt)
 
-      # Agentene er delte og har lite diskplass, og arbeidsmappen tømmes først
-      # ved neste kjøring. Rydd derfor bort nettleserne og node_modules med en
-      # gang, også når en tidligere steg feilet.
+      # Shared agents have limited disk space. Free it even on failure, before the next run.
       - bash: rm -rf "$PLAYWRIGHT_BROWSERS_PATH" "$NPM_CONFIG_CACHE" node_modules
         displayName: Rydd opp nettlesere og node_modules
         condition: always()

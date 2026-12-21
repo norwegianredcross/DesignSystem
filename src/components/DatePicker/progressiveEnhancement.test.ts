@@ -45,7 +45,7 @@ describe.each([chromium, firefox, webkit].map(engine => ({ engine, name: engine.
     context = await browser.newContext({ javaScriptEnabled: options.js ?? false, timezoneId: options.zone ?? 'UTC', viewport: { width: options.width ?? 1280, height: 900 }, reducedMotion: 'reduce', forcedColors: options.forcedColors ?? 'none' });
     page = await context.newPage();
     await page.goto(`${server.resolvedUrls!.local[0]}dates.html`);
-    // A renamed stylesheet would otherwise leave the styled runs unstyled without failing.
+    // A missing stylesheet would silently turn styled cases into unstyled ones.
     if (css) await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]')]
       .every(link => (link.sheet?.cssRules.length ?? 0) > 0))).toBe(true);
   }
@@ -154,8 +154,7 @@ describe.each([chromium, firefox, webkit].map(engine => ({ engine, name: engine.
       await region.getByRole('button', {name: 'Submit required date'}).click();
       await expect(page).toHaveURL(/dates.html$/);
       expect(await radio.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
-      // Linux Firefox/WebKit validation popups can cover unstyled date radios.
-      // Dismiss the browser UI with a real outside click before choosing a date.
+      // On Linux, Firefox and WebKit validation popups can cover unstyled date radios.
       await region.getByText('Appointment date', {exact: true}).click();
       await radio.check();
       expect(await radio.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(false);
@@ -217,7 +216,7 @@ describe.each([chromium, firefox, webkit].map(engine => ({ engine, name: engine.
         return failures;
       });
       expect(overlaps).toEqual([]);
-      // A narrow calendar may scroll internally, but must not widen its consumer.
+      // An enlarged calendar must not widen its container.
       expect((await calendar.boundingBox())!.width).toBeLessThanOrEqual(containerWidth + 1);
     }
     const region = page.getByRole('region', { name: 'Server calendar' });

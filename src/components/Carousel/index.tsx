@@ -7,13 +7,12 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@navikt/
 import { Button } from '../Button';
 import { useLanguageOptional } from '../../context/LanguageContext';
 
-// --- Typer ---
 export type CarouselProps = MergeRight<
   DefaultProps,
   {
     images: { src: string; alt: string }[];
     autoPlay?: boolean;
-    autoDelay?: number; // sekunder
+    autoDelay?: number; // Seconds.
     showArrows?: boolean;
     showDots?: boolean;
     variant?: string;
@@ -59,8 +58,7 @@ export const Carousel: React.FC<CarouselProps> = ({
 }) => {
   const { t } = useLanguageOptional();
 
-  // Server and first client render use the same native gallery. Browser
-  // preferences and stylesheet availability are checked only after hydration.
+  // The first client render must match the server gallery to avoid hydration errors.
   const [motionAllowed, setMotionAllowed] = useState(false);
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)');
@@ -96,15 +94,13 @@ export const Carousel: React.FC<CarouselProps> = ({
       setStylesReady(ready);
     };
     checkLayout();
-    // CSS arriving late or being removed changes the track's layout. Reuse
-    // that signal instead of injecting another stylesheet or polling the DOM.
+    // The track changes size when styles load late or disappear.
     const observer = new ResizeObserver(checkLayout);
     observer.observe(viewport);
     observer.observe(track);
     return () => observer.disconnect();
   }, [viewport]);
 
-  // Options for Embla
   const options = {
     active: stylesReady && (showArrows || showDots),
     duration: motionAllowed ? 25 : 0,
@@ -122,17 +118,11 @@ export const Carousel: React.FC<CarouselProps> = ({
   const enhanced = stylesReady && (showArrows || showDots) && Boolean(emblaApi);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
-  // Which slides are actually visible, straight from Embla — with
-  // slidesPerView > 1 and loop that is not derivable from selectedIndex
-  // alone. Everything else is hidden from assistive technology (see the
-  // slide markup), otherwise a screen reader reads all N images as one
-  // long list regardless of what is on screen.
+  // In a looping gallery, several slides can be visible at the same selected index.
   const [slidesInView, setSlidesInView] = useState<number[]>([]);
 
-  // Konverterer forsinkelse fra sekunder til millisekunder
   const autoDelayMs = useMemo(() => autoDelay * 1000, [autoDelay]);
 
-  // Håndterer oppdatering av valgt indeks når karusellen scroller
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setScrollSnaps(emblaApi.scrollSnapList());
@@ -146,7 +136,6 @@ export const Carousel: React.FC<CarouselProps> = ({
   const [hoverPaused, setHoverPaused] = useState(false);
   const pointerPauseAction = useRef<boolean | null>(null);
 
-  // Hjelpefunksjoner for navigering
   const scrollTo = useCallback((index: number) => {
     setUserPaused(true);
     emblaApi?.scrollTo(index);
@@ -160,7 +149,6 @@ export const Carousel: React.FC<CarouselProps> = ({
     emblaApi?.scrollNext();
   }, [emblaApi]);
 
-  // Setter opp lyttere for carousel-hendelser
   useEffect(() => {
     if (!enhanced || !emblaApi) return;
     const stopRotation = () => setUserPaused(true);
@@ -169,8 +157,7 @@ export const Carousel: React.FC<CarouselProps> = ({
     emblaApi.on('pointerDown', stopRotation);
     emblaApi.on('select', onSelect);
     emblaApi.on('reInit', onSelect);
-    // Fires as slides scroll into/out of view (also mid-drag), so the
-    // hidden-from-AT set tracks what is on screen, not just the snap.
+    // A drag can change which slides screen readers should reach before the next snap.
     emblaApi.on('slidesInView', onSelect);
     const root = emblaApi.rootNode();
     root.scrollLeft = 0;
@@ -187,7 +174,6 @@ export const Carousel: React.FC<CarouselProps> = ({
     };
   }, [emblaApi, enhanced, onSelect]);
 
-  // Re-initialiserer karusellen hvis bilder endres eller layout endres
   useEffect(() => {
     if (emblaApi) {
       emblaApi.reInit();
@@ -217,23 +203,18 @@ export const Carousel: React.FC<CarouselProps> = ({
     ...(cornerRadius > 0 && { '--rk-carousel-corner-radius': `${cornerRadius}px` }),
   } as React.CSSProperties;
 
-  // The native gallery exposes all images. Only a working carousel may
-  // hide off-screen slides from assistive technology.
+  // Keep every slide accessible until the carousel controls work.
   const isSlideVisible = (index: number) =>
     !enhanced || (slidesInView.length > 0 ? slidesInView.includes(index) : index < safeSlideCount);
   const imageCount = images?.length ?? 0;
   const slideOf = (index: number) =>
     t('carousel.slideOf').replace('{index}', String(index + 1)).replace('{total}', String(imageCount));
   const hasMultiple = imageCount > 1;
-  // The pause control is a WCAG 2.2.2 requirement of autoplay itself, so
-  // it renders whenever autoplay is on — it used to live inside the dots
-  // branch, which made autoPlay + showDots={false} an unstoppable rotation.
+  // Autoplay needs a pause control even when the dots are hidden (WCAG 2.2.2).
   const showPauseControl = autoPlay && hasMultiple;
   const showDotControls = showDots && hasMultiple;
 
   return (
-    // APG carousel pattern: a labelled region with the "carousel" role
-    // description, slides as labelled groups, and a live position status.
     <div
       className="rk-carousel"
       role="region"
@@ -254,9 +235,7 @@ export const Carousel: React.FC<CarouselProps> = ({
         <div className="rk-carousel__controls" aria-hidden="false">
 
           {(showDotControls || showPauseControl) && (
-            // One translucent pill holds the pause control and the dots; the
-            // dots alone form the labelled "Bildeposisjon" group so the
-            // pause button is not announced as part of the position picker.
+            // Screen readers should announce only the dots as part of the position picker.
             <div className="rk-carousel__dots">
               {showPauseControl && (
                 <button
@@ -331,13 +310,10 @@ export const Carousel: React.FC<CarouselProps> = ({
                 tabIndex={enhanced ? -1 : 0}
                 aria-roledescription={enhanced ? 'slide' : undefined}
                 aria-label={slideOf(index)}
-                // Native Tab navigation reveals each baseline slide. Once
-                // enhanced, controls navigate and only visible slides are read.
                 aria-hidden={isSlideVisible(index) ? undefined : true}
               >
                 <div className="rk-carousel__slide-inner">
-                  {/* Native image loading also works before hydration. Do not
-                      gate visibility or alternative text on a JS load event. */}
+                  {/* Images and alt text must be available before hydration. */}
                   <img
                     className="rk-carousel__image"
                     src={image.src}
@@ -356,10 +332,7 @@ export const Carousel: React.FC<CarouselProps> = ({
         </div>
       </div>
 
-      {/* Position announcements for screen readers. Polite while the user
-          drives the carousel; switched OFF while autoplay is rotating, as the
-          APG pattern requires — a live region that fires every few seconds
-          on its own would talk over everything else on the page. */}
+      {/* Silence autoplay announcements so they do not interrupt screen readers. */}
       {enhanced && hasMultiple && (
         <div role="status" aria-live={autoplayActive ? 'off' : 'polite'} className="rk-carousel__status">
           {slideOf(selectedIndex)}

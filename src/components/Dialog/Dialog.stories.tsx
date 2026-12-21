@@ -1,4 +1,3 @@
-// src/components/Dialog/Dialog.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
 import { useId, useRef } from 'react';
@@ -71,7 +70,6 @@ export default meta;
 
 type Story = StoryObj<typeof Dialog>;
 
-// --- Basic Example ---
 export const Basic: Story = {
   render: function Render(args) {
     const id = useId();
@@ -105,7 +103,6 @@ export const Basic: Story = {
   name: 'Basic',
 };
 
-// Dialog.Trigger and Dialog.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
   tags: ['deprecated-api'],
   render: (args) => (
@@ -135,7 +132,6 @@ export const DefaultTrigger: Story = {
   name: 'Basic (Trigger, deprecated)',
 };
 
-// --- Programmatic Control with Ref ---
 export const ProgrammaticRef: Story = {
   tags: ['client-only'],
   render: (args) => {
@@ -178,7 +174,6 @@ export const ProgrammaticRef: Story = {
   name: 'Programmatic (Ref)',
 };
 
-// --- Close on Backdrop Click ---
 export const CloseOnBackdrop: Story = {
   render: function Render(args) {
     const id = useId();
@@ -204,7 +199,6 @@ export const CloseOnBackdrop: Story = {
   name: 'Close on Backdrop',
 };
 
-// --- Non-Modal Example ---
 export const NonModal: Story = {
   render: function Render(args) {
     const id = useId();
@@ -231,7 +225,6 @@ export const NonModal: Story = {
   name: 'Non-Modal',
 };
 
-// --- Example with Form ---
 export const WithForm: Story = {
   render: function Render(args) {
     const id = useId();
@@ -278,7 +271,6 @@ export const WithForm: Story = {
   name: 'With Form',
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -298,24 +290,20 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Click trigger to open dialog
     const trigger = canvas.getByRole('button', { name: /open dialog/i });
     await userEvent.click(trigger);
 
-    // Dialog should be visible
     const body = within(document.body);
     await waitFor(() => {
       expect(body.getByRole('dialog')).toBeInTheDocument();
     });
 
-    // Close button should be present and work
     const dialog = body.getByRole('dialog');
     const dialogCanvas = within(dialog);
     const closeButton = dialogCanvas.getByRole('button', { name: /lukk/i });
     expect(closeButton).toBeInTheDocument();
     await userEvent.click(closeButton);
 
-    // Dialog should close
     await waitFor(() => {
       expect(dialog).not.toHaveAttribute('open');
     });
@@ -388,19 +376,13 @@ export const TestLightDismiss: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: 'Åpne dialog' });
 
-    // closedby="any" must reach the native attribute: the BROWSER handles
-    // Escape (close request) from it, and Digdir's own listener handles
-    // backdrop clicks from it.
+    // Both native close requests and Digdir's backdrop handler depend on the closedby attribute.
     await userEvent.click(trigger);
     const dialog = await within(document.body).findByRole('dialog');
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
     expect(dialog).toHaveAttribute('closedby', 'any');
 
-    // 1. Backdrop click. The ::backdrop pseudo-element cannot be targeted,
-    // but Digdir tracks pointerdown coordinates against the dialog's box:
-    // a press+click landing on the <dialog> element OUTSIDE its content
-    // rect counts as a backdrop press and closes it. Synthetic pointer
-    // events drive that listener directly.
+    // Tests cannot target ::backdrop directly. Digdir treats a press outside the dialog box as a backdrop press.
     const rect = dialog.getBoundingClientRect();
     await userEvent.pointer({
       keys: '[MouseLeft]',
@@ -412,14 +394,10 @@ export const TestLightDismiss: Story = {
       expect(args.onClose).toHaveBeenCalledTimes(1);
     });
 
-    // 2. Close request - the code path Escape triggers in a real browser.
-    // Native Escape handling only reacts to TRUSTED key events, which a
-    // test cannot synthesize, so we invoke requestClose(): it dispatches
-    // 'cancel' and closes unless prevented, exactly like Escape does.
+    // Synthetic Escape events cannot trigger the browser's native close request.
     await userEvent.click(trigger);
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
-    // requestClose is newer than TypeScript's DOM lib; Digdir polyfills it
-    // where the browser lacks it.
+    // Digdir supplies requestClose even where the DOM typings omit it.
     (dialog as HTMLDialogElement & { requestClose: () => void }).requestClose();
     await waitFor(() => {
       expect(dialog).not.toHaveAttribute('open');

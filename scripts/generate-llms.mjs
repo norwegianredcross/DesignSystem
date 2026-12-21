@@ -1,13 +1,5 @@
-// Writes dist/llms.txt and dist/llms/** for agents, generated from the package source so it cannot drift:
-//   exports      src/index.ts
-//   deprecated   scripts/deprecated-exports.mjs, with the replacement from @deprecated in the published types
-//                (read with the TypeScript compiler, scripts/published-deprecations.mjs)
-//   props        the component source, read with react-docgen-typescript (scripts/llms-props.mjs)
-//   prose        the component .mdx
-//   HTML         every example story rendered on the server, i.e. what a page without JavaScript gets;
-//                Aksel icons are named instead of repeated, other SVG (logos, spinner, graphics) is kept
-//   tokens       theme.css and konferansesenter.css from @norwegianredcross/design-tokens (scripts/llms-tokens.mjs)
-// Only ai-context/llms/setup.md and rules.md are hand-written. Runs after `vite build`.
+// Run after Vite builds the package. Only setup.md and rules.md are hand-written
+// in ai-context/llms. Generate the rest from the version being published.
 import fs from 'node:fs';
 import ts from 'typescript';
 import { readComponentProps } from './llms-props.mjs';
@@ -47,10 +39,9 @@ const webDir = 'node_modules/@digdir/designsystemet-web';
 
 const DIST = 'dist';
 const OUT = path.join(DIST, 'llms');
-// Links between the llms files are relative, so they work from node_modules, a packed tarball and jsDelivr alike.
+// Relative links must work from node_modules, a tarball and jsDelivr.
 const CDN = `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/llms.txt`;
 
-// The published types, wherever package.json says they are.
 const typesFile = pkg.types;
 if (!fs.existsSync(typesFile)) {
   console.error(`${typesFile} is missing: run vite build first.`);
@@ -61,12 +52,10 @@ const folders = new Map();
 for (const m of fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/components\/([^']+)'/g)) {
   const [, isType, names, folder] = m;
   const entry = folders.get(folder) ?? { values: [], types: [] };
-  // The public name: `Base as Preview` is exported as Preview.
   const publicNames = names.split(',').map((s) => s.trim().split(/\s+as\s+/).at(-1)).filter(Boolean);
   (isType ? entry.types : entry.values).push(...publicNames);
   folders.set(folder, entry);
 }
-// Public exports outside src/components (the language context), listed in components.md.
 const otherExports = [...fs.readFileSync('src/index.ts', 'utf8').matchAll(/export\s+(type\s+)?\{([^}]+)\}\s+from\s+'\.\/(?!components\/)([^']+)'/g)]
   .map(([, isType, names, from]) => `- ${isType ? 'Types ' : ''}${names.split(',').map((s) => `\`${s.trim()}\``).filter((s) => s !== '``').join(', ')} (from \`src/${from}\`)`)
   .join('\n');
@@ -74,12 +63,10 @@ const metadata = readComponentProps();
 const theme = fs.readFileSync('node_modules/@norwegianredcross/design-tokens/design-tokens-build/theme.css', 'utf8');
 const scales = [...new Set([...theme.matchAll(/\[data-color="([^"]+)"\]/g)].map((m) => m[1]))];
 
-// @deprecated texts by export and by member (Dialog.Trigger), so every deprecation names its replacement.
 const deprecation = publishedDeprecations(typesFile);
 const docs = publishedDocs(typesFile);
-// Props from the published types, for every component export: they fill in what the source's props lack (exports
-// react-docgen has no record for, such as CardBlock, and props such as a required `children` it leaves out).
-// Compound members without a flat export of their own (Suggestion.List) get their own props table.
+// Published types fill gaps in react-docgen, including required children.
+// Compound members without a flat export need their own props tables.
 const flatValues = new Set([...folders.values()].flatMap((f) => f.values));
 const memberOnly = new Map(
   [...compoundMembers(typesFile)]
@@ -90,8 +77,7 @@ const typeProps = publishedProps(typesFile, [
   ...[...flatValues].filter((v) => /^[A-Z]/.test(v) && !DEPRECATED.includes(v)),
   ...[...memberOnly.values()].flat(),
 ]);
-// Types the props tables name that the package does not export (Footer's SocialLink): their declaration is shown.
-// Digdir's own types that we do not export (Suggestion's Filter, Size) too, which our types pass on.
+// Include declarations for unexported types referenced by props, including Digdir types.
 function checkerExports(file) {
   const program = ts.createProgram([file], { skipLibCheck: true });
   return program.getTypeChecker().getExportsOfModule(program.getTypeChecker().getSymbolAtLocation(program.getSourceFile(file))).map((e) => e.name);
@@ -99,7 +85,6 @@ function checkerExports(file) {
 const privateTypes = new Map();
 const digdirTypes = 'node_modules/@digdir/designsystemet-react/dist/esm/components';
 const ownExports = new Set(checkerExports(typesFile));
-// Where the published types are, as consumers see it (package.json types).
 const typesPath = pkg.types.replace(/^\.\//, '');
 const digdirReactExports = new Set(
   [...fs.readFileSync('node_modules/@digdir/designsystemet-react/dist/esm/index.d.ts', 'utf8').matchAll(/(?:type )?(\w+)(?: as (\w+))?[,}]/g)].map((m) => m[2] ?? m[1]),
@@ -113,32 +98,31 @@ for (const file of [
   for (const st of sf.statements) {
     if (!(ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st))) continue;
     if (ownExports.has(st.name.text) || privateTypes.has(st.name.text)) continue;
-    // The colour names are augmented by the tokens package: colors.md lists them.
+    // The token package defines the color names listed in colors.md.
     if (/ColorDefinitions$/.test(st.name.text)) continue;
     privateTypes.set(st.name.text, st.getText(sf).replace(/^declare /, '').replace(/\bdefault_\d+\./g, 'React.'));
   }
 }
 const isExperimental = (name) => name.startsWith('EXPERIMENTAL_') || docs.get(name)?.experimental;
 
-// Custom elements and attributes whose behaviour comes from Digdir's web package, which React loads.
+// React loads Digdir's web package to provide behavior for these elements and attributes.
 const webTags = readJson(`${webDir}/dist/custom-elements.json`).modules
   .flatMap((m) => m.declarations ?? [])
   .map((d) => d.tagName)
   .filter(Boolean);
 const webAttrs = ['data-tooltip', 'focusgroup', 'commandfor', 'data-clickdelegatefor'];
 
-// Upstream descriptions that name a prop that does not exist; agents copy them.
+// Upstream examples must compile against the public props.
 const cssVarStyle = [["': VALUE }}`", "': VALUE } as React.CSSProperties}`"]];
 const descriptionFixes = {
   FieldCounter: [['`maxCount`', '`limit`']],
-  // A custom property in style needs the cast to compile.
+  // React.CSSProperties needs a cast for custom properties.
   AvatarStack: cssVarStyle,
   EXPERIMENTAL_AvatarStack: cssVarStyle,
 };
-// Upstream defaults that are not what renders: without overlap, avatar-stack.css overlaps by --ds-size-3.
+// When overlap is omitted, avatar-stack.css supplies the default.
 const defaultFixes = { AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' }, EXPERIMENTAL_AvatarStack: { overlap: '`var(--ds-size-3)` (CSS)' } };
 
-// What plain HTML does without the JavaScript, and what to write instead.
 const fallbacks = [
   [({ needsTags }) => needsTags.includes('ds-field'), 'Form fields: the script that links label, description and input does not run. The HTML below has the links written in (`for`/`id`, `aria-describedby` on the input pointing to the description and error, `aria-invalid="true"` on a field with an error): keep them, and do the same for your own fields. A character counter is not updated: write the limit as text, such as "Maks 50 tegn".'],
   [({ needsTags }) => needsTags.includes('ds-tabs'), 'Tabs: the tabs cannot switch panels, so every `ds-tabpanel` stays visible. Without JavaScript, do not use tabs: show the content as ordinary sections with headings, or one page per tab with links between them.'],
@@ -164,7 +148,7 @@ const fallbacks = [
 ];
 const covered = ['ds-suggestion', 'ds-field', 'ds-tabs', 'ds-tablist', 'ds-tab', 'ds-tabpanel', 'ds-pagination', 'ds-breadcrumbs', 'ds-error-summary'];
 
-// Aksel icon by its path data, so the HTML can name the icon instead of repeating the SVG.
+// SVG path data identifies Aksel icons even when the rendered HTML omits their names.
 const iconKey = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]).join('|');
 const iconNames = new Map();
 for (const [name, Icon] of Object.entries(akselIcons)) {
@@ -182,7 +166,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'components'), { recursive: true });
 
 const slug = (s) => s.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-// Whole description on one table line; @deprecated stays visible, internal @TODO notes go.
+// Keep deprecation notices visible in table cells and omit internal TODOs.
 const cell = (s) =>
   String(s ?? '')
     .split('\n')
@@ -206,8 +190,7 @@ const sheets = [
     .filter((f) => f.endsWith('.css') && f !== 'index.css')
     .map((f) => [`@digdir/designsystemet-css ${f}`, fs.readFileSync(path.join(digdirCssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]),
 ];
-// Digdir's error summary script gives it role="group" and a name from its heading in the browser; write that in
-// too, as the plain-HTML note asks.
+// Without Digdir's browser script, error summaries need an explicit group role and accessible name.
 function nameErrorSummaries(html, prefix) {
   let n = 0;
   return html.replace(/<ds-error-summary\b([^>]*)>([\s\S]*?)<\/ds-error-summary>/g, (block, attrs, inner) => {
@@ -220,8 +203,8 @@ function nameErrorSummaries(html, prefix) {
   });
 }
 
-// Digdir's ds-field script links a field's label, description and error to its control in the browser, so the server
-// HTML has none of it. Write the links into the examples, so they also work without JavaScript.
+// Plain HTML needs explicit label, description and error links because Digdir's ds-field script
+// only adds them in the browser.
 function linkFields(html, prefix) {
   let n = 0;
   const setAttr = (tag, name, value) =>
@@ -253,7 +236,7 @@ function linkFields(html, prefix) {
   });
 }
 
-// Components whose stylesheet has another name, or whose HTML starts with another component's block.
+// Some components use a different stylesheet name or render another block first.
 const cssAliases = {
   radio: ['input', 'field'],
   checkbox: ['input', 'field'],
@@ -269,8 +252,7 @@ const rows = [];
 const extraSizes = [];
 const allExports = new Set([...folders.values()].flatMap((f) => f.values));
 const warnings = [];
-// Links written for Storybook (/docs/<group>-<name>--docs) point to the component file whose folder or export is
-// <name>; the ids in the MDX do not always match Storybook's own.
+// MDX links can use a folder or export name that differs from Storybook's generated ID.
 const docsIds = new Map();
 const sbIds = storybookIds();
 for (const [folder, ex] of folders) {
@@ -281,15 +263,13 @@ for (const [folder, ex] of folders) {
   const dir = path.join('src/components', folder);
   const files = fs.readdirSync(dir);
   const mdxFile = files.find((f) => f.endsWith('.mdx'));
-  // <Folder>.stories.tsx first; the stories of any other file (Radio/Advanced) are named after the last part of
-  // its title, so AdvancedSingle does not clash with Single. A name used twice is a warning.
+  // Use the last title segment for secondary story files to avoid collisions with the main file.
   const storiesFiles = files
     .filter((f) => f.endsWith('.stories.tsx'))
     .sort((a, b) => (b === `${folder}.stories.tsx`) - (a === `${folder}.stories.tsx`));
   let stories = {};
-  // Without an MDX, the stories' own component description is the prose.
   let metaDescription = '';
-  // Stories file (without .tsx) → its section, so a Canvas finds the story in the file its MDX imports.
+  // A Canvas must resolve against the stories file imported by its MDX.
   const sections = new Map();
   for (const [i, storiesFile] of storiesFiles.entries()) {
     try {
@@ -312,14 +292,14 @@ for (const [folder, ex] of folders) {
       try {
         rendered.set(
           name,
-          // React keeps the JSX casing (noValidate, autoComplete); HTML attribute names are written in lower case.
+          // React preserves JSX casing in server output.
           nameErrorSummaries(linkFields(htmlAttributeNames(
             storyHtml(
               name,
               renderToStaticMarkup(React.createElement(stories[name]), { identifierPrefix: `${slug(folder)}-${slug(name)}-` })
-                // CSS-module classes from the stories' own layout are not in the package stylesheet.
+                // The package stylesheet omits Storybook layout classes.
                 .replace(/ class="(_[a-zA-Z]+_[a-z0-9]{5}_\d+\s*)+"/g, '')
-                // Storybook's own asset paths are not in the package.
+                // Storybook asset paths are unavailable to consumers.
                 .replace(/(src|href)="\/src\/assets\/(?:[\w-]+\/)*([^"/]+)"/g, '$1="/images/$2"'),
               stories[name].tags,
               seenSvg,
@@ -327,7 +307,7 @@ for (const [folder, ex] of folders) {
               (w) => warnings.push(`${folder}: ${w}`),
             ),
           ), `${slug(folder)}-${slug(name)}`), `${slug(folder)}-${slug(name)}`)
-            // A line per opening tag; closing tags stay put, so empty elements stay :empty for Digdir's CSS.
+            // Whitespace before a closing tag can break Digdir's :empty selectors.
             .replace(/><(?!\/)/g, '>\n<'),
         );
       } catch (e) {
@@ -339,11 +319,10 @@ for (const [folder, ex] of folders) {
     }
     return rendered.get(name);
   };
-  // Test* stories exist for the test runner, not as examples; they were left out when loading.
   const exampleStories = Object.keys(stories);
   const allHtml = exampleStories.map(html).join('\n');
   const classes = new Set([...allHtml.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
-  // Render again in the order the file is written, so "the first one in this file" is the first one shown.
+  // Number repeated SVGs in document order so each reference follows its first example.
   rendered.clear();
   seenSvg.clear();
   if (nestsField(allHtml)) {
@@ -371,7 +350,7 @@ for (const [folder, ex] of folders) {
   for (const [k, t] of deprecation) if (ex.values.some((v) => k.startsWith(v + '.'))) md += `> **Deprecated: ${code(k)}.** ${t}\n\n`;
   if (experimental.length) md += `> Experimental: ${experimental.map(code).join(', ')}. The API can change in a minor release.\n\n`;
   if (rkClasses.length) {
-    // Every class of the component's blocks in the stylesheet; those the server HTML lacks come from React state.
+    // Server HTML can omit classes that depend on React state.
     const blocks = new Set(rkClasses.map((c) => c.split('__')[0].split('--')[0]));
     const all = [...new Set([...rkCss.matchAll(/\.(rk-[a-z0-9_-]+)/g)].map((m) => m[1]))].filter((c) =>
       blocks.has(c.split('__')[0].split('--')[0]),
@@ -381,8 +360,6 @@ for (const [folder, ex] of folders) {
     if (jsOnly.length) md += `In the stylesheet but not in the HTML below (other props, or added by React in the browser): ${jsOnly.map(code).join(', ')}.\n\n`;
   }
   else if (dsClasses.length) md += `Digdir Designsystemet component. Classes: ${dsClasses.slice(0, 6).map(code).join(', ')}, with ${code('data-*')} attributes.\n\n`;
-  // Where its default padding, radius and colours are, so nobody has to guess them.
-  // The component's own stylesheets: by name, by the alias below, or the first Digdir block in its HTML.
   const ownBlocks = (cssAliases[slug(folder)] ?? [slug(folder)]).filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)));
   const usedBlocks = [...classes]
     .filter((c) => /^ds-/.test(c))
@@ -390,17 +367,16 @@ for (const [folder, ex] of folders) {
     .filter((b) => fs.existsSync(path.join(digdirCssDir, `${b}.css`)));
   const cssBlocks = ownBlocks.length ? ownBlocks : rkClasses.length ? [] : usedBlocks.slice(0, 1);
   const cssFiles = cssBlocks.map((b) => `@digdir/designsystemet-css/dist/src/${b}.css`);
-  // Our stylesheet too when it has its own rules (rk-*) or overrides one of those Digdir blocks (Tag's radius).
+  // Package overrides can affect Digdir blocks even when the component has no rk-* classes.
   if (rkClasses.length || cssBlocks.some((b) => new RegExp(`\\.ds-${b}(?![\\w-])`).test(rkCssForSheets))) {
     cssFiles.push(`${pkg.name}/dist/rk-designsystem.css`);
   }
   if (cssFiles.length) md += `Default sizes, padding, radii and colours: ${cssFiles.map(code).join(', ')}.\n\n`;
-  // Colours this component takes from a fixed scale, which data-color around it does not change.
+  // An ancestor's data-color cannot change colors drawn from a fixed scale.
   const blocks = [...new Set([...classes].filter((c) => /^(ds|rk)-/.test(c)).map((c) => c.split('__')[0].split('--')[0]))].filter(
     (b) =>
       b === `ds-${slug(folder)}` ||
       b === `ds-${slug(folder).replace(/-/g, '')}` ||
-      // The stylesheets named in the line above (Radio: input and field; SkeletonLoader: skeleton).
       cssBlocks.some((c) => b === `ds-${c}`) ||
       b.startsWith(`rk-${slug(folder)}`) ||
       (rkClasses.length && b.startsWith('rk-')),
@@ -422,9 +398,9 @@ for (const [folder, ex] of folders) {
 
   const needsTags = webTags.filter((t) => allHtml.includes(`<${t}`));
   const needsAttrs = webAttrs.filter((a) => allHtml.includes(` ${a}=`) || allHtml.includes(` ${a} `));
-  // Digdir's Card sets data-clickdelegatefor in the browser, so it never shows up in the rendered HTML.
+  // Digdir adds data-clickdelegatefor to cards only in the browser.
   const clickableCard = classes.has('ds-card');
-  // Digdir's readonly script enforces readonly on choices; the HTML attribute alone does nothing on them.
+  // Choices need Digdir's script because native readonly has no effect on these controls.
   const readonlyChoice = /<(input[^>]*type="(checkbox|radio)"[^>]*|select[^>]*)\s(readonly=""|aria-readonly="true")/i.test(allHtml);
   const fallbackFacts = { needsTags, needsAttrs, clickableCard, classes, readonlyChoice, allHtml };
   if (fallbacks.some(([hit]) => hit(fallbackFacts)) || needsTags.length || needsAttrs.length) {
@@ -438,19 +414,16 @@ for (const [folder, ex] of folders) {
     md += '\n';
   }
 
-  // MDX prose, with every <Canvas of={X.Story} /> replaced by that story's HTML.
   const shown = new Set();
   let purpose = '';
   if (mdxFile) {
     const mdx = fs.readFileSync(path.join(dir, mdxFile), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
-    // The lead under the title says what the component is for.
-    // Not a section heading (## Bruk) or a doc block; #### lines are lead text in these MDX files.
+    // In these MDX files, a level-four heading can serve as the lead paragraph.
     const lead =
       mdx
         .split(/^# .*$/m)[1]
         ?.split(/\n\s*\n/)
         .map((p) => p.trim())
-        // A section heading right above its text (## Bruk) is not part of it; lists are not a lead.
         .map((p) => p.replace(/^(?:#{1,3} .*\n)+/, '').trim())
         .find((p) => p && !/^#{1,3} /.test(p) && !/^<\w/.test(p) && !/^([-*+]|\d+\.) /.test(p) && p !== '---') ?? '';
     if (!/^[<`]{3}|^</.test(lead)) purpose = sentence(lead.replace(/^#+\s*/gm, ''));
@@ -463,7 +436,7 @@ for (const [folder, ex] of folders) {
       );
       if (used.length) warnings.push(`${folder}: ${mdxFile} shows deprecated ${used.join(', ')}`);
     }
-    // MDX imports and doc blocks go; code inside fenced blocks stays as written.
+    // Fenced examples must survive MDX cleanup verbatim.
     md += mdx
       .split(/(^```[\s\S]*?^```)/m)
       .map((part) =>
@@ -487,7 +460,7 @@ for (const [folder, ex] of folders) {
     md = dropEmptyHeadings(md);
   }
   if (!mdxFile && metaDescription) md += `\n${metaDescription.trim()}\n`;
-  // Every component file shows React; without a TSX example in the MDX, one is written from the first story.
+  // Each component page needs a React example even when the MDX has none.
   const hasReact = [...md.matchAll(/^```tsx\n([\s\S]*?)^```/gm)].some((m) => /<[A-Z]/.test(m[1]));
   if (!hasReact && storiesFiles.length) {
     const file = path.join(dir, storiesFiles[0]);
@@ -499,13 +472,12 @@ for (const [folder, ex] of folders) {
       if (!example) warnings.push(`${folder}: story ${first} reads its args in a way no React example can be written from; add a TSX example to the MDX`);
     }
     if (first && example) {
-      // The example imports every package component it uses, so it compiles as it is copied.
+      // Examples must compile when copied on their own.
       const used = [...new Set([...example.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]))].filter((n) => allExports.has(n));
       const imports = /^import /m.test(example) || !used.length ? '' : `import { ${used.join(', ')} } from '${pkg.name}';\n\n`;
       md += `\n\n## React\n\n` + '```tsx\n' + imports + example + '\n```\n';
     } else if (!first) warnings.push(`${folder}: no story to write a React example from`);
   }
-  // Each exported hook gets a working example from the story that uses it.
   for (const hook of ex.values.filter((v) => /^use[A-Z]/.test(v))) {
     let example = null;
     for (const storiesFile of storiesFiles) {
@@ -524,11 +496,11 @@ for (const [folder, ex] of folders) {
       (reactHooks.length ? `import { ${reactHooks.join(', ')} } from 'react';\n` : '') +
       `import { ${[...new Set([hook, ...used])].join(', ')} } from '${pkg.name}';\n\n`;
     md += `\n\n## React: ${hook}\n\n` + '```tsx\n' + imports + example + '\n```\n';
-    // Its options and what it returns, with Digdir's doc comments: the example shows only one way to use it.
+    // A single example cannot show every hook option or return value.
     const kebab = hook.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
     const apiFile = `node_modules/@digdir/designsystemet-react/dist/esm/utilities/hooks/${kebab}/${kebab}.d.ts`;
     if (fs.existsSync(apiFile)) {
-      // Its imports point inside Digdir's dist; write them against the packages a reader has.
+      // Consumers need public package imports because Digdir uses internal paths in its declarations.
       const api = fs
         .readFileSync(apiFile, 'utf8')
         .replace(/^import "[^"]+";?$\n?/gm, '')
@@ -555,15 +527,12 @@ for (const [folder, ex] of folders) {
 
   const memberNames = ex.values.flatMap((v) => memberOnly.get(v) ?? []);
   for (const name of [main, ...ex.values.filter((v) => v !== main), ...memberNames]) {
-    // The source's props first, then the props they lack from the published types (a required children). A prop only
-    // Digdir declares keeps its row but not its description, which may be written for another component
-    // (Input's role, on Textfield).
+    // Descriptions on inherited Digdir props can refer to a different component.
     const known = metadata.get(name)?.props ?? [];
     const fromTypes = typeProps.get(name) ?? [];
     const oneOf = fromTypes.oneOf;
     const props = [
-      // The published type wins over react-docgen's reading of it (Button's loading is boolean | ReactNode).
-      // Except where the source has left deprecated values (data-color aliases) out of the type on purpose.
+      // Prefer published types unless the source deliberately excludes deprecated values.
       ...known.map((k) => ({
         ...k,
         type: k.deprecatedValues ? k.type : (fromTypes.find((p) => p.name === k.name)?.type ?? k.type),
@@ -580,7 +549,7 @@ for (const [folder, ex] of folders) {
       if (!DEPRECATED.includes(name) && /^[A-Z]/.test(name) && !/Context$/.test(name) && !typeProps.has(name)) {
         warnings.push(`${folder}: no props for ${name}`);
       }
-      // Say so, so a missing table never reads as "not documented".
+      // Distinguish components with only native attributes from missing documentation.
       if (typeProps.has(name)) md += `\n\n## Props: ${name}\n\nNo props of its own: it takes the HTML attributes of the element it renders.\n`;
       continue;
     }
@@ -589,7 +558,6 @@ for (const [folder, ex] of folders) {
     const more = [...sizes.matchAll(/['"]([\w-]+)['"]/g)].map((m) => m[1]).filter((v) => !['sm', 'md', 'lg'].includes(v));
     if (more.length) extraSizes.push(`${code(name)} (${more.map(code).join(', ')})`);
     for (const p of props) {
-      // The source leaves deprecated values (data-color aliases) out of the type and lists them here.
       const description = p.deprecatedValues
         ? `${p.description ?? ''} Deprecated values, do not use: ${p.deprecatedValues.map((v) => `${code(`'${v.value}'`)} (use ${code(`'${v.use}'`)})`).join(', ')}.`.trim()
         : p.description;
@@ -601,10 +569,9 @@ for (const [folder, ex] of folders) {
     }
   }
 
-  // Only names in the Type column of the props tables.
   const typeCells = [...md.matchAll(/^\| `[^`]+`(?: \(required\))? \| `([^`]*)`/gm)].map((m) => m[1]).join(' ');
   const named = [...new Set([...typeCells.matchAll(/\b([A-Z]\w+)\b/g)].map((m) => m[1]))].filter((n) => privateTypes.has(n));
-  // And the types those declarations use, so the block stands on its own; Digdir's exported ones are imported.
+  // Include dependencies of private types so the declarations compile on their own.
   for (let i = 0; i < named.length; i++) {
     for (const [, n] of privateTypes.get(named[i]).matchAll(/\b([A-Z]\w+)\b/g)) {
       if (privateTypes.has(n) && !named.includes(n)) named.push(n);
@@ -619,13 +586,11 @@ for (const [folder, ex] of folders) {
     md += `\n\n## Types used in the props\n\nThis package does not export these types; write values of this shape. \`ColorDefinitions\` and \`SeverityColorDefinitions\` are the scales in [colors.md](../colors.md).\n\n` + '```ts\n' + "import type * as React from 'react';\n" + (digdirImports.length ? `import type { ${digdirImports.join(', ')} } from '@digdir/designsystemet-react';\n` : '') + '\n' + named.map((n) => privateTypes.get(n)).join('\n\n') + '\n```\n';
   }
 
-  // Without an MDX lead: the doc comment on the export, or on its props type.
   purpose ||= sentence(docs.get(main)?.doc || docs.get(`${main}Props`)?.doc || '');
   if (!purpose) warnings.push(`${folder}: no purpose for components.md (an MDX lead under the title, or a doc comment on ${main})`);
 
   const file = `components/${slug(folder)}.md`;
-  // Every tsx example as a file that compiles when pasted: elements side by side go in a component.
-  // One that calls a hook needs "use client" in a Next.js Server Component tree.
+  // Each TSX example must compile as a standalone file. Hooks require a client boundary in Next.js.
   md = md.replace(/^```tsx\n([\s\S]*?)^```/gm, (m, body) => {
     const code = flattenCompounds(asComponent(body), pkg.name, ownExports);
     const client = needsClient(code) && !/^['"]use client['"]/m.test(code) ? "'use client';\n\n" : '';
@@ -651,15 +616,12 @@ const link = (r, from = '') => `[${r.main}](${from}${r.file})`;
 const list = (items) => items.join('\n') || '- none';
 const rowOf = (name) => rows.find((r) => [...r.values, ...r.types].includes(name) || r.values.includes(name.split('.')[0]));
 const inFile = (name, r) => (r && r.main !== name ? ` (in ${link(r)})` : '');
-// Experimental exports that are not the main export of their file (EXPERIMENTAL_FileUpload is; none else yet).
 const experimentalOther = rows.flatMap((r) => r.values.filter((v) => v !== r.main && isExperimental(v) && !DEPRECATED.includes(v)).map((v) => [v, r]));
-// Every deprecated export, type and compound member in the published types.
 const deprecatedNames = [...deprecation.keys()].filter((n) => rowOf(n));
 const deprecatedValues = [...metadata.values()].flatMap((c) =>
   (c.props ?? []).filter((p) => p.deprecatedValues?.length).map((p) => [c.componentName, p.name, p.deprecatedValues]),
 );
-// Classes and data attributes the stylesheets style that no component file shows (Digdir's utilities such as
-// ds-focus, attributes set by React such as data-enhanced), so none of them has to be guessed.
+// Include utility classes and runtime attributes that never appear in server-rendered examples.
 const componentText = fs
   .readdirSync(path.join(OUT, 'components'))
   .map((f) => fs.readFileSync(path.join(OUT, 'components', f), 'utf8'))
@@ -737,7 +699,7 @@ const tokenTypes = colorTypes(fs.readFileSync('node_modules/@norwegianredcross/d
 fs.writeFileSync(path.join(OUT, 'colors.md'), colorsMd({ css: theme, konfCss, scales, version: tokensPkg.version, colorTypes: tokenTypes }));
 fs.writeFileSync(path.join(OUT, 'tokens.md'), tokensMd({ css: theme, konfCss, version: tokensPkg.version }));
 
-// Compounds with members a Server Component cannot reach, because they have no flat export (Suggestion.Input).
+// Server Components need flat exports to access compound members.
 const allValues = new Set([...folders.values()].flatMap((f) => f.values));
 const compoundOnly = [...compoundMembers(typesFile)]
   .filter(([name]) => allValues.has(name) && !DEPRECATED.includes(name))

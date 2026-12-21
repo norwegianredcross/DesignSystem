@@ -43,8 +43,7 @@ export interface ButtonProps
   commandFor?: string;
 }
 
-// Appearance (colors, border radius) is owned by the design tokens
-// (@norwegianredcross/design-tokens) — no component-level style overrides.
+// Design tokens control button colors and corner radii. Keep local styles from overriding them.
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, back = false, ...rest },
   ref,

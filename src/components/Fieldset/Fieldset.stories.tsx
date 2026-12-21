@@ -1,4 +1,3 @@
-// src/components/Fieldset/Fieldset.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
 import { Fieldset, FieldsetProps } from './index';
@@ -46,7 +45,6 @@ export default meta;
 
 type Story = StoryObj<typeof Fieldset>;
 
-// --- Example with Textfields using Field component inside ---
 export const WithTextfields: Story = {
   render: (args) => (
     <form>
@@ -78,7 +76,6 @@ export const WithTextfields: Story = {
   name: 'With Textfields',
 };
 
-// --- Example with Checkboxes ---
 export const WithCheckbox: Story = {
   render: (args) => (
     <form>
@@ -97,7 +94,6 @@ export const WithCheckbox: Story = {
   name: 'With Checkbox',
 };
 
-// --- Legend as Heading Example ---
 export const LegendAsHeading: Story = {
   render: (args) => (
     <form>
@@ -121,13 +117,7 @@ export const LegendAsHeading: Story = {
   },
   name: 'Legend as Heading',
 };
-// --- INTERACTION TESTS ---
 
-/**
- * Tests fieldset semantics: the legend gives the fieldset its group role and
- * accessible name, and the description is included in the group's
- * aria-labelledby wiring (handled asynchronously by designsystemet-web).
- */
 export const TestGroupSemantics: Story = {
   name: 'Test: Legend And Group Semantics',
   render: (args) => (
@@ -148,14 +138,13 @@ export const TestGroupSemantics: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The fieldset is exposed as a group named by its legend
     const group = canvas.getByRole('group', { name: /Kontaktinformasjon/ });
     const legend = canvas.getByText('Kontaktinformasjon');
     const description = canvas.getByText(
       'Vi bruker dette til å kontakte deg om medlemskapet',
     );
 
-    // designsystemet-web links legend + description via aria-labelledby
+    // Digdir links the legend and description asynchronously.
     await waitFor(() => {
       expect(legend).toHaveAttribute('id');
       expect(description).toHaveAttribute('id');
@@ -164,7 +153,6 @@ export const TestGroupSemantics: Story = {
       expect(labelledBy).toContain(description.id);
     });
 
-    // The checkboxes belong to the named group
     const checkbox = await waitFor(() =>
       canvas.getByRole('checkbox', { name: 'E-post' }),
     );
@@ -218,11 +206,6 @@ export const TestErrorAboveFields: Story = {
   },
 };
 
-/**
- * Tests that disabling the fieldset propagates to all child inputs
- * (native fieldset behavior): they are disabled, cannot be toggled,
- * and no change events fire.
- */
 export const TestDisabledPropagates: Story = {
   name: 'Test: Disabled Propagates To Children',
   render: (args) => (
@@ -237,7 +220,7 @@ export const TestDisabledPropagates: Story = {
   args: {
     'data-size': 'md',
     disabled: true,
-    // Change events from child inputs bubble up to the fieldset
+    // Change events from the inputs bubble up to the fieldset.
     onChange: fn(),
   },
   play: async ({ canvasElement, args }) => {
@@ -247,21 +230,15 @@ export const TestDisabledPropagates: Story = {
     );
     const sms = canvas.getByRole('checkbox', { name: 'SMS-varsler' });
 
-    // Disabled state propagates from the fieldset to every child input
     expect(newsletter).toBeDisabled();
     expect(sms).toBeDisabled();
 
-    // Clicking a disabled checkbox must be a no-op
     await userEvent.click(newsletter);
     expect(newsletter).not.toBeChecked();
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 
-/**
- * Tests that checkboxes remain fully operable inside an (enabled) fieldset:
- * toggling by mouse, toggling by keyboard (Space), and unchecking again.
- */
 export const TestCheckboxOperability: Story = {
   name: 'Test: Checkbox Operability Within Fieldset',
   render: (args) => (
@@ -285,18 +262,15 @@ export const TestCheckboxOperability: Story = {
     );
     const blog = canvas.getByRole('checkbox', { name: 'Blogginnlegg' });
 
-    // Mouse: toggle on
     await userEvent.click(product);
     expect(product).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(1);
 
-    // Keyboard: focus + Space toggles the other checkbox
     blog.focus();
     await userEvent.keyboard(' ');
     expect(blog).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(2);
 
-    // Selections are independent; unchecking works too
     await userEvent.click(product);
     expect(product).not.toBeChecked();
     expect(blog).toBeChecked();
@@ -304,10 +278,6 @@ export const TestCheckboxOperability: Story = {
   },
 };
 
-/**
- * Tests radio buttons grouped by a fieldset: single-selection semantics,
- * and native arrow-key navigation between radios in the same group.
- */
 export const TestRadioGroup: Story = {
   name: 'Test: Radio Group Within Fieldset',
   render: (args) => (
@@ -332,17 +302,14 @@ export const TestRadioGroup: Story = {
     const phone = canvas.getByRole('radio', { name: 'Telefon' });
     const sms = canvas.getByRole('radio', { name: 'SMS' });
 
-    // Selecting one radio...
     await userEvent.click(phone);
     expect(phone).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(1);
 
-    // ...and then another deselects the first (single-selection semantics)
     await userEvent.click(sms);
     expect(sms).toBeChecked();
     expect(phone).not.toBeChecked();
 
-    // Arrow keys move selection within the radio group
     await userEvent.keyboard('{ArrowUp}');
     expect(phone).toBeChecked();
     expect(phone).toHaveFocus();

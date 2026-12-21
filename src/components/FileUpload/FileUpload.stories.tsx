@@ -4,7 +4,6 @@ import { EXPERIMENTAL_FileUpload } from './index';
 import { UploadExample } from './UploadExample';
 import uploadExampleSource from './UploadExample.tsx?raw';
 
-// Show the actual example implementation with public package imports.
 const publicExampleSource = uploadExampleSource.replace(
   /from '(?:\.\.\/[^']+|\.\/index)'/g,
   "from '@norwegianredcross/designsystem'",
@@ -41,7 +40,7 @@ const meta = {
     },
   },
   render: (args) => <UploadExample uploadProps={args} />,
-  // The example posts a real form; in Storybook nothing is sent anywhere.
+  // Storybook must never submit the example form to the upload endpoint.
   decorators: [
     (Story) => (
       <div onSubmitCapture={(event) => event.preventDefault()}>
@@ -54,8 +53,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Populate the browser's real FileList. Mocked upload helpers replace it and
-// prevent native form.reset() from exercising the browser's reset behavior.
+// Mock upload helpers replace the FileList and bypass the browser's native reset behavior.
 function selectFiles(input: HTMLInputElement, names: string[]) {
   const transfer = new DataTransfer();
   for (const name of names) transfer.items.add(new File([name], name, { type: 'application/pdf' }));

@@ -13,11 +13,8 @@ export interface HeadingProps extends DigDirHeadingProps {
   children?: ReactNode;
 }
 
-// Omdøper komponenten og endrer ref-typen
 export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>((props, ref) => {
-  // Ref-typen HTMLHeadingElement matcher nå DigDirHeading
   return <DigDirHeading ref={ref} {...props} />;
 });
 
-// Denne linjen er nå korrekt
 Heading.displayName = 'Heading';

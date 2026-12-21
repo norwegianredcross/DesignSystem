@@ -26,7 +26,7 @@ export function LanguageSwitch({
   enhanced: boolean;
 }) {
   const id = useId();
-  // Must stay unique and identical on server and client.
+  // Each anchor must be unique and match across server and client renders.
   const anchor = `--rk-header-language-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <div className="rk-header__language-switch" style={{ '--rk-header-language-anchor': anchor } as CSSProperties}>
@@ -38,7 +38,7 @@ export function LanguageSwitch({
         id={id}
         data-color-scheme={theme}
         placement={placement}
-        // Before hydration the browser light-dismisses an auto popover (Escape, click outside); Digdir does it after.
+        // The browser handles Escape and outside clicks until Digdir takes over after hydration.
         popover={enhanced ? 'manual' : 'auto'}
       >
         <Dropdown.List>

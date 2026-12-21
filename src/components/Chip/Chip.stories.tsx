@@ -1,4 +1,3 @@
-// src/components/Chip/Chip.stories.tsx
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
@@ -19,7 +18,6 @@ const meta: Meta = {
 
 export default meta;
 
-// --- Example Radio Variant ---
 export const Radio: StoryObj = {
   render: () => (
     <div style={{ display: 'flex', gap: '8px' }}>
@@ -37,10 +35,9 @@ export const Radio: StoryObj = {
       </Chip.Radio>
     </div>
   ),
-  name: 'Example Radio Variant', // Renamed
+  name: 'Example Radio Variant',
 };
 
-// --- Example Checkbox Variant ---
 export const Checkbox: StoryObj = {
   render: () => (
     <div style={{ display: 'flex', gap: '8px' }}>
@@ -58,10 +55,9 @@ export const Checkbox: StoryObj = {
       </Chip.Checkbox>
     </div>
   ),
-  name: 'Example Checkbox Variant', // Renamed
+  name: 'Example Checkbox Variant',
 };
 
-// --- Example Removable Variant ---
 export const Removable: StoryObj = {
   render: () => {
     const [visibleChips, setVisibleChips] = useState([
@@ -91,10 +87,9 @@ export const Removable: StoryObj = {
       </div>
     );
   },
-  name: 'Example Removable Variant', // Renamed
+  name: 'Example Removable Variant',
 };
 
-// --- Example Button Variant ---
 export const Button: StoryObj = {
   render: () => (
     <div style={{ display: 'flex', gap: '8px' }}>
@@ -110,21 +105,14 @@ export const Button: StoryObj = {
       <Chip.Button disabled>Disabled</Chip.Button>
     </div>
   ),
-  name: 'Example Button Variant', // Renamed
+  name: 'Example Button Variant',
 };
 
-// --- INTERACTION TESTS ---
 
 type RemoveArgs = { onRemove: (chip: string) => void };
 type ChangeArgs = { onChange: (value: string) => void };
 type SearchArgs = { onSearch: (value: string) => void };
 
-/**
- * Tests Chip.Removable: each chip is a button whose accessible name comes from
- * its aria-label ("Fjern <navn>"), it carries the data-removable marker, and
- * activating it (mouse or keyboard) fires the removal callback and removes the
- * chip from the list.
- */
 export const TestRemovableChip: StoryObj<RemoveArgs> = {
   name: 'Test: Removable Chip',
   render: (args) => {
@@ -160,13 +148,10 @@ export const TestRemovableChip: StoryObj<RemoveArgs> = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // The aria-label wins over the visible text as accessible name
     const removeSverige = canvas.getByRole('button', { name: 'Fjern Sverige' });
     expect(removeSverige).toHaveAttribute('data-removable');
     expect(removeSverige).toHaveTextContent('Sverige');
 
-    // Mouse: clicking fires the removal callback with the right chip,
-    // and the chip disappears from the DOM
     await userEvent.click(removeSverige);
     expect(args.onRemove).toHaveBeenCalledTimes(1);
     expect(args.onRemove).toHaveBeenLastCalledWith('Sverige');
@@ -176,11 +161,9 @@ export const TestRemovableChip: StoryObj<RemoveArgs> = {
       ).not.toBeInTheDocument(),
     );
 
-    // The other chips are unaffected
     expect(canvas.getByRole('button', { name: 'Fjern Norge' })).toBeInTheDocument();
     expect(canvas.getByRole('button', { name: 'Fjern Danmark' })).toBeInTheDocument();
 
-    // Keyboard: focus + Enter removes a chip too
     const removeNorge = canvas.getByRole('button', { name: 'Fjern Norge' });
     removeNorge.focus();
     await userEvent.keyboard('{Enter}');
@@ -194,11 +177,6 @@ export const TestRemovableChip: StoryObj<RemoveArgs> = {
   },
 };
 
-/**
- * Tests Chip.Radio: chips in the same name-group behave as radios with
- * single-selection semantics. Clicking moves the selection, and arrow keys
- * move both focus and selection within the group.
- */
 export const TestRadioChips: StoryObj<ChangeArgs> = {
   name: 'Test: Radio Chips Selection',
   render: (args) => (
@@ -233,16 +211,13 @@ export const TestRadioChips: StoryObj<ChangeArgs> = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // The chips are exposed as radios named by their visible label
     const nynorsk = canvas.getByRole('radio', { name: 'Nynorsk' });
     const bokmaal = canvas.getByRole('radio', { name: 'Bokmål' });
     const engelsk = canvas.getByRole('radio', { name: 'Engelsk' });
 
-    // Initial state from defaultChecked
     expect(nynorsk).toBeChecked();
     expect(bokmaal).not.toBeChecked();
 
-    // Clicking the chip label moves the selection (single-selection semantics)
     await userEvent.click(canvas.getByText('Bokmål'));
     expect(bokmaal).toBeChecked();
     expect(nynorsk).not.toBeChecked();
@@ -250,7 +225,6 @@ export const TestRadioChips: StoryObj<ChangeArgs> = {
     expect(args.onChange).toHaveBeenCalledTimes(1);
     expect(args.onChange).toHaveBeenLastCalledWith('bokmaal');
 
-    // Arrow keys move selection within the radio group
     expect(bokmaal).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     expect(engelsk).toHaveFocus();
@@ -263,7 +237,6 @@ export const TestRadioChips: StoryObj<ChangeArgs> = {
     expect(bokmaal).toBeChecked();
     expect(engelsk).not.toBeChecked();
 
-    // Exactly one radio is checked at all times
     const checked = [nynorsk, bokmaal, engelsk].filter(
       (radio) => (radio as HTMLInputElement).checked,
     );
@@ -271,11 +244,6 @@ export const TestRadioChips: StoryObj<ChangeArgs> = {
   },
 };
 
-/**
- * Tests Chip.Checkbox: chips toggle independently (multi-selection), can be
- * unchecked again, and are operable with the keyboard (Space). A disabled
- * chip cannot be toggled.
- */
 export const TestCheckboxChips: StoryObj<ChangeArgs> = {
   name: 'Test: Checkbox Chips Multi-Selection',
   render: (args) => (
@@ -313,7 +281,6 @@ export const TestCheckboxChips: StoryObj<ChangeArgs> = {
     const sverige = canvas.getByRole('checkbox', { name: 'Sverige' });
     const danmark = canvas.getByRole('checkbox', { name: 'Danmark' });
 
-    // Mouse: toggling one chip does not affect the others (multi-selection)
     await userEvent.click(canvas.getByText('Norge'));
     expect(norge).toBeChecked();
     expect(sverige).not.toBeChecked();
@@ -323,14 +290,12 @@ export const TestCheckboxChips: StoryObj<ChangeArgs> = {
     expect(norge).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(2);
 
-    // Keyboard: Space unchecks the focused chip again
     norge.focus();
     await userEvent.keyboard(' ');
     expect(norge).not.toBeChecked();
     expect(sverige).toBeChecked();
     expect(args.onChange).toHaveBeenCalledTimes(3);
 
-    // Disabled chip cannot be toggled
     expect(danmark).toBeDisabled();
     await userEvent.click(canvas.getByText('Danmark'));
     expect(danmark).not.toBeChecked();
@@ -338,10 +303,6 @@ export const TestCheckboxChips: StoryObj<ChangeArgs> = {
   },
 };
 
-/**
- * Tests Chip.Button: it is a real button (type="button"), fires onClick with
- * mouse and keyboard, and a disabled chip button ignores activation.
- */
 export const TestButtonChip: StoryObj<SearchArgs> = {
   name: 'Test: Button Chip Activation',
   render: (args) => (
@@ -361,21 +322,17 @@ export const TestButtonChip: StoryObj<SearchArgs> = {
     const canvas = within(canvasElement);
     const searchChip = canvas.getByRole('button', { name: 'Søk etter nynorsk' });
 
-    // Renders as a non-submitting button
     expect(searchChip).toHaveAttribute('type', 'button');
 
-    // Mouse click fires the callback
     await userEvent.click(searchChip);
     expect(args.onSearch).toHaveBeenCalledTimes(1);
     expect(args.onSearch).toHaveBeenLastCalledWith('nynorsk');
 
-    // Keyboard: Enter and Space both activate the button
     searchChip.focus();
     await userEvent.keyboard('{Enter}');
     await userEvent.keyboard(' ');
     expect(args.onSearch).toHaveBeenCalledTimes(3);
 
-    // Disabled chip button ignores clicks
     const disabledChip = canvas.getByRole('button', { name: 'Deaktivert' });
     expect(disabledChip).toBeDisabled();
     await userEvent.click(disabledChip);

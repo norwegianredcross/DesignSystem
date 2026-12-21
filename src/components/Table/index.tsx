@@ -1,7 +1,6 @@
 import {
   Table as DigDirTable,
   type TableProps as DigDirTableProps,
-  // Sub-components are accessed via Table.*
 } from '@digdir/designsystemet-react';
 import {
   TableBody as DigDirTableBody,
@@ -26,10 +25,7 @@ import {
 export type TableProps = DigDirTableProps;
 export const Table: typeof DigDirTable = DigDirTable;
 
-// Flat exports of the compound's members, in addition to `Table.*`. A server
-// component cannot reach `Table.Member` across the client boundary the way
-// client code can, so consumers composing on the server need the members as
-// named imports. Digdir exports them this way; the facade passes them on.
+// Server components cannot access `Table.*` across the client boundary.
 export type TableBodyProps = DigDirTableBodyProps;
 export const TableBody: typeof DigDirTableBody = DigDirTableBody;
 export type TableCellProps = DigDirTableCellProps;

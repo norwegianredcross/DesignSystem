@@ -1,12 +1,10 @@
-/* Lets components warn in development when this stylesheet is missing. */
+/* Components use this marker to detect missing styles in development. */
 :root {
   --rk-styles: 1;
 }
 
-/* RK component bindings, measured against Figma Main 17567:9125.
- * Foundation values remain in design-tokens; Digdir owns component behaviour.
- * Keep these rules after Digdir CSS. Use public component variables when exposed.
- */
+/* Load these overrides after Digdir CSS. Use public component variables where available.
+   Figma Main 17567:9125 defines the target appearance. */
 .ds-popover {
   --dsc-popover-border-radius: var(--ds-border-radius-xl);
   /* Figma's inside stroke is included in its panel padding. */
@@ -98,7 +96,7 @@
 .ds-dropdown {
   --dsc-dropdown-border-color: var(--ds-color-border-subtle);
   --dsc-dropdown-item-size: calc(1.5em + var(--ds-size-4));
-  /* Main's item padding includes the button's transparent border. */
+  /* Figma includes the button's transparent border in the item padding. */
   --dsc-dropdown-item-padding: calc(var(--ds-size-2) - var(--ds-border-width-default))
     calc(var(--ds-size-4) - var(--ds-border-width-default));
   border-radius: var(--ds-border-radius-xl);
@@ -113,22 +111,22 @@
   --dsc-button-background--hover: var(--ds-color-surface-active);
 }
 
-/* Figma keeps Alert at lg; Digdir 1.24 moved it to md. */
+/* Figma specifies a large Alert radius while Digdir defaults to medium. */
 .ds-alert {
   --dsc-alert-border-radius: var(--ds-border-radius-lg);
 }
 
-/* max-height alone lets Firefox stretch chips in mixed-size flex rows. */
+/* Firefox can stretch chips in mixed-size flex rows when only max-height is set. */
 .ds-chip {
   height: fit-content;
 }
 
-/* Figma draws every Tag as a pill; Digdir uses sm. */
+/* Figma specifies pill-shaped tags regardless of size. */
 .ds-tag {
   --dsc-tag-border-radius: var(--ds-border-radius-default);
 }
 
-/* A title without its own data-size follows the Alert's size. */
+/* An explicit heading size must take precedence over the Alert default. */
 .ds-alert > .ds-heading:first-child:not([data-size]) {
   font-size: var(--ds-heading-xs-font-size);
   font-weight: var(--ds-heading-xs-font-weight);
@@ -160,7 +158,7 @@
   --dsc-badge-size: var(--ds-size-3);
 }
 
-/* Joined segments: round only the group's outside corners, including in RTL. */
+/* Logical corners keep the outer edges rounded in both writing directions. */
 :is(.ds-togglegroup, .ds-toggle-group) > :is(a, label, button) {
   border-radius: 0;
 }
@@ -181,12 +179,8 @@
   --dsc-button-background: var(--ds-color-base-active);
 }
 
-/* Form labels and descriptions as before Digdir 1.23, which made labels
- * semibold, toggle labels inherit that, descriptions the text colour and
- * toggle descriptions one step smaller. Figma Main keeps the earlier look
- * (Riccardo, 19.10.2026; work item #29590). An explicit data-weight on a
- * Label still wins; the description colours are fallbacks under :where so the
- * text-input, invalid and read-only rules above still apply. */
+/* Explicit label weights take precedence. Keep description colors in :where()
+   so text inputs and invalid or read-only fields can override them. */
 .ds-label:not([data-weight]) {
   font-weight: var(--ds-font-weight-medium);
 }
@@ -205,16 +199,12 @@
   color: var(--dsc-validation-message-color);
 }
 
-/*
- * Plain selectors on ds-* classes and data-* attributes, so the same look works without React
- * (Angular, Svelte, PHP, Enonic XP, plain HTML). No hashed class names.
- */
+/* Use stable classes and data attributes so the styles also work in plain HTML. */
 
-/* Card: a small heading, no underline, its link keeps the text colour */
 .ds-card .ds-heading {
   text-decoration: none;
 }
-/* heading-sm only when the heading has no size of its own, so data-size="xs" or "lg" still wins */
+/* An explicit heading size must take precedence over the card default. */
 .ds-card .ds-heading:not([data-size]) {
   font-size: var(--ds-heading-sm-font-size);
   line-height: var(--ds-heading-sm-line-height);
@@ -224,14 +214,14 @@
   color: inherit;
   text-decoration: none;
 }
-/* Only a card that can be clicked underlines its heading: Digdir marks one with data-clickdelegatefor, and a card rendered as a link is an a.ds-card */
+/* Digdir marks clickable cards with data-clickdelegatefor unless the card itself is a link. */
 @media (hover: hover) and (pointer: fine) {
   .ds-card:is([data-clickdelegatefor], a):hover .ds-heading {
     text-decoration: underline;
   }
 }
 
-/* Link: icon and text on one line. The default, data-layout="inline", is Digdir's own. */
+/* Digdir provides the default inline layout. */
 .ds-link[data-layout='row'] {
   display: flex;
   flex-direction: row;
@@ -240,12 +230,11 @@
   gap: var(--rk-link-gap, var(--ds-size-3));
 }
 
-/* Button: a back button over a title, its arrow in line with the title */
+/* Offset the button padding to align the back arrow with the title. */
 .ds-button[data-back] {
   margin-inline-start: calc(-1 * var(--ds-size-4));
 }
 
-/* Form: one step of a form, its fields in a column and its buttons at their own width */
 .rk-form {
   display: grid;
   gap: var(--ds-size-6);
@@ -257,7 +246,7 @@
 .rk-form > .ds-alert {
   justify-self: stretch;
 }
-/* Space between label, input and error, and around each option of a fieldset. The description belongs to the label, and a checkbox or radio has its label beside it. */
+/* Descriptions stay with their labels. Checkboxes and radios place labels beside the control. */
 .rk-form
   :is(.ds-field:not(:has(> :is([type='checkbox'], [type='radio']))), .ds-fieldset)
   > *
@@ -267,14 +256,12 @@
 .rk-form > .ds-fieldset {
   margin-top: var(--ds-size-2);
 }
-/* A label or legend with a tag ("Valgfritt") puts the tag right after the text */
 .rk-form :is(label, legend):has(> .ds-tag) {
   display: flex;
   align-items: center;
   gap: var(--ds-size-2);
   inline-size: 100%;
 }
-/* The links in the error summary glide to their fields */
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.rk-form > .ds-error-summary) {
     scroll-behavior: smooth;

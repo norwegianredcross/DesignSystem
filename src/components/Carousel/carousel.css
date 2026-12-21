@@ -1,6 +1,4 @@
-/* Chrome uses the NEUTRAL tokens. --ds-color-text-default on the container
-   is inherited by every slide, so under the default primary-color-red scope
-   all carousel content rendered maroon. */
+/* Slides inherit the container color, so use neutral text even in a red theme. */
 
 .rk-carousel {
   position: relative;
@@ -30,8 +28,7 @@
   outline: none;
 }
 
-/* Draw above the image, inside its edges, so clipping and image colours
-   cannot obscure the two-colour focus treatment. */
+/* Keep the focus ring inside the image to avoid clipping and use two colors for contrast. */
 .rk-carousel__slide:focus-visible .rk-carousel__slide-inner::after {
   content: '';
   position: absolute;
@@ -94,7 +91,6 @@
   text-align: center;
 }
 
-/* Slide announcements are available to assistive technology. */
 .rk-carousel__status {
   position: absolute;
   width: 1px;
@@ -150,13 +146,9 @@
   height: var(--ds-size-6, 24px);
   border-radius: 999px;
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-subtle);
-  /* The control overlays the slides (.rk-carousel__controls is inset: 0 over the imagery),
-     so the pill stays a translucent white in every theme — it has to read over
-     an arbitrary photo, not over the page. A hardcoded backdrop needs a
-     hardcoded foreground: with the icon on --ds-color-neutral-text-default it
-     turned light in dark mode and sat at 1.18:1 on the white pill. */
+  /* The icon needs contrast against its translucent white background in every theme. */
   background-color: rgba(255, 255, 255, 0.85);
-  color: var(--ds-color-logo-wordmark); /* the dark that stays dark in every scheme */
+  color: var(--ds-color-logo-wordmark);
   padding: 0;
   margin: 0;
   cursor: pointer;
@@ -172,9 +164,7 @@
   pointer-events: none;
 }
 
-/* The dot buttons keep their 12px look but get a 24x24 hit area (WCAG 2.2
-   target size, 2.5.8): the button is the invisible target, the visible dot
-   is its ::before. The group's own gap keeps neighbouring targets apart. */
+/* Keep the target at least 24 × 24 CSS pixels even for smaller dots (WCAG 2.5.8). */
 .rk-carousel__dot-group {
   display: inline-flex;
   align-items: center;
@@ -218,10 +208,8 @@
   transform: scale(1.1);
 }
 
-/* --- Mobile responsiveness --- */
 @media (max-width: 640px) {
   .rk-carousel {
-    /* When no explicit height is provided by the parent, use a safe aspect ratio on mobile */
     height: auto;
     min-height: 150px;
     aspect-ratio: 16 / 9;
@@ -256,14 +244,12 @@
     gap: var(--ds-size-1, 4px);
   }
 
-  /* Smaller visual dot on phones; the 24px target does not shrink. */
   .rk-carousel__dot::before {
     width: 10px;
     height: 10px;
   }
 }
 
-/* Extra small screens */
 @media (max-width: 400px) {
   .rk-carousel {
     min-height: 120px;

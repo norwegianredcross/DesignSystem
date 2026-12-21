@@ -85,7 +85,6 @@ export default meta;
 
 type Story = StoryObj<typeof Dropdown>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: function Render(args) {
     const id = useId();
@@ -121,7 +120,6 @@ export const Default: Story = {
   },
 };
 
-// Dropdown.Trigger and Dropdown.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
   tags: ['deprecated-api'],
   render: (args) => (
@@ -156,7 +154,6 @@ export const DefaultTrigger: Story = {
   name: 'Default (Trigger, deprecated)',
 };
 
-// --- Example with the id in args ---
 export const WithoutContext: Story = {
   render: (args) => (
     <>
@@ -180,7 +177,6 @@ export const WithoutContext: Story = {
   },
 };
 
-// --- Example showing different placement ---
 export const TopPlacement: Story = {
   render: function Render(args) {
     const id = useId();
@@ -206,14 +202,12 @@ export const TopPlacement: Story = {
   },
 };
 
-// --- Example showing controlled state ---
 export const Controlled: Story = {
   render: (args) => {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        {/* popovertarget ties the button to the menu: it positions the menu and opens or closes it through
-            onOpen and onClose. */}
+        {/* Even in controlled mode, popovertarget identifies the trigger for menu positioning. */}
         <Button popovertarget="dropdown-controlled">
           {isOpen ? 'Close Controlled' : 'Open Controlled'}
         </Button>
@@ -244,7 +238,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -267,21 +260,17 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Click trigger to open dropdown
     const trigger = canvas.getByRole('button', { name: /open dropdown/i });
     await userEvent.click(trigger);
 
-    // Dropdown items should be visible
     const body = within(document.body);
     await waitFor(() => {
       expect(body.getByText('Edit')).toBeVisible();
     });
 
-    // Click a menu item
     const editButton = body.getByText('Edit');
     expect(editButton).toBeInTheDocument();
 
-    // Close by clicking trigger again
     await userEvent.click(trigger);
 
     await waitFor(() => {

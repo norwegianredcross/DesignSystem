@@ -44,7 +44,6 @@ export const AllLevels: Story = {
   ),
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestSemanticLevel: Story = {
   name: 'Test: Semantic Level',
@@ -56,7 +55,7 @@ export const TestSemanticLevel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The visual size must not change the semantic level
+    // Visual size must not change the heading level.
     const heading = canvas.getByRole('heading', { level: 2, name: 'Semantisk overskrift' });
     expect(heading).toBeInTheDocument();
     expect(heading.tagName).toBe('H2');

@@ -11,7 +11,7 @@ const optionalFrameworks = new Set([
 ]);
 const frameworkNamespaces = new Set(['PreactTypes', 'ReactTypes', 'QwikJSX', 'VueJSX', 'SvelteTypes', 'SolidJSX']);
 
-// Match known upstream defects by file, code and complete message; everything else is fatal.
+// Only known upstream errors matching the file, code and full message may pass.
 function isKnownUpstreamDiagnostic(line, dir) {
   const diagnostic = /^(.+)\(\d+,\d+\): error TS(\d+): (.+)$/.exec(line);
   if (!diagnostic) return false;
@@ -58,7 +58,7 @@ export function typecheckPublishedTypes(dir, modes) {
       })
     );
     console.log(`Type-sjekker publiserte deklarasjoner (moduleResolution: ${mode}) …`);
-    // Use the consumer's installed compiler, without npx downloads or shell resolution.
+    // Use the consumer's installed compiler to avoid downloads or a different version on PATH.
     const result = spawnSync(
       process.execPath,
       [path.join(dir, 'node_modules/typescript/bin/tsc'), '--pretty', 'false', '--noErrorTruncation', '-p', configPath],

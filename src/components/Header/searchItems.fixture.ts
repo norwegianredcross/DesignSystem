@@ -1,13 +1,7 @@
 import type { HeaderSearchItem } from './index';
 
-/**
- * Story fixture for the Header's search: the 91 entries the old docs site
- * indexed (pages, components, articles), reduced to what the Header needs.
- * A fixture rather than real data because the library ships no search index;
- * consumers pass their own items. Kept complete so the search stories and
- * their visual baselines stay exactly as they were when the docs site left
- * this repo.
- */
+// Keep the search index in Storybook so the package ships no site data.
+// Visual comparisons depend on the full set of suggestions.
 export const searchItemsFixture: HeaderSearchItem[] = [
   { id: 'home', title: 'Hjem', path: 'home' },
   { id: 'components', title: 'Komponenter', path: 'components' },

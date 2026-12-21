@@ -149,12 +149,11 @@ export const TestTitleRendering: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Tittelen er synlig tekst, men IKKE en overskrift uten titleLevel
     const title = canvas.getByText('Viktig informasjon');
     await expect(title).toBeVisible();
     await expect(canvas.queryByRole('heading')).not.toBeInTheDocument();
 
-    // Tittelen skal ikke lenger lekke som native title-tooltip på rota
+    // The visible title must not trigger a native tooltip.
     const alertRoot = canvasElement.querySelector('.ds-alert');
     await expect(alertRoot).not.toHaveAttribute('title');
   },
@@ -248,7 +247,7 @@ export const TestPlainHtmlTitleSpacing: Story = {
       await expect(el.style.marginBottom).toBe('');
       await expect(getComputedStyle(el).marginBottom).toBe(expected);
     }
-    // The visible gap between title and body, not only the margin: a plain <p> would add its own.
+    // A paragraph’s own margin can widen the gap even when the title margin is correct.
     for (const text of ['plain-heading-title', 'plain-p-title']) {
       const title = c.getByText(text);
       const body = title.nextElementSibling as HTMLElement;
@@ -259,11 +258,9 @@ export const TestPlainHtmlTitleSpacing: Story = {
       await expect(c.getByText(text)).not.toHaveAttribute('data-size');
     }
     await expect(getComputedStyle(c.getByText('not-first-heading')).marginBottom).toBe('0px');
-    // A title with its own data-size keeps that size.
     await expect(getComputedStyle(c.getByText('own-size-title')).fontSize).toBe(
       getComputedStyle(c.getByText('own-size-reference')).fontSize,
     );
-    // A title with nothing under it adds no space at the bottom.
     for (const text of ['plain-title-only', 'react-title-only']) {
       await expect(getComputedStyle(c.getByText(text)).marginBottom).toBe('0px');
     }
@@ -285,7 +282,7 @@ export const TestTitleFollowsAlertSize: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const fontSize = (size: string) => parseFloat(getComputedStyle(c.getByText(`title-${size}`)).fontSize);
-    // Figma: 18/7, 21/8 and 24/9 px. The title scales with the Alert, and the gap is the Alert's --ds-size-2.
+    // Figma ties the title size and the gap below it to the alert size.
     await expect(fontSize('sm')).toBeLessThan(fontSize('md'));
     await expect(fontSize('md')).toBeLessThan(fontSize('lg'));
     for (const size of ['sm', 'md', 'lg']) {

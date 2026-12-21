@@ -1,16 +1,12 @@
-/* Naming: docs/contributing/css.md. data-only="mobile|desktop" splits at 850px. */
 
 .rk-header {
-  /* Single source of truth for the extension bar's height. The slab below is
-     offset by exactly this much when the bar renders; when the two were
-     written out independently they drifted, which is how the slab ended up
-     44px too low on every header without an extension bar. */
+  /* The extension height must match the offset of the white logo background. */
   --rk-header-extension-height: 44px;
   anchor-name: var(--rk-header-anchor);
 
   width: 100%;
   background-color: var(--ds-color-neutral-background-default);
-  border-bottom: none; /* No border between header and content */
+  border-bottom: none;
   position: relative;
   z-index: 1000;
   display: flex;
@@ -18,21 +14,12 @@
   font-family: 'Source Sans 3', sans-serif;
 }
 
-/* Ensure dropdown popover always sits above header content */
 .rk-header .ds-popover,
 .rk-header .ds-dropdown {
-  z-index: 20000; /* Lift above header without altering positioning */
+  z-index: 20000;
 }
 
-/* White background section on the left side of header (from viewport left to
-   end of logo + gutter) — it continues the logo panel's white out to the
-   viewport edge, so it must cover exactly the header's INNER row and nothing
-   else. Anchored top-and-bottom rather than given a fixed height: the inner
-   row's 119px is only a min-height, and the row starts at the top of the
-   header unless the extension bar sits above it. Hardcoding top: 44px (the
-   extension's height) left the slab 44px too low and hanging 44px below the
-   header whenever showHeaderExtension was false — invisible on a light page,
-   glaring on a dark one. */
+/* Extend the logo background to the viewport edge. The inner row can grow beyond its minimum height. */
 .rk-header::before {
   content: '';
   position: absolute;
@@ -45,55 +32,47 @@
   pointer-events: none;
 }
 
-/* With the extension bar present, start below it. */
 .rk-header[data-header-extension]::before {
   top: var(--rk-header-extension-height);
 }
 
-/* Hide white background on mobile */
 @media (max-width: 850px) {
   .rk-header::before {
-    display: none; /* Remove white background on mobile */
+    display: none;
   }
 
   .rk-header__language-switch [popover]::before {
-    display: none; /* Remove white background extension in dropdown on mobile */
+    display: none;
   }
 
   .rk-header__search-overlay::before {
-    display: none; /* Remove white background on mobile */
+    display: none;
   }
 }
 
 .rk-header__extension {
-  /* Default fallback */
   background-color: var(--ds-color-primary-color-red-base-default);
   width: 100%;
   height: var(--rk-header-extension-height);
   padding: 0 var(--ds-size-6);
   display: flex;
-  justify-content: center; /* Center the content wrapper */
+  justify-content: center;
   align-items: center;
   box-sizing: border-box;
   color: var(--ds-color-primary-color-red-base-contrast-default);
   position: relative;
   overflow: visible;
-  /* FIX: Higher index than headerInner ensures dropdowns float over the logo area */
+  /* Dropdowns must stack above the logo row. */
   z-index: 20; 
 }
 
-/* Scope-generic extension colors: the tokens package defines the short-form
-   variables (--ds-color-base-default, --ds-color-base-contrast-*) inside
-   every [data-color="<scope>"] block, so one rule themes the extension
-   correctly for ANY real scope — red, rust, ocean, neutral, … The old rules
-   hardcoded per-value colors and only knew 'primary'/'neutral'. */
+/* Each data-color scope supplies its own background and contrast tokens. */
 .rk-header[data-color] .rk-header__extension {
   background-color: var(--ds-color-base-default);
   color: var(--ds-color-base-contrast-default);
 }
 
-/* Tinted variant for header extension. The background beats the [data-color] rule above;
-   the text colour does not, and keeps losing to it as before. */
+/* The tinted background overrides the scoped background, but the scoped text color still wins. */
 .rk-header .rk-header__extension[data-variant='tinted'] {
   background: var(--ds-color-primary-color-red-surface-tinted);
 }
@@ -102,8 +81,7 @@
   color: var(--ds-color-neutral-text-default);
 }
 
-/* Force all text/elements inside tinted extension to dark for WCAG contrast.
-   Uses .rk-header parent to ensure higher specificity than data-color="primary" rules (0,4,0 > 0,3,0). */
+/* Include .rk-header so tinted controls override the scoped contrast colors. */
 .rk-header .rk-header__extension[data-variant='tinted'] .rk-header__language-label {
   color: var(--ds-color-neutral-text-default);
 }
@@ -129,7 +107,6 @@
   gap: var(--ds-size-4);
 }
 
-/* Label text color and size based on data-color */
 .rk-header__extension-content .ds-label {
   font-size: var(--ds-font-size-3);
 }
@@ -141,11 +118,9 @@
 .rk-header__extension-divider {
   width: 1px;
   height: 18px;
-  /* Default for primary (red background) */
   background-color: rgba(247, 233, 232, 1);
 }
 
-/* Divider follows the scope's contrast-subtle (light pink on red, etc.) */
 .rk-header[data-color] .rk-header__extension-divider {
   background-color: var(--ds-color-base-contrast-subtle);
 }
@@ -160,17 +135,14 @@
 
 .rk-header__language-label {
   font-size: var(--ds-font-size-3);
-  /* Default for primary (red background) */
   color: var(--ds-color-primary-color-red-base-contrast-subtle);
 }
 
-/* Language label follows the scope's contrast colors */
 .rk-header[data-color] .rk-header__language-label {
   color: var(--ds-color-base-contrast-subtle);
 }
 
 .rk-header__language-link {
-  /* Default for primary (red background) */
   color: var(--ds-color-primary-color-red-base-contrast-default);
     background: transparent;
   border: none;
@@ -184,21 +156,19 @@
   position: relative;
 }
 
-/* Language link follows the scope's contrast color */
 .rk-header[data-color] .rk-header__language-link {
   color: var(--ds-color-base-contrast-default);
 }
 
-/* Ensure dropdown is positioned correctly relative to trigger */
 .rk-header__language-switch [popover] {
   margin-top: 0;
   background-color: var(--ds-color-neutral-background-default);
-  position: fixed; /* Use fixed positioning to escape parent stacking context */
+  position: fixed;
   overflow: visible;
-  z-index: 20000; /* Force dropdown above header and overlays */
+  z-index: 20000;
 }
 
-/* Places the language dropdown before hydration, when Floating UI isn't running. */
+/* CSS anchors position the language menu before Floating UI takes over. */
 .rk-header__language-link {
   anchor-name: var(--rk-header-language-anchor);
 }
@@ -216,10 +186,9 @@
   }
 }
 
-/* Ensure the rendered popover itself stacks above header content */
 .rk-header__language-switch .ds-popover {
   background-color: var(--ds-color-neutral-background-default);
-  position: fixed; /* Use fixed positioning to escape parent stacking context */
+  position: fixed;
   z-index: 20000;
 }
 
@@ -228,26 +197,25 @@
   align-items: center;
   justify-content: space-between;
   height: auto;
-  min-height: 119px; /* Matches Figma height */
+  min-height: 119px;
   width: 100%;
   max-width: 1364px;
   margin: 0 auto;
-  padding: 0 var(--ds-size-6); /* Removed vertical padding to match Figma exact height */
+  padding: 0 var(--ds-size-6);
   box-sizing: border-box;
   gap: var(--ds-size-6);
   position: relative;
-  /* FIX: Lower index than headerExtension */
   z-index: 10;
 }
 
 .rk-header__logo-wrapper {
   display: flex;
   align-items: center;
-  height: 119px; /* Fill full height */
+  height: 119px;
   flex-shrink: 0;
-  background-color: var(--ds-color-logo-background); /* White in every scheme, behind the logo */
-  margin-left: calc(-1 * var(--ds-size-6)); /* Extend to left edge by counteracting headerInner padding */
-  padding-left: var(--ds-size-6); /* Restore padding for content */
+  background-color: var(--ds-color-logo-background);
+  margin-left: calc(-1 * var(--ds-size-6)); /* Cancel the row padding so the logo panel reaches the left edge. */
+  padding-left: var(--ds-size-6);
   position: relative;
 }
 
@@ -256,7 +224,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 217px; /* Røde Kors logo container width */
+  width: 217px;
   height: 100%;
   text-decoration: none;
   color: inherit;
@@ -268,8 +236,8 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  padding: 0 var(--ds-size-6); /* Add padding around the slot */
-  background-color: var(--ds-color-neutral-background-default); /* Match header background */
+  padding: 0 var(--ds-size-6);
+  background-color: var(--ds-color-neutral-background-default);
 }
 
 @media (width > 850px) {
@@ -312,7 +280,7 @@
 }
 
 .rk-header__logo img {
-  width: 169px; /* Explicit width from Figma */
+  width: 169px;
   height: auto;
   display: block;
 }
@@ -321,10 +289,7 @@
   width: 169px;
   height: auto;
   display: block;
-  /* The wordmark paths are currentColor. Default and mobile-menu placements sit
-     on a white panel that does not follow the colour scheme, so the wordmark
-     takes --ds-color-logo-wordmark, which is dark in every scheme. The red
-     cross keeps its brand red in every theme. */
+  /* The wordmark inherits currentColor and must stay dark on the white logo panel in every theme. */
   color: var(--ds-color-logo-wordmark);
 }
 
@@ -334,11 +299,11 @@
 
 .rk-header__nav-items {
   display: flex;
-  gap: 40px; /* Matches Figma design */
+  gap: 40px;
   align-items: center;
-  margin-left: var(--ds-size-6, 24px); /* Space from logo */
-  flex-grow: 1; /* Pushes actions to the right */
-  justify-content: center ; /* Align nav links to center */
+  margin-left: var(--ds-size-6, 24px);
+  flex-grow: 1;
+  justify-content: center ;
 }
 
 .rk-header__nav-link {
@@ -359,7 +324,7 @@
   align-items: center;
   gap: var(--ds-size-6);
   flex-shrink: 0;
-  margin-left: auto; /* Ensures actions stay to the right */
+  margin-left: auto;
 }
 
 .rk-header__cta-button {
@@ -434,8 +399,7 @@
 .rk-header__menu-overlay {
   position: fixed;
   inset: 0 0 auto;
-  /* Stay below the Header when space allows. Otherwise move up so the
-     entire scrollable panel fits, including in short/embedded viewports. */
+  /* Limit the top offset so the full menu fits even in a short viewport. */
   top: clamp(0px, anchor(bottom, 0px), 20dvh);
   left: anchor(left, 0px);
   right: anchor(right, 0px);
@@ -473,7 +437,6 @@
   animation: rk-header-slide-down 0.2s ease-out;
 }
 
-/* White background section on the left side of search overlay - REMOVED */
 .rk-header__search-overlay::before {
   display: none;
 }
@@ -485,7 +448,7 @@
 .rk-header__search-content {
   max-width: 1364px;
   margin: 0 auto;
-  padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(217px + var(--ds-size-6) + var(--ds-size-4)); /* Added vertical padding, Left padding = Logo width + Header Padding + extra left padding */
+  padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-6) calc(217px + var(--ds-size-6) + var(--ds-size-4)); /* Align search with the content beside the logo. */
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -502,7 +465,7 @@
 }
 
 .rk-header__menu-left-column {
-  width: calc(217px + var(--ds-size-6)); /* Matches Search alignment */
+  width: calc(217px + var(--ds-size-6)); /* Keep the menu aligned with search. */
   flex-shrink: 0;
   display: flex;
 }
@@ -559,7 +522,7 @@
   color: var(--ds-color-neutral-text-subtle);
   font-weight: var(--ds-font-weight-regular);
   margin: 0;
-  letter-spacing: 0.09px; /* Matches Figma */
+  letter-spacing: 0.09px;
     line-height: inherit;
 }
 
@@ -599,7 +562,7 @@
 }
 
 .rk-header__result-link .rk-header__suggestion-icon {
-  order: -1; /* Ensure icon is first (left) */
+  order: -1;
 }
 
 .rk-header__suggestion-icon {
@@ -608,7 +571,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0; /* Prevent icon shrinking */
+  flex-shrink: 0;
 }
 
 .rk-header__suggestion-text {
@@ -619,12 +582,12 @@
 }
 
 .rk-header__highlighted-text {
-  color: var(--ds-color-primary-color-red-text-default); /* User requested: color/primary-color-red/text-default */
+  color: var(--ds-color-primary-color-red-text-default);
   font-weight: var(--ds-font-weight-medium);
 }
 
 .rk-header__remaining-text {
-  color: var(--ds-color-neutral-border-subtle); /* User requested: color/neutral/border-subtle */
+  color: var(--ds-color-neutral-border-subtle);
 }
 
 .rk-header__result-link:hover .rk-header__suggestion-text {
@@ -632,7 +595,7 @@
 }
 
 .rk-header__result-link:hover, .rk-header__result-link:focus {
-  background: none; /* No background on hover, just text underline */
+  background: none;
   outline: none;
 }
 
@@ -669,10 +632,9 @@ button.rk-header__view-all-link {
 }
 
 
-/* Responsive adjustments */
 @media (min-width: 768px) {
   .rk-header__inner {
-    padding: 0 var(--ds-size-6); /* Keep padding 0 vertical to match fixed height */
+    padding: 0 var(--ds-size-6);
   }
 }
 
@@ -682,8 +644,8 @@ button.rk-header__view-all-link {
   }
 
   .rk-header {
-    z-index: 10000; /* Ensure header stays above full-screen menu */
-    position: relative; /* Create stacking context */
+    z-index: 10000;
+    position: relative;
   }
 
   .rk-header__extension {
@@ -697,18 +659,13 @@ button.rk-header__view-all-link {
   }
   
   .rk-header__nav-items {
-    display: none; /* Hide nav items on mobile */
+    display: none;
   }
   
   .rk-header__logo-wrapper {
     gap: var(--ds-size-2);
-    background-color: transparent; /* Remove white background on mobile */
-    /* The desktop wrapper is a fixed 119px white panel sized to hold the
-       primary logo. On mobile that logo is display:none and the panel is
-       transparent, so the fixed height is 119px of empty masthead that
-       .rk-header__inner's `height: auto` above cannot shrink — the child pins the
-       row. Let it size to whatever it actually contains (the secondary logo,
-       or nothing). */
+    background-color: transparent;
+    /* The desktop height would reserve empty space when the primary logo moves into the mobile menu. */
     height: auto;
   }
 
@@ -716,7 +673,7 @@ button.rk-header__view-all-link {
     height: 40px;
   }
 
-  /* Mobile: always hide primary logo in header; it will appear inside menu */
+  /* The mobile menu contains the primary logo. */
   .rk-header__primary-logo {
     display: none;
   }
@@ -726,7 +683,7 @@ button.rk-header__view-all-link {
   }
 
   .rk-header__secondary-logo-wrapper {
-    padding: 0; /* Remove padding on mobile */
+    padding: 0;
   }
 
   .rk-header__actions {
@@ -737,17 +694,15 @@ button.rk-header__view-all-link {
     display: none;
   }
 
-  /* Hide "Meny" / "Lukk" text on mobile for menu button */
   .rk-header__menu-button .rk-header__button-text {
     display: none;
   }
   
-  /* Hide CTA text on mobile to save space */
   .rk-header__cta-button .rk-header__button-text {
     display: none;
   }
 
-  /* "Søk" button text stays visible as per mobile design */
+  /* The mobile design keeps the search label visible. */
   
   :where(.rk-header) [data-only='mobile'],
   .rk-header__nav-list[data-only='mobile'] {
@@ -777,7 +732,7 @@ button.rk-header__view-all-link {
   .rk-header__menu-content {
     flex-direction: column;
     padding: 0;
-    min-height: 100%; /* Fill the menu overlay */
+    min-height: 100%;
   }
 
   .rk-header__menu-right-column {
@@ -786,7 +741,7 @@ button.rk-header__view-all-link {
     flex: 1;
     display: flex;
     flex-direction: column;
-    min-height: 0; /* Allow flex shrinking */
+    min-height: 0;
   }
 
   .rk-header__slot-content {
@@ -805,26 +760,24 @@ button.rk-header__view-all-link {
     margin-left: calc(-1 * var(--ds-size-6));
     margin-right: calc(-1 * var(--ds-size-6));
     margin-bottom: calc(-1 * var(--ds-size-6));
-    background-color: var(--ds-color-logo-background); /* White in every scheme, behind the logo */
+    background-color: var(--ds-color-logo-background);
   }
 
-  /* Ensure dropdown matches white background */
   .rk-header__menu-utilities .rk-header__language-switch [popover] {
     background-color: var(--ds-color-neutral-background-default);
     margin-top: 0;
-    position: fixed; /* Use fixed positioning to escape parent stacking context */
+    position: fixed;
     overflow: visible;
-    z-index: 20000; /* Keep dropdown above menu content on mobile */
-  }
-
-  /* Ensure the rendered popover itself stacks above mobile menu content */
-  .rk-header__menu-utilities .rk-header__language-switch .ds-popover {
-    background-color: var(--ds-color-neutral-background-default);
-    position: fixed; /* Use fixed positioning to escape parent stacking context */
     z-index: 20000;
   }
 
-  /* The menu is always neutral, also when the OS is dark and the page has no data-color-scheme */
+  .rk-header__menu-utilities .rk-header__language-switch .ds-popover {
+    background-color: var(--ds-color-neutral-background-default);
+    position: fixed;
+    z-index: 20000;
+  }
+
+  /* The menu needs neutral text even on dark systems without an explicit page color scheme. */
   .rk-header .rk-header__menu-utilities .rk-header__language-label {
     color: var(--ds-color-neutral-text-default);
   }
@@ -844,9 +797,6 @@ button.rk-header__view-all-link {
   }
 }
 
-/* ===== Compact variant ===== */
-/* Slimmer, lighter header: no white logo box overlay, reduced height,
-   transparent logo area. Visuals stay token-driven. */
 .rk-header[data-variant="compact"]::before {
   display: none;
 }
@@ -860,14 +810,7 @@ button.rk-header__view-all-link {
   margin-left: 0;
   padding-left: 0;
 }
-/* The 72px above was never reachable: .rk-header__logo-wrapper is a fixed 119px and .rk-header__logo
-   fills it, so the child pinned the row and compact rendered at exactly the
-   same height as the default. Release the wrapper and scale the wordmark to
-   fit, so the variant delivers the reduced height it declares.
-
-   44px is the largest wordmark that clears 72px with room to breathe; it is a
-   derived value, not a brand decision, so revisit it if design specifies a
-   compact logo size. */
+/* The desktop logo height would prevent the compact row from shrinking to 72px. */
 .rk-header[data-variant="compact"] .rk-header__logo-wrapper {
   height: auto;
 }
@@ -883,14 +826,11 @@ button.rk-header__view-all-link {
 }
 
 
-/* Compact drops the white panel, so the wordmark sits directly on the header
-   and must follow the colour scheme instead. Hardcoded dark, it rendered
-   #1e1e1e on the dark header's #181818 — the cross stayed visible and the
-   words vanished. */
+/* Without the white panel, the wordmark must follow the header color scheme. */
 .rk-header[data-variant="compact"] .rk-header__red-cross-logo {
   color: var(--ds-color-neutral-text-default);
 }
-/* Older browsers expose the links in the document instead of a dead toggle. */
+/* Keep links reachable in browsers without popover support. */
 @supports not selector(:popover-open) {
   .rk-header__menu-overlay {
     position: static;

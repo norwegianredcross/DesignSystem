@@ -1,21 +1,7 @@
-/**
- * Røde Kors Design System - Combined Styles
- *
- * Source for dist/styles.css (see scripts/build-styles.mjs), the one file a
- * consumer imports:
- *
- *   import '@norwegianredcross/designsystem/styles';
- *
- * Digdir base, the Røde Kors theme, the component CSS and Source Sans 3
- * itself (src/fonts.css). This file holds only @import rules: CSS requires
- * every @import to come before any other rule, so the build appends the
- * component import, the @font-face rules and the font-family defaults AFTER
- * these, in that order. Putting @font-face here would make the file invalid
- * CSS — Vite tolerates it, Next's Turbopack refuses to build.
- */
+/* Keep this file imports-only. The build appends the component import before font rules,
+   and Turbopack rejects imports that follow @font-face. */
 
-/* Base design system styles (must be first) */
+/* The base styles must load before the theme. */
 @import '@digdir/designsystemet-css/index.css';
 
-/* Røde Kors theme tokens (must be after base styles) */
 @import '@norwegianredcross/design-tokens/design-tokens-build/theme.css';

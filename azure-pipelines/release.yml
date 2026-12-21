@@ -1,23 +1,5 @@
-# Release av @norwegianredcross/designsystem fra Azure DevOps.
-#
-# Tre moduser, valgt ved manuell kjøring:
-#   dry-run    – hele kvalitetsgaten, versjonsbump og `npm publish --dry-run`.
-#                Pusher ingenting og publiserer ingenting. Trenger ikke token.
-#   prerelease – publiserer X.Y.Z-azure.<build>.0 med dist-tag `next`.
-#                `latest` flyttes ikke, og ^-ranges plukker ikke opp
-#                prerelease-versjoner, så ingen forbrukere får den.
-#                Pusher ingenting til git.
-#   release    – bump, changelog, AI-artefakter, push av commit og tag til
-#                main, og først deretter publisering. Feiler publiseringen,
-#                ligger commit og tag på main uten versjonen på npm, og
-#                versjonen må publiseres for hånd fra taggen. En ny kjøring
-#                bumper til neste versjon.
-#
-# Publisering skjer med et granular npm-token fra variable group
-# `npm-publish` (secret `NPM_TOKEN`); se README for tilgangen.
-# Azure Pipelines støttes ikke som trusted publisher, og npm fjerner direkte
-# publisering med bypass-2FA-tokens fra januar 2027 – da må release-modusen
-# over på `npm stage publish`, der en maintainer godkjenner med 2FA.
+# If npm publishing fails after the push, publish manually from the tag.
+# Rerunning the pipeline bumps the version again.
 
 trigger: none
 pr: none
@@ -29,6 +11,7 @@ parameters:
     default: dry-run
     values:
       - dry-run
+      # Publishing under next keeps prereleases off latest.
       - prerelease
       - release
   - name: bump
@@ -40,22 +23,20 @@ parameters:
       - minor
       - major
 
-# Organisasjonens delte pool. Aldri `vmImage:` – se rkdotno sin
-# azure-pipelines-skill.
+# Use the shared pool. Organization policy rules out vmImage.
 pool:
   name: mdp-prod-devopspool-azdo-shared-euw
 
+# Azure Pipelines lacks npm trusted publishing. When direct token publishing ends,
+# use npm stage publish with maintainer approval via 2FA.
 variables:
-  # dry-run skal kunne kjøres før tokenet finnes.
+  # Dry runs must work without a publish token.
   - ${{ if ne(parameters.mode, 'dry-run') }}:
       - group: npm-publish
-  # Nettleserne legges i arbeidsmappen, som tømmes før hver kjøring. I
-  # hjemmemappen ville hver Playwright-versjon hope seg opp på en delt agent
-  # som allerede har lite diskplass.
+  # The shared agent keeps its home directory, so browser versions would accumulate there.
   - name: PLAYWRIGHT_BROWSERS_PATH
     value: $(Pipeline.Workspace)/ms-playwright
-  # npm-cachen legges også i arbeidsmappen. I ~/.npm ville den vokse med hver
-  # kjøring, siden verken workspace: clean eller oppryddingen når den.
+  # Workspace cleanup cannot clear the npm cache in the agent's home directory.
   - name: npm_config_cache
     value: $(Pipeline.Workspace)/.npm
 
@@ -63,8 +44,7 @@ jobs:
   - job: release
     displayName: ${{ parameters.mode }} (${{ parameters.bump }})
     timeoutInMinutes: 45
-    # Den delte poolen beholder arbeidsmappen mellom kjøringer. En release
-    # som leser forrige tag må aldri se gamle brancher, tags eller filer.
+    # Stale tags on a shared agent can change which commits appear in the changelog.
     workspace:
       clean: all
     steps:
@@ -72,8 +52,7 @@ jobs:
         clean: true
         fetchDepth: 0
         fetchTags: true
-        # Bare release pusher til git; de andre modusene trenger ikke
-        # credentials på disk mens npm ci og byggene kjører.
+        # Only releases need Git credentials on disk to push the commit and tag.
         persistCredentials: ${{ eq(parameters.mode, 'release') }}
 
       - ${{ if eq(parameters.mode, 'release') }}:
@@ -92,7 +71,7 @@ jobs:
       - script: npm ci
         displayName: Installer avhengigheter
 
-      # Testpolicy: ingenting publiseres utestet (se TESTING.md).
+      # TESTING.md requires all checks to pass before publication.
       - script: npm run lint
         displayName: Lint
 
@@ -105,8 +84,7 @@ jobs:
       - script: npm run typecheck
         displayName: Typecheck
 
-      # Samme nettlesere som ci.yml: progressive-enhancement-
-      # testene for Header og Footer kjører i chromium, firefox og webkit.
+      # Header and Footer progressive enhancement tests require all three browsers.
       - script: npx playwright install --with-deps chromium firefox webkit
         displayName: Installer Playwright-nettlesere
 
@@ -126,8 +104,7 @@ jobs:
           echo "##vso[task.setvariable variable=NEW_VERSION]$NEW"
         displayName: Versjonsbump
 
-      # Bygg og sjekk etter bumpen: llms-filene har versjonen i lenkene og front
-      # matter, så det er den nye versjonen som må sjekkes før noe pushes.
+      # Build after the bump so checks cover the new version in llms links and front matter.
       - script: npm run build
         displayName: Bygg pakken
 
@@ -156,11 +133,8 @@ jobs:
               fi
             displayName: Changelog
 
-          # Azure Repos støtter ikke `git push --atomic`, så main og taggen
-          # pushes hver for seg – main først. Har main flyttet seg siden
-          # kjøringen startet, avvises den som non-fast-forward og ingenting
-          # er pushet. Taggen pushes etterpå og peker på en commit som
-          # allerede ligger på main, så den blir aldri foreldreløs.
+          # Azure Repos lacks atomic pushes. Push main first so a rejected update
+          # cannot leave a release tag pointing to a commit outside main.
           - bash: |
               set -euo pipefail
               git config user.name "$(Build.RequestedFor)"
@@ -172,12 +146,8 @@ jobs:
               git push origin "refs/tags/v$(NEW_VERSION)"
             displayName: Commit, tag og push
 
-      # --ignore-scripts: publiser bygget som ble sjekket over (packaging-testen
-      # pakker også uten prepack), uten å bygge på nytt etter at commit og tag
-      # er pushet.
-      # Idempotent: finnes versjonen allerede, hoppes publiseringen over i
-      # stedet for å feile på EPUBLISHCONFLICT. Tokenet skrives til en
-      # midlertidig .npmrc utenfor repoet og slettes når steget er ferdig.
+      # Skip prepack to publish the exact build that passed the packaging checks.
+      # Skip existing versions to avoid EPUBLISHCONFLICT.
       - bash: |
           set -euo pipefail
           if npm view "@norwegianredcross/designsystem@$(NEW_VERSION)" version --prefer-online >/dev/null 2>&1; then
@@ -204,13 +174,8 @@ jobs:
           env:
             NPM_TOKEN: $(NPM_TOKEN)
 
-      # Bekreftelse etter publisering. `npm publish` lykkes bare når registeret
-      # har tatt imot versjonen, så dette er en ekstra kontroll, ikke porten.
-      # Pakkedokumentet caches både av npm og av npm sitt CDN i flere minutter,
-      # og sjekken før publisering har allerede hentet det – derfor spørres det
-      # direkte etter versjonen, med en parameter som omgår cachen. Er den ikke
-      # synlig etter tre minutter, er det en advarsel: versjonen er da allerede
-      # publisert (og i release-modus tagget på main).
+      # The registry can cache metadata from the preflight check. Query the version directly
+      # and warn on delays because npm has already accepted the publish.
       - ${{ if ne(parameters.mode, 'dry-run') }}:
           - bash: |
               set -uo pipefail
@@ -226,9 +191,7 @@ jobs:
               echo "##vso[task.logissue type=warning]@norwegianredcross/designsystem@$(NEW_VERSION) er ikke synlig i registeret etter tre minutter, men npm publish lyktes. Sjekk https://www.npmjs.com/package/@norwegianredcross/designsystem?activeTab=versions"
             displayName: Bekreft på npm
 
-      # Agentene er delte og har lite diskplass, og arbeidsmappen tømmes først
-      # ved neste kjøring. Rydd derfor bort nettleserne og node_modules med en
-      # gang, også når en tidligere steg feilet.
+      # Shared agents have limited disk space. Free it even on failure, before the next run.
       - bash: rm -rf "$PLAYWRIGHT_BROWSERS_PATH" "$NPM_CONFIG_CACHE" node_modules
         displayName: Rydd opp nettlesere og node_modules
         condition: always()

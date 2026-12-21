@@ -1,9 +1,5 @@
-/**
- * Fails when the installed design tokens are older than the newest version in
- * package.json's range. Consumers resolve the range to the newest version, so
- * Storybook, tests and baselines would otherwise check tokens nobody gets.
- * `--warn` reports it without failing.
- */
+// Storybook and visual baselines must use the newest tokens in the declared range
+// so they reflect what consumers get on a fresh install.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
@@ -27,7 +23,7 @@ try {
   process.exit(0);
 }
 
-// npm lists versions in registry order, not semver order.
+// Registry order can differ from semver order.
 const parts = (version) => version.split('.').map(Number);
 const newer = (a, b) => {
   const [x, y] = [parts(a), parts(b)];

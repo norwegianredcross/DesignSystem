@@ -1,9 +1,7 @@
-// Deprecated exports and members (Dialog.Trigger) with their @deprecated text, read with the TypeScript compiler
-// from the published types entry, following re-exports, so it works for one bundled .d.ts or one file per module.
+// Deprecation checks must follow re-exports whether declarations are bundled or split by module.
 import ts from 'typescript';
 
-// Resolved as a bundler would, so the Digdir and design-tokens types (Size, Color) are found, and with a modern lib:
-// without Iterable, React's ReactNode resolves to any.
+// Bundler resolution finds the Digdir and token types. ReactNode resolves to any without Iterable.
 const OPTIONS = {
   noEmit: true,
   skipLibCheck: true,
@@ -15,7 +13,6 @@ const OPTIONS = {
   jsx: ts.JsxEmit.ReactJSX,
 };
 
-// {@link url text} and {@link url | text} become Markdown links.
 const text = (tag) =>
   ts
     .displayPartsToString(tag.text ?? [])
@@ -36,7 +33,7 @@ export function publishedDeprecations(typesFile) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     const own = deprecatedText(exported, checker) ?? deprecatedText(symbol, checker);
     if (own) result.set(exported.name, own);
-    // Members of a compound component (Dialog.Trigger) carry their own @deprecated.
+    // Compound members can carry their own deprecation notices.
     if (!(symbol.flags & ts.SymbolFlags.Value)) continue;
     const decl = symbol.valueDeclaration;
     if (!decl) continue;
@@ -48,8 +45,7 @@ export function publishedDeprecations(typesFile) {
   return result;
 }
 
-// Doc comment and experimental status of each export. An export is experimental when it is tagged @experimental
-// or declared as one of Digdir's EXPERIMENTAL_ components under a plain name (Suggestion).
+// A plain export name can hide an experimental Digdir component.
 export function publishedDocs(typesFile) {
   const program = ts.createProgram([typesFile], OPTIONS);
   const checker = program.getTypeChecker();
@@ -57,9 +53,9 @@ export function publishedDocs(typesFile) {
   const result = new Map();
   for (const exported of checker.getExportsOfModule(entry)) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
-    // A comment or tag on the export itself (export { /** @experimental */ Base as Preview }) wins over the target's.
+    // Tags on an export take precedence over the target's tags.
     const comment = (s) => ts.displayPartsToString(s.getDocumentationComment(checker)).replace(/\s+/g, ' ').trim();
-    // On an alias the comment sits on the export statement: /** @experimental */ export { Base as Preview }.
+    // An alias can carry its documentation on the export statement.
     const statement = exported.declarations?.find(ts.isExportSpecifier)?.parent?.parent;
     const statementDoc = (ts.getTextOfJSDocComment(statement?.jsDoc?.at(-1)?.comment) ?? '').replace(/\s+/g, ' ').trim();
     const doc = statementDoc || comment(exported) || comment(symbol);
@@ -75,16 +71,14 @@ export function publishedDocs(typesFile) {
   return result;
 }
 
-// Own props of a component export, from the published types: for exports react-docgen gives no record for, such as
-// Digdir re-exports (CardBlock) and compound members (FieldCounter). Props from React's and the DOM's own types are
-// left out, as react-docgen leaves them out (scripts/llms-props.mjs).
+// Published types cover re-exports and compound members that react-docgen can miss.
+// Exclude native React and DOM props to match the source tables.
 export function publishedProps(typesFile, names) {
   const program = ts.createProgram([typesFile], OPTIONS);
   const checker = program.getTypeChecker();
   const entry = checker.getSymbolAtLocation(program.getSourceFile(typesFile));
   const result = new Map();
   const exports = new Map(checker.getExportsOfModule(entry).map((e) => [e.name, e]));
-  // A compound member (Suggestion.List) is read from its export's type.
   for (const name of names) {
     const [root, ...path] = name.split('.');
     const exported = exports.get(root);
@@ -100,13 +94,12 @@ export function publishedProps(typesFile, names) {
     }
     if (!type) continue;
     const signatures = type.getCallSignatures();
-    // A namespace of components (Chip, List) has no props of its own; its members are listed separately.
+    // Component namespaces have props only on their members.
     if (!signatures.length) {
       result.set(name, null);
       continue;
     }
-    // Every overload, and every member of a union of props: a prop is required only when all of them require it.
-    // An overload without props counts as a variant with none, so it makes no prop required.
+    // A prop is required only if every variant requires it, including overloads with no props.
     const variants = signatures.flatMap((sig) => {
       const param = sig.getParameters()[0];
       if (!param) return [{ getProperties: () => [], getProperty: () => undefined }];
@@ -114,16 +107,16 @@ export function publishedProps(typesFile, names) {
       return type.isUnion() ? type.types : [type];
     });
     const byName = new Map();
-    // Variants are counted by position: two overloads can share one type object.
+    // Two overloads can share a type object, so count them by position.
     for (const [index, variant] of variants.entries()) {
       for (const p of variant.getProperties()) {
-        // Attributes Digdir adds to every HTML element (popovertarget) are not the component's own.
+        // Digdir's global HTML attributes apply to every element.
         const own = (p.declarations ?? []).some(
           (d) => !/node_modules\/(@types\/react|typescript)\//.test(d.getSourceFile().fileName) && !/Attributes$/.test(d.parent?.name?.text ?? ''),
         );
         if (!own || p.name === 'ref' || p.name === 'key') continue;
         const entry = byName.get(p.name) ?? { symbol: p, types: new Set(), requiredIn: new Set(), typeIn: new Map() };
-        // Without undefined, which only says the prop is optional; aliases such as ReactNode stay as they are named.
+        // Optionality is recorded separately, so undefined adds no information here.
         const text = checker
           .typeToString(checker.getTypeOfSymbolAtLocation(p, decl), undefined, ts.TypeFormatFlags.NoTruncation)
           .split(' | ')
@@ -135,9 +128,9 @@ export function publishedProps(typesFile, names) {
         byName.set(p.name, entry);
       }
     }
-    // A prop typed only `undefined` or `never` is one the component does not take (Badge without children).
+    // A type of only undefined or never means the component rejects the prop.
     const taken = [...byName].filter(([, { types }]) => [...types].some((t) => t !== 'never'));
-    // The type of each variant once; a member two variants share (null) once, unless the type has nesting.
+    // Splitting a nested union on every pipe would change its meaning.
     const joined = (types) => {
       const all = [...types].join(' | ');
       return /[<({[]/.test(all) ? all : [...new Set(all.split(' | '))].join(' | ');
@@ -152,18 +145,17 @@ export function publishedProps(typesFile, names) {
         required: requiredIn.size === variants.length,
         defaultValue: defaultText && defaultText !== 'undefined' ? defaultText : null,
         description: deprecated ? `@deprecated ${deprecated} ${doc}`.trim() : doc,
-        // Declared only by Digdir: its description may be written for another component (Input's role on Textfield).
+        // Descriptions inherited from Digdir can refer to another component.
         fromDigdir: (p.declarations ?? []).every((d) => /node_modules\/@digdir\//.test(d.getSourceFile().fileName)),
       };
     });
-    // Props that some variants require and others do not (Spinner: aria-label or aria-hidden). When every variant
-    // requires one of them, the smallest such set is "one of these is required"; a prop the set does not need,
-    // such as Textfield's multiline, is left out of it.
+    // Report a choice only if every variant requires at least one of the listed props.
+    // Omit redundant props so the list shows only the alternatives that matter.
     let oneOf = taken.filter(([, { requiredIn }]) => requiredIn.size && requiredIn.size < variants.length);
     const covers = (set) => variants.every((_, i) => set.some(([, { requiredIn }]) => requiredIn.has(i)));
     if (covers(oneOf)) {
       for (const prop of [...oneOf]) if (covers(oneOf.filter((p) => p !== prop))) oneOf = oneOf.filter((p) => p !== prop);
-      // With the value a variant needs when it is narrower than the prop's type (Avatar's aria-hidden={true}).
+      // A variant can require a specific value, such as aria-hidden={true} on Avatar.
       const needed = ([name, { types, requiredIn, typeIn }]) => {
         const type = joined(new Set([...requiredIn].map((i) => typeIn.get(i))));
         if (type === joined(types)) return name;
@@ -172,7 +164,7 @@ export function publishedProps(typesFile, names) {
       };
       if (oneOf.length > 1) props.oneOf = oneOf.map(needed);
     }
-    // Variants that differ in what they take (Suggestion's multiple and defaultSelected): some props go together.
+    // Differences between variants can restrict which props work together.
     const typeOf = (v, name) => {
       const p = v.getProperty(name);
       return p && checker.typeToString(checker.getTypeOfSymbolAtLocation(p, decl));
@@ -180,13 +172,12 @@ export function publishedProps(typesFile, names) {
     if (variants.length > 1 && taken.some(([name]) => variants.some((v) => typeOf(v, name) !== typeOf(variants[0], name)))) {
       props.variants = variants.length;
     }
-    // An empty list: the component takes only the attributes of its HTML element.
+    // An empty list means the component takes only native attributes.
     result.set(name, props);
   }
   return result;
 }
 
-// Compound members of each export (Field → Description, Counter …), from the published types.
 export function compoundMembers(typesFile) {
   const program = ts.createProgram([typesFile], OPTIONS);
   const checker = program.getTypeChecker();
@@ -196,8 +187,7 @@ export function compoundMembers(typesFile) {
     const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     const decl = symbol.valueDeclaration;
     if (!decl || !/^[A-Z]/.test(exported.name)) continue;
-    // Members that are components (callable, QRCode too), and theirs one level down (Modal.Tab, Group.Button); not
-    // constants such as VERSION.
+    // Compound members can be nested one level deeper. Exclude static constants.
     const collect = (type, prefix, depth) =>
       type
         .getProperties()

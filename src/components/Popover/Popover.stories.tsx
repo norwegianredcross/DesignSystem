@@ -87,7 +87,6 @@ export default meta;
 
 type Story = StoryObj<typeof Popover>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: function Render(args) {
     const id = useId();
@@ -106,7 +105,6 @@ export const Default: Story = {
   },
 };
 
-// Popover.Trigger and Popover.TriggerContext are deprecated; kept until they are removed.
 export const DefaultTrigger: Story = {
   tags: ['deprecated-api'],
   render: (args) => (
@@ -124,7 +122,6 @@ export const DefaultTrigger: Story = {
   name: 'Default (Trigger, deprecated)',
 };
 
-// --- Example without TriggerContext ---
 export const WithoutContext: Story = {
   render: (args) => (
     <>
@@ -142,7 +139,6 @@ export const WithoutContext: Story = {
   },
 };
 
-// --- Example with Interactive Content ---
 export const InteractiveContent: Story = {
   render: function Render(args) {
     const id = useId();
@@ -172,7 +168,6 @@ export const InteractiveContent: Story = {
   name: 'With Interactive Content',
 };
 
-// --- Example with Different Color/Variant ---
 export const DangerTinted: Story = {
   render: function Render(args) {
     const id = useId();
@@ -192,14 +187,12 @@ export const DangerTinted: Story = {
   name: 'Danger Tinted',
 };
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <>
-        {/* popovertarget ties the button to the popover: it positions the popover and opens or closes it
-            through onOpen and onClose. */}
+        {/* The popover uses its trigger as a positioning anchor even in controlled mode. */}
         <Button popovertarget="popover-controlled">
           {isOpen ? 'Close Controlled Popover' : 'Open Controlled Popover'}
         </Button>
@@ -225,7 +218,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -238,17 +230,14 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Click trigger to open popover
     const trigger = canvas.getByRole('button', { name: /open popover/i });
     await userEvent.click(trigger);
 
-    // Popover content should be visible
     const body = within(document.body);
     await waitFor(() => {
       expect(body.getByText('Popover test content')).toBeVisible();
     });
 
-    // Click trigger again to close
     await userEvent.click(trigger);
 
     await waitFor(() => {

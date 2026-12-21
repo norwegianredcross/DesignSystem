@@ -1,4 +1,3 @@
-// src/components/Checkbox/Checkbox.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
 import { useState } from 'react';
@@ -65,9 +64,8 @@ export default meta;
 
 type Story = StoryObj<typeof Checkbox>;
 
-// --- Example Default ---
 export const Default: Story = {
-  name: 'Example Default', // Renamed
+  name: 'Example Default',
   args: {
     label: 'Jeg vil ha nyhetsbrev',
     name: 'nyhetsbrev',
@@ -75,9 +73,8 @@ export const Default: Story = {
   },
 };
 
-// --- Example with Description ---
 export const WithDescription: Story = {
-  name: 'Example with Description', // Renamed
+  name: 'Example with Description',
   args: {
     label: 'Jeg vil bli kontaktet om frivillig arbeid',
     description: 'Vi ringer deg innen en uke.',
@@ -86,9 +83,8 @@ export const WithDescription: Story = {
   },
 };
 
-// --- Example Disabled ---
 export const Disabled: Story = {
-  name: 'Example Disabled', // Renamed
+  name: 'Example Disabled',
   args: {
     label: 'Medlemskap (allerede valgt)',
     disabled: true,
@@ -98,9 +94,8 @@ export const Disabled: Story = {
   },
 };
 
-// --- Example ReadOnly ---
 export const ReadOnly: Story = {
-  name: 'Example ReadOnly', // Renamed
+  name: 'Example ReadOnly',
   args: {
     label: 'Vilkårene er godtatt',
     readOnly: true,
@@ -110,9 +105,8 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- Example Group ---
 export const CheckboxGroup: Story = {
-  name: 'Example Group', // Renamed
+  name: 'Example Group',
   render: () => {
     const [selectedValues, setSelectedValues] = useState<string[]>(['email']);
     const { getCheckboxProps } = useCheckboxGroup({
@@ -135,7 +129,6 @@ export const CheckboxGroup: Story = {
   },
 };
 
-// --- Example Group with error ---
 export const CheckboxGroupWithError: Story = {
   name: 'Example Group With Error',
   render: () => {
@@ -159,7 +152,6 @@ export const CheckboxGroupWithError: Story = {
   },
 };
 
-// --- Single checkbox with error ---
 export const SingleWithError: Story = {
   name: 'Example Single With Error',
   render: () => {
@@ -189,9 +181,8 @@ export const TestSingleErrorClears: Story = {
   },
 };
 
-// --- Example Indeterminate ---
 export const Indeterminate: Story = {
-  name: 'Example Indeterminate', // Renamed
+  name: 'Example Indeterminate',
   render: () => {
     const [selectedValues, setSelectedValues] = useState<string[]>(['nyheter', 'kurs']);
     const allValues = ['nyheter', 'arrangementer', 'kurs', 'innsamlinger'];
@@ -232,7 +223,6 @@ export const Indeterminate: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -246,25 +236,20 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Get all checkboxes
     const checkboxA = canvas.getByRole('checkbox', { name: /option a/i });
     const checkboxB = canvas.getByRole('checkbox', { name: /option b/i });
     const checkboxDisabled = canvas.getByRole('checkbox', { name: /disabled/i });
 
-    // Initially unchecked
     expect(checkboxA).not.toBeChecked();
     expect(checkboxB).not.toBeChecked();
 
-    // Click toggles checked
     await userEvent.click(checkboxA);
     expect(checkboxA).toBeChecked();
 
-    // Multiple checkboxes can be checked independently
     await userEvent.click(checkboxB);
     expect(checkboxA).toBeChecked();
     expect(checkboxB).toBeChecked();
 
-    // Disabled checkbox should not be clickable
     expect(checkboxDisabled).toBeDisabled();
   },
 };

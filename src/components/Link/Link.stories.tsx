@@ -1,10 +1,8 @@
-// src/components/Link/Link.stories.tsx
-import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite'; // Import React for JSX
+import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { Link, LinkProps } from './index';
 import { Paragraph } from '@digdir/designsystemet-react';
-// --- Import Icon ---
-import { EnvelopeClosedIcon } from '@navikt/aksel-icons'; // Example icon for contact
+import { EnvelopeClosedIcon } from '@navikt/aksel-icons';
 
 const meta: Meta<typeof Link> = {
   title: 'Components/Link',
@@ -62,7 +60,6 @@ export default meta;
 
 type Story = StoryObj<typeof Link>;
 
-// --- Example Default ---
 export const Default: Story = {
   name: 'Example Default',
   args: {
@@ -71,12 +68,10 @@ export const Default: Story = {
   },
 };
 
-// Paragraph's data-size is a strict literal union since Digdir 1.21 while the
-// story args are our wider Size type; only the shared members pass through.
+// Digdir's Paragraph accepts fewer sizes than the story controls offer.
 const paragraphSizeOf = (size: unknown) =>
   size === 'sm' || size === 'md' || size === 'lg' ? size : undefined;
 
-// --- Example Link within Text ---
 export const InText: Story = {
   name: 'Example Link within Text',
   render: (args) => (
@@ -93,25 +88,23 @@ export const InText: Story = {
   },
 };
 
-// --- Example Link with Icon ---
 export const WithIcon: Story = {
   name: 'Example Link with Icon',
   render: (args) => (
     <Link {...args}>
-      {/* Add icon before text */}
+      {/* The decorative envelope should stay out of the accessible name. */}
       <EnvelopeClosedIcon aria-hidden style={{ marginRight: 'var(--ds-size-1, 4px)', verticalAlign: 'middle' }} />
-      {args.children} {/* Use children from args */}
+      {args.children} {/* Storybook controls must be able to change the link label. */}
     </Link>
   ),
   args: {
     children: 'Kontakt oss',
-    href: 'mailto:designsystem@digdir.no', // Use mailto link
+    href: 'mailto:designsystem@digdir.no',
     'data-size': 'md',
     'data-color': 'primary-color-red',
   },
 };
 
-// --- Example Row Layout ---
 export const Row: Story = {
   name: 'Example Row Layout',
   render: (args) => (
@@ -135,7 +128,6 @@ export const Row: Story = {
   },
 };
 
-// --- Example Different Color and Size ---
 export const LargeNeutral: Story = {
   name: 'Example Large Neutral',
   args: {
@@ -146,7 +138,6 @@ export const LargeNeutral: Story = {
   },
 };
 
-// --- Example External Link ---
 export const External: Story = {
   name: 'Example External Link',
   args: {

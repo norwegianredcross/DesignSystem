@@ -65,7 +65,6 @@ export default meta;
 
 type Story = StoryObj<typeof Textarea>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: (args) => (
     <Field data-size={args['data-size']}>
@@ -87,7 +86,6 @@ export const Default: Story = {
   },
 };
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [textValue, setTextValue] = useState('Jeg vil ha Pizza');
@@ -117,7 +115,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- Disabled Example ---
 export const Disabled: Story = {
   render: (args) => (
      <Field data-size={args['data-size']}>
@@ -140,7 +137,6 @@ export const Disabled: Story = {
   },
 };
 
-// --- ReadOnly Example ---
 export const ReadOnly: Story = {
  render: (args) => (
      <Field data-size={args['data-size']}>
@@ -163,7 +159,6 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- With MaxLength (Combine with FieldCounter if needed) ---
 export const WithMaxLength: Story = {
   render: (args) => (
     <Field data-size={args['data-size']}>
@@ -187,7 +182,6 @@ export const WithMaxLength: Story = {
   name: 'With MaxLength',
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -203,7 +197,6 @@ export const TestInteraction: Story = {
     const textarea = canvas.getByRole('textbox', { name: /test textarea/i });
     expect(textarea).toBeInTheDocument();
 
-    // Type text
     await userEvent.type(textarea, 'Multi-line text');
     expect(textarea).toHaveValue('Multi-line text');
   },

@@ -40,7 +40,6 @@ export default meta;
 
 type Story = StoryObj<typeof ErrorSummary>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: (args) => (
     <ErrorSummary {...args}>
@@ -71,7 +70,6 @@ export const Default: Story = {
   },
 };
 
-// --- Example simulating context with Textfields ---
 export const WithTextFields: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -109,14 +107,7 @@ export const WithTextFields: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests the semantics the ErrorSummary web component sets up on mount: it
- * receives focus (tabindex="-1" + programmatic focus) so screen readers
- * announce it, and it is labelled by its own heading via aria-labelledby.
- * The errors are exposed as a list of links.
- */
 export const TestMountFocusAndSemantics: Story = {
   name: 'Test: Mount Focus And Heading Association',
   render: (args) => (
@@ -145,14 +136,12 @@ export const TestMountFocusAndSemantics: Story = {
     const canvas = within(canvasElement);
     const summary = canvasElement.querySelector('.ds-error-summary') as HTMLElement;
 
-    // The web component makes itself programmatically focusable and moves
-    // focus to the summary when it appears
+    // The summary takes focus on mount so screen readers announce the errors.
     await waitFor(() => {
       expect(summary).toHaveAttribute('tabindex', '-1');
       expect(summary).toHaveFocus();
     });
 
-    // The summary is labelled by its own heading
     const heading = canvas.getByRole('heading', {
       level: 2,
       name: 'For å gå videre må du rette opp følgende feil:',
@@ -162,7 +151,6 @@ export const TestMountFocusAndSemantics: Story = {
       expect(summary).toHaveAttribute('aria-labelledby', heading.id);
     });
 
-    // Errors are a list of two links
     expect(within(summary).getByRole('list')).toBeInTheDocument();
     const links = within(summary).getAllByRole('link');
     expect(links).toHaveLength(2);
@@ -171,19 +159,11 @@ export const TestMountFocusAndSemantics: Story = {
   },
 };
 
-/**
- * Tests the error-correction flow: each summary link points at the id of an
- * actual form field, and activating a link moves focus to that field so the
- * user can fix the error immediately.
- */
 export const TestLinksMoveFocusToFields: Story = {
   name: 'Test: Links Move Focus To Fields',
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      {/* The ds-error-summary element re-focuses itself when its CSS
-          entry animation ends, which races with this test's focus
-          assertions. Disable the (0s, visual no-op) animation so focus
-          movement is deterministic; mount focus still applies. */}
+      {/* The entry animation refocuses the summary and can steal focus from the target field. */}
       <style>{'.ds-error-summary { animation: none !important; }'}</style>
       <Textfield
         id="test-felt-fornavn"
@@ -222,18 +202,14 @@ export const TestLinksMoveFocusToFields: Story = {
     const firstNameInput = canvas.getByRole('textbox', { name: 'Fornavn' });
     const emailInput = canvas.getByRole('textbox', { name: 'E-post' });
 
-    // Every summary link resolves to an existing form field in the document
     for (const link of canvas.getAllByRole('link')) {
       const targetId = (link.getAttribute('href') ?? '').slice(1);
       const target = document.getElementById(targetId);
       expect(target).toBeInstanceOf(HTMLInputElement);
     }
 
-    // Activating a link moves focus to the referenced field. Real fragment
-    // navigation tears down the vitest browser page, so the click is
-    // intercepted and the browser's behavior (focusing the focusable
-    // fragment target) is reproduced. The component must not prevent the
-    // default itself.
+    // Real fragment navigation unloads the Vitest page. Simulate focus only after checking
+    // that the component allows the browser's default action.
     const activateLink = async (name: string) => {
       const link = canvas.getByRole('link', { name });
       link.addEventListener(
@@ -252,7 +228,6 @@ export const TestLinksMoveFocusToFields: Story = {
     await activateLink('Fornavn må være minst 2 tegn');
     await waitFor(() => expect(firstNameInput).toHaveFocus());
 
-    // And the other link focuses the other field
     await activateLink('E-post må være gyldig');
     await waitFor(() => expect(emailInput).toHaveFocus());
   },

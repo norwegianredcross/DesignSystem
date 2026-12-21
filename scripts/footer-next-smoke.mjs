@@ -6,9 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 
-// Uses the same Next version as the portal, without adding Next to the library.
-// The server-only fixture imports make an accidental client page/layout fail
-// the production build, rather than merely checking rendered HTML.
+// The fixture uses server-only imports so a client page or layout fails the Next.js build.
 export async function verifyNextFooter(tarball, appDir, dependencies) {
   await cp(new URL('../tests/fixtures/next-footer/', import.meta.url), appDir, { recursive: true });
   await writeFile(path.join(appDir, 'package.json'), JSON.stringify({
@@ -32,8 +30,7 @@ export async function verifyNextFooter(tarball, appDir, dependencies) {
     '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
   const server = http.createServer(async (request, response) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
-    // Local consumer-owned endpoint: verify that the packed component submits
-    // an ordinary HTML form. No newsletter service is contacted.
+    // Keep form submissions local so the fixture never contacts a newsletter service.
     if (pathname === '/newsletter/' && request.method === 'POST') {
       let body = '';
       for await (const chunk of request) body += chunk;

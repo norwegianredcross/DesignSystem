@@ -9,11 +9,7 @@ import { playwright } from '@vitest/browser-playwright';
 const dirname =
   typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
-// Builds one browser-mode story-suite project. The theme-matrix projects
-// (dark mode, secondary scope) re-run the SAME stories with attributes set on
-// <html> — see .storybook/vitest.setup.theme.ts. Without them, the entire
-// suite (including the axe contrast gate) only ever saw light-mode
-// primary-color-red.
+// Run the same stories under each theme so axe checks contrast beyond the default light palette.
 function storybookProject(name: string, env?: Record<string, string>) {
   return {
     extends: './.storybook/vite.config.ts',
@@ -38,7 +34,6 @@ function storybookProject(name: string, env?: Record<string, string>) {
   };
 }
 
-// More info at: https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
 export default defineConfig({
   test: {
     projects: [
@@ -47,11 +42,8 @@ export default defineConfig({
           name: 'unit',
           include: ['src/**/*.test.ts', 'tests/tooling/**/*.test.ts'],
           environment: 'node',
-          // build-isolation.test.ts resolves the library Vite config, and that
-          // instantiates vite-plugin-dts — which reads tsconfig.dts.json and
-          // stands up a TypeScript program. That alone is ~2.9 s of vitest's
-          // 5 s default, so the case passed on an idle machine and timed out
-          // on a loaded one. Same budget the browser projects already use.
+          // The build isolation check loads vite-plugin-dts, which creates a TypeScript program.
+          // On busy machines this can exceed Vitest's default timeout.
           testTimeout: 30000,
         },
       },

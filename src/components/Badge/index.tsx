@@ -12,11 +12,7 @@ import {
 export type BadgeProps = DigDirBadgeProps;
 export type BadgePositionProps = DigDirBadgePositionProps;
 
-// The explicit annotation fixes declaration emit (TS2742): when left inferred,
-// TypeScript tries to name Digdir-internal helper types from
-// 'designsystemet-react/dist/types/types' — a path that doesn't exist for
-// consumers — and the type roll-up then leaves broken './components/Badge'
-// imports in the published index.d.ts.
+// Inferred declarations reference private Digdir types that consumers cannot resolve (TS2742).
 export const Badge: ForwardRefExoticComponent<
   PropsWithoutRef<BadgeProps> & RefAttributes<HTMLSpanElement>
 > = forwardRef<HTMLSpanElement, BadgeProps>((props, ref) => {

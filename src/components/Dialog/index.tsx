@@ -23,7 +23,7 @@ export const Dialog: WithoutMembers<typeof DigDirDialog, 'Trigger' | 'TriggerCon
   TriggerContext: typeof DigDirDialogTriggerContext;
 } = DigDirDialog;
 
-// Flat exports: server components can't reach `Dialog.Block` across the client boundary.
+// Server components need named imports because they cannot access Dialog.Block across the client boundary.
 export type DialogBlockProps = DigDirDialogBlockProps;
 export const DialogBlock: typeof DigDirDialogBlock = DigDirDialogBlock;
 /** @deprecated Will be removed in the next major version. Use a `Button` with `command="show-modal"` (or `command="--show-non-modal"`) and `commandfor` set to the dialog's `id` instead. */

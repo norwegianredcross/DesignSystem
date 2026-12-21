@@ -1,9 +1,7 @@
-// src/components/Table/Table.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
-import { useState, useMemo } from 'react'; // Import useState and useMemo for sorting example
+import { useState, useMemo } from 'react';
 import { expect, within, userEvent } from 'storybook/test';
-import { Table, TableProps } from './index'; // Import the main Table component
-// Import components for context/examples
+import { Table, TableProps } from './index';
 import { Checkbox, Textfield } from '@digdir/designsystemet-react';
 
 const meta: Meta<typeof Table> = {
@@ -74,7 +72,6 @@ const sortableData = [
   { id: 4, name: 'Per Nordmann', email: 'per.nordmann@example.com', phone: '68050001' },
 ];
 
-// --- Basic Example ---
 export const Default: Story = {
   render: (args) => (
     <Table {...args}>
@@ -110,7 +107,6 @@ export const Default: Story = {
   },
 };
 
-// --- Zebra Striping ---
 export const ZebraStriped: Story = {
   render: (args) => (
     <Table {...args}>
@@ -136,20 +132,16 @@ export const ZebraStriped: Story = {
     </Table>
   ),
   args: {
-    zebra: true, // Enable zebra striping
+    zebra: true,
     'data-size': 'md',
   },
   name: 'Zebra Striping',
 };
 
-// --- Sticky Header ---
 export const StickyHeader: Story = {
   render: (args) => (
-    // A scrollable region must be reachable by keyboard: without
-    // tabIndex={0} only mouse/touch users can scroll it, and keyboard
-    // users can never see the rows below the fold (axe rule
-    // "scrollable-region-focusable"). role="region" + aria-label give
-    // the focus stop an announced name instead of a silent tab stop.
+    // Keyboard users need focus to scroll the table. The region label tells
+    // screen reader users what has focus.
     <div
       style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid var(--ds-color-neutral-border-subtle)' }}
       tabIndex={0}
@@ -166,7 +158,7 @@ export const StickyHeader: Story = {
           </Table.Row>
         </Table.Head>
         <Table.Body>
-          {/* Repeat data for scrolling */}
+          {/* The rows must overflow the container to demonstrate the sticky header. */}
           {[...simpleData, ...simpleData, ...simpleData, ...simpleData].map((row, index) => (
             <Table.Row key={`${row.id}-${index}`}>
               <Table.Cell>Cell {(index * 3) + 1}</Table.Cell>
@@ -179,13 +171,12 @@ export const StickyHeader: Story = {
     </div>
   ),
   args: {
-    stickyHeader: true, // Enable sticky header
+    stickyHeader: true,
     'data-size': 'md',
   },
   name: 'Sticky Header',
 };
 
-// --- With Form Elements ---
 export const WithFormElements: Story = {
   render: (args) => (
     <Table {...args}>
@@ -213,12 +204,11 @@ export const WithFormElements: Story = {
     </Table>
   ),
   args: {
-    'data-size': 'sm', // Smaller size often better with form elements
+    'data-size': 'sm',
   },
   name: 'With Form Elements',
 };
 
-// --- Sortable Example ---
 export const Sortable: Story = {
   render: (args) => {
     type SortDirection = 'ascending' | 'descending' | 'none';
@@ -242,8 +232,6 @@ export const Sortable: Story = {
         });
       }
       return sortableItems;
-    // sortableData is a module constant, so listing it says nothing: it can
-    // never change and mutating it would not re-render.
     }, [sortConfig]);
 
     const handleSort = (key: SortKey) => {
@@ -262,7 +250,7 @@ export const Sortable: Story = {
         <caption>Sortable Table</caption>
         <Table.Head>
           <Table.Row>
-            {/* Use onClick directly on HeaderCell */}
+            {/* A sortable HeaderCell renders its own button. */}
             <Table.HeaderCell
               sort={sortConfig.key === 'name' ? sortConfig.direction : 'none'}
               onClick={() => handleSort('name')}
@@ -307,7 +295,6 @@ export const Sortable: Story = {
   },
 };
 
-// --- Fixed Layout Example ---
 export const FixedTable: Story = {
   render: (args) => (
     <div style={{ overflowX: 'auto' }}>
@@ -338,7 +325,6 @@ export const FixedTable: Story = {
   name: 'Fixed Layout',
 };
 
-// --- With Border Example ---
 export const WithBorder: Story = {
   render: (args) => (
     <Table {...args}>
@@ -368,7 +354,6 @@ export const WithBorder: Story = {
   name: 'With Border',
 };
 
-// --- Numbers Right-Aligned Example ---
 export const Numbers: Story = {
   render: (args) => (
     <Table {...args}>
@@ -399,7 +384,6 @@ export const Numbers: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 const testActivityData = [
   { id: 1, aktivitet: 'Leksehjelp', by: 'Oslo', frivillige: 12 },
@@ -407,12 +391,6 @@ const testActivityData = [
   { id: 3, aktivitet: 'Hjelpekorps', by: 'Bergen', frivillige: 31 },
 ];
 
-/**
- * Tests sortable headers: clicking a sortable column header toggles aria-sort
- * between ascending and descending and actually reorders the rows. Switching
- * to another sortable column resets the first one, the non-sortable column is
- * unaffected, and sorting is keyboard-operable via the header button.
- */
 export const TestSortableColumns: Story = {
   name: 'Test: Sortable Columns',
   render: (args) => {
@@ -507,36 +485,28 @@ export const TestSortableColumns: Story = {
     const firstRowText = (cellIndex: number) =>
       within(getBodyRows()[0]!).getAllByRole('cell')[cellIndex]!.textContent;
 
-    // Initial state: sortable columns expose aria-sort="none", the
-    // non-sortable column has no aria-sort and no sort button
     expect(activityHeader).toHaveAttribute('aria-sort', 'none');
     expect(volunteersHeader).toHaveAttribute('aria-sort', 'none');
     expect(cityHeader).not.toHaveAttribute('aria-sort');
     expect(within(cityHeader).queryByRole('button')).not.toBeInTheDocument();
 
-    // Unsorted: rows in data order
     expect(firstRowText(0)).toBe('Leksehjelp');
 
-    // Click "Aktivitet" -> ascending, rows reorder alphabetically
     await userEvent.click(within(activityHeader).getByRole('button'));
     expect(activityHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(firstRowText(0)).toBe('Besøkstjeneste');
 
-    // Click again -> descending, first row changes
     await userEvent.click(within(activityHeader).getByRole('button'));
     expect(activityHeader).toHaveAttribute('aria-sort', 'descending');
     expect(firstRowText(0)).toBe('Leksehjelp');
 
-    // The non-sortable column is unaffected by sorting
     expect(cityHeader).not.toHaveAttribute('aria-sort');
 
-    // Click "Frivillige" -> numeric ascending sort, "Aktivitet" resets
     await userEvent.click(within(volunteersHeader).getByRole('button'));
     expect(volunteersHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(activityHeader).toHaveAttribute('aria-sort', 'none');
     expect(firstRowText(2)).toBe('12');
 
-    // Keyboard: Enter on the focused header button toggles to descending
     within(volunteersHeader).getByRole('button').focus();
     await userEvent.keyboard('{Enter}');
     expect(volunteersHeader).toHaveAttribute('aria-sort', 'descending');
@@ -545,11 +515,6 @@ export const TestSortableColumns: Story = {
   },
 };
 
-/**
- * Tests structural table semantics: the caption names the table, header cells
- * are exposed as columnheaders with scope="col", head/body/foot are rowgroups,
- * and rows/cells are exposed with the expected roles and content.
- */
 export const TestTableSemantics: Story = {
   name: 'Test: Table Semantics',
   render: (args) => (
@@ -585,24 +550,19 @@ export const TestTableSemantics: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Caption gives the table its accessible name
     const table = canvas.getByRole('table', { name: 'Medlemsoversikt' });
 
-    // thead, tbody and tfoot are all exposed as rowgroups
     const rowGroups = within(table).getAllByRole('rowgroup');
     expect(rowGroups).toHaveLength(3);
 
-    // Column headers with scope="col"
     const headers = within(table).getAllByRole('columnheader');
     expect(headers).toHaveLength(2);
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
     }
 
-    // 1 header row + 2 body rows + 1 footer row
     expect(within(table).getAllByRole('row')).toHaveLength(4);
 
-    // Body cells are exposed as cells with their content
     expect(
       within(table).getByRole('cell', { name: 'Kari Nordmann' }),
     ).toBeInTheDocument();

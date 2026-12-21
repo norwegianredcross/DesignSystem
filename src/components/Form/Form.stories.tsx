@@ -17,7 +17,7 @@ const meta: Meta<typeof Form> = {
   title: 'Components/Form',
   component: Form,
   tags: ['autodocs'],
-  // The examples post to /neste; in Storybook nothing is sent.
+  // Storybook must keep example submissions from navigating to /neste.
   decorators: [
     (Story) => (
       <div onSubmitCapture={(event) => event.preventDefault()}>
@@ -85,17 +85,15 @@ export const Default: Story = {
     const form = canvasElement.querySelector('form') as HTMLFormElement;
     await expect(getComputedStyle(form).display).toBe('grid');
 
-    // Fields and the error summary fill the column; the button keeps its own width.
     const summary = canvasElement.querySelector('.ds-error-summary') as HTMLElement;
     await expect(getComputedStyle(summary).justifySelf).toBe('stretch');
     const submit = canvas.getByRole('button', { name: 'Neste' });
     await expect(submit.getBoundingClientRect().width).toBeLessThan(form.getBoundingClientRect().width / 2);
 
-    // A label holding the «Valgfritt» tag spans the field, with the tag in the row.
     const label = canvasElement.querySelector('label:has(> .ds-tag)') as HTMLElement;
     await expect(getComputedStyle(label).display).toBe('flex');
 
-    // The back button is pulled out to the left so its arrow lines up with the title.
+    // The offset aligns the back arrow with the title.
     const back = canvas.getByRole('link', { name: 'Tilbake' });
     await expect(getComputedStyle(back).marginInlineStart).not.toBe('0px');
   },

@@ -20,25 +20,18 @@ export default defineConfig({
       },
     }),
   ],
-  // The docs app's public/ images have no place in the library dist — with
-  // files: ["dist/**"] they would otherwise ship to npm.
+  // npm ships everything in dist, so copying public would include Storybook images.
   publicDir: false,
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'ComponentLibrary',
       cssFileName: 'rk-designsystem',
-      // ESM-only: the UMD build advertised a require() path that never worked —
-      // the file sat in a "type": "module" package (Node parsed it as ESM), and
-      // Digdir's own CJS entry is broken too, so no CJS consumer could get
-      // through even with a correct file here.
+      // Node treats .js files in this package as ES modules. A UMD file cannot provide a CommonJS entry.
       formats: ['es'],
     },
     rollupOptions: {
-      // Prefix match, not exact match: subpath imports (date-fns/locale,
-      // @navikt/aksel-icons/…) must stay external too — an exact-string list
-      // silently bundled them, which preserveModules would surface as a
-      // dist/node_modules directory.
+      // Keep subpaths external or preserveModules emits dependencies under dist/node_modules.
       external: (id: string) =>
         [
           'react',
@@ -51,19 +44,11 @@ export default defineConfig({
           'embla-carousel-react',
         ].some((pkg) => id === pkg || id.startsWith(`${pkg}/`)),
       output: {
-        // Unbundled dist (one file per source module), mirroring upstream
-        // Digdir's `unbundle: true`: consumers' bundlers tree-shake on the
-        // module graph, so a Button-only app never pays for Donor, Carousel,
-        // the translations, or the Header/Footer CSS fallbacks.
+        // Preserve module boundaries so consumer bundlers can drop unused components.
         preserveModules: true,
         preserveModulesRoot: 'src',
         entryFileNames: '[name].js',
-        // Every emitted file is declared a client module, exactly like
-        // upstream Digdir. Next.js App Router then draws the server/client
-        // boundary itself — consumers import components directly in server
-        // components without writing 'use client' wrappers. (The flat bundle
-        // stripped directives, which made every import fail under the
-        // react-server condition.)
+        // Next.js needs a client boundary on each module so Server Components can import it directly.
         banner: "'use client';",
       },
     },

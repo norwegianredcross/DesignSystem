@@ -1,21 +1,5 @@
-# Ukentlig kanari for Digdir-avhengighetene, overført fra GitHubs
-# digdir-canary.yml.
-#
-# Peer-kontrakten er ^1.26.0, men lockfilen tester alltid nøyaktig én
-# versjon. Kanarien kjører hele testsuiten mot tre punkter:
-#
-#   minimum          gulvet i peer-spennet
-#   newest           nyeste versjon innenfor peer-spennet
-#   upstream-latest  Digdirs «latest» uansett spenn – informativ, blokkerer ikke
-#
-# Feiler «newest», har Digdir endret noe innenfor spennet som treffer oss
-# (mest utsatt: EXPERIMENTAL_Suggestion, re-eksportert som stabilt API). Da må
-# koden tilpasses eller spennet strammes inn før konsumentene treffer det
-# samme. Feiler «upstream-latest», er det ventet til spennet heves (for
-# eksempel en ny major); jobbsammendraget viser versjonen.
-#
-# Kanarien endrer aldri lockfilen og åpner ingen PR. Visuelle endringer i en
-# ny Digdir-versjon fanges i Renovates egen Digdir-PR, ikke her.
+# The lockfile covers only one Digdir version. Both ends of the peer range must pass.
+# If the newest supported version fails, adapt the code or narrow the range.
 
 trigger: none
 pr: none
@@ -36,8 +20,7 @@ parameters:
       - newest
       - upstream-latest
 
-# Organisasjonens delte pool. Aldri `vmImage:` – se rkdotno sin
-# azure-pipelines-skill.
+# Use the shared pool. Organization policy rules out vmImage.
 pool:
   name: mdp-prod-devopspool-azdo-shared-euw
 
@@ -52,8 +35,7 @@ jobs:
       - job: ${{ replace(leg, '-', '_') }}
         displayName: Digdir ${{ leg }}
         timeoutInMinutes: 45
-        # Det informative legget skal ikke gjøre den ukentlige kjøringen rød;
-        # et permanent rødt kryss blir ignorert.
+        # The latest upstream release may fall outside the supported range.
         continueOnError: ${{ eq(leg, 'upstream-latest') }}
         workspace:
           clean: all
@@ -71,10 +53,8 @@ jobs:
           - script: npm ci
             displayName: Installer avhengigheter
 
-          # --no-save: kanarien endrer aldri lockfilen, bare node_modules.
-          # designsystemet-types installeres i samme versjon som -react, ellers
-          # nester npm en ekstra kopi og fargeaugmenteringen mister effekt (se
-          # src/types.ts).
+          # Keep the lockfile intact and match designsystemet-types to designsystemet-react.
+          # A nested copy of the types breaks color augmentation in src/types.ts.
           - bash: |
               set -euo pipefail
               RANGE=$(node -p "require('./package.json').peerDependencies['@digdir/designsystemet-react']")
@@ -93,8 +73,7 @@ jobs:
                 "@digdir/designsystemet-react@${VERSION}" \
                 "@digdir/designsystemet-css@${VERSION}" \
                 "@digdir/designsystemet-types@${VERSION}"
-              # Ikke `npm ls`: legget installerer bevisst en annen versjon enn
-              # manifestet, og npm ls feiler på det. Les det som ligger på disk.
+              # npm ls fails on the deliberately different version, so read what is on disk.
               for pkg in designsystemet-react designsystemet-types designsystemet-css; do
                 INSTALLED=$(node -p "JSON.parse(require('fs').readFileSync('node_modules/@digdir/${pkg}/package.json','utf8')).version")
                 echo "@digdir/${pkg}: ${INSTALLED}"

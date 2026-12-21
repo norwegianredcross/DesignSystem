@@ -12,8 +12,7 @@
  * documentation never show different fonts.
  */
 
-/* In browsers that support these overrides, the metrics centre capitals in the
-   line box. Others (Safari, every browser on iOS) use the font's own metrics. */
+/* The metric overrides center capital letters in the line box where supported. */
 @font-face {
   font-family: 'Source Sans 3';
   font-style: normal;

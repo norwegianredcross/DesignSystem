@@ -11,7 +11,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// Real fragment navigation, which the Storybook test cannot do: the link must move focus on its own.
+// The skip link must move focus without JavaScript. The Storybook test prevents fragment navigation.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))(
   'SkipLink baseline: $name',
   { timeout: 30000 },
@@ -62,7 +62,6 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await server?.close();
     });
 
-    // SkipLink has no script of its own: the server HTML is what the browser navigates with.
     it('is the first tab stop and moves focus to main with native fragment navigation', async () => {
       context = await browser.newContext({ javaScriptEnabled: false });
       page = await context.newPage();
@@ -71,7 +70,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       const main = page.locator('#main-content');
 
       expect((await link.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
-      // WebKit only tabs to links with Alt held, as Safari does.
+      // WebKit requires Alt+Tab to reach links in this test.
       await page.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab');
       await expect.poll(() => link.evaluate((el) => el === document.activeElement)).toBe(true);
       expect((await link.boundingBox())?.width ?? 0).toBeGreaterThan(1);

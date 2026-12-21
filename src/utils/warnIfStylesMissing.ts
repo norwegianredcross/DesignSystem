@@ -1,4 +1,4 @@
-// Bundlers replace this expression; without one it throws and we treat it as dev.
+// Consumer bundlers replace process.env.NODE_ENV. A missing process global means development mode.
 declare const process: { env: Record<string, string | undefined> };
 
 let warned = false;

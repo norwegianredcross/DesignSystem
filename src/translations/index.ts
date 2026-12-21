@@ -1,11 +1,5 @@
-// Strings the LIBRARY components use, by UI language. Only the namespaces a
-// shipped component reads: Header, Footer, Carousel, DatePicker, DateInput.
-// The documentation prose that used to live here (home, design, code, ...)
-// moved to the docs platform (norwegianredcross/designportal) in September
-// 2026; the English texts are in git history should they be needed again.
-// useLanguageOptional in src/context/LanguageContext carries Norwegian
-// fallbacks for the same five namespaces, so a consumer without a
-// LanguageProvider still gets labels.
+// Keep component labels in sync with the Norwegian fallbacks in useLanguageOptional.
+// Documentation belongs in norwegianredcross/designportal.
 export const translations = {
   NO: {
     header: {

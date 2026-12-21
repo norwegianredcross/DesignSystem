@@ -6,11 +6,10 @@ import {
   Suggestion,
   SuggestionProps,
 } from './index';
-import { Field } from '../Field'; // Assuming Field is in ../Field
-import { Label } from '../Label'; // Assuming Label is in ../Label
-import { Spinner } from '../SpinnerLoader'; // Assuming Spinner is in ../SpinnerLoader
+import { Field } from '../Field';
+import { Label } from '../Label';
+import { Spinner } from '../SpinnerLoader';
 
-// Simple debounce hook
 const useDebounceCallback = (
   callback: (...args: any[]) => void,
   delay: number,
@@ -18,7 +17,6 @@ const useDebounceCallback = (
   const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // Cleanup on unmount
     return () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -52,12 +50,8 @@ const meta: Meta<typeof Suggestion> = {
           'A searchable "select" component, with support for single or multiple selections. Use when a standard <Select> is not sufficient.',
       },
     },
-    // WCAG-gaten er PÅ for Suggestion, men tre axe-regler er unntatt fordi
-    // bruddene ligger i Digdir sin EXPERIMENTAL_Suggestion-markup (input med
-    // role="combobox"/popovertarget og opsjoner utenfor listbox-forelder) og
-    // ikke kan rettes herfra. Alle andre regler (kontrast, navn, fokus …)
-    // håndheves fortsatt. Fjern unntakene når Digdir retter komponenten.
-    // Registrert som akseptert risiko i TESTING.md.
+    // Remove these axe exceptions when Digdir fixes the combobox attributes
+    // and places options inside the listbox. See TESTING.md.
     a11y: {
       config: {
         rules: [
@@ -89,7 +83,6 @@ const meta: Meta<typeof Suggestion> = {
       control: 'text',
       description: 'The name of the associated form control',
     },
-    // Hide complex props from the controls panel
     selected: { table: { disable: true } },
     defaultSelected: { table: { disable: true } },
     onSelectedChange: { table: { disable: true } },
@@ -103,14 +96,12 @@ export default meta;
 
 type Story = StoryObj<typeof Suggestion>;
 
-// Renamed this type to avoid collision with the component's internal 'SuggestionItem' type
 type StorySuggestionItem = {
   label: string;
   value: string;
   __new__?: boolean;
 };
 
-// --- Common Data ---
 const defaultOptions: StorySuggestionItem[] = [
   { label: 'Sogndal', value: 'sogndal' },
   { label: 'Oslo', value: 'oslo' },
@@ -119,20 +110,17 @@ const defaultOptions: StorySuggestionItem[] = [
   { label: 'Stavanger', value: 'stavanger' },
 ];
 
-// --- Default (Single Select) ---
 export const Default: Story = {
   render: (args) => {
     const [selected, setSelected] = useState<StorySuggestionItem | undefined>(
       undefined,
     );
     return (
-      // Fix: <Field> expects <Label> as a child, not a 'label' prop
       <Field>
         <Label>Velg en destinasjon</Label>
         <Suggestion
           {...args}
-          selected={selected as any} // FIX: Cast to 'any' to bypass broken types
-          // Fix: Add type guard and cast handler to 'any'
+          selected={selected as any}
           onSelectedChange={((item: unknown) => {
             if (!Array.isArray(item)) {
               setSelected(item as StorySuggestionItem);
@@ -146,7 +134,7 @@ export const Default: Story = {
             <Suggestion.Empty>Ingen treff</Suggestion.Empty>
             {defaultOptions.map((opt) => (
               <Suggestion.Option
-                key={opt.value} // Fix: 'key' is now correctly typed as string
+                key={opt.value}
                 label={opt.label}
                 value={opt.value}
               >
@@ -164,19 +152,17 @@ export const Default: Story = {
   },
 };
 
-// --- Multi-Select ---
 export const MultiSelect: Story = {
   render: (args) => {
     const [selected, setSelected] = useState<StorySuggestionItem[]>([
-      defaultOptions[1]!, // Pre-select 'Oslo'
+      defaultOptions[1]!,
     ]);
     return (
       <Field>
         <Label>Velg destinasjoner</Label>
         <Suggestion
           {...args}
-          selected={selected as any} // FIX: Cast to 'any' to bypass broken types
-          // Fix: Add type guard and cast handler to 'any'
+          selected={selected as any}
           onSelectedChange={((items: unknown) => {
             if (Array.isArray(items)) {
               setSelected(items as StorySuggestionItem[]);
@@ -190,7 +176,7 @@ export const MultiSelect: Story = {
             <Suggestion.Empty>Ingen treff</Suggestion.Empty>
             {defaultOptions.map((opt) => (
               <Suggestion.Option
-                key={opt.value} // Fix: 'key' is now correctly typed as string
+                key={opt.value}
                 label={opt.label}
                 value={opt.value}
               >
@@ -208,17 +194,14 @@ export const MultiSelect: Story = {
   name: 'Multi-Select',
 };
 
-// --- Creatable ---
 export const Creatable: Story = {
   render: (args) => {
     const [options, setOptions] = useState<StorySuggestionItem[]>(defaultOptions);
     const [selected, setSelected] = useState<StorySuggestionItem[]>([]);
 
     const handleSelectedChange = (items: StorySuggestionItem[]) => {
-      // Check if a new item was created
       const newItem = items.find((item) => (item as any).__new__);
       if (newItem) {
-        // Add the new item to the available options list
         const newOption = {
           label: newItem.label,
           value: newItem.value,
@@ -229,13 +212,11 @@ export const Creatable: Story = {
     };
 
     return (
-      // Fix: <Field> expects <Label> as a child, not a 'label' prop
       <Field>
         <Label>Velg eller lag destinasjoner</Label>
         <Suggestion
           {...args}
-          selected={selected as any} // FIX: Cast to 'any' to bypass broken types
-          // Fix: Add type guard and cast handler to 'any'
+          selected={selected as any}
           onSelectedChange={((items: unknown) => {
             if (Array.isArray(items)) {
               handleSelectedChange(items as StorySuggestionItem[]);
@@ -251,7 +232,7 @@ export const Creatable: Story = {
             </Suggestion.Empty>
             {options.map((opt) => (
               <Suggestion.Option
-                key={opt.value} // Fix: 'key' is now correctly typed as string
+                key={opt.value}
                 label={opt.label}
                 value={opt.value}
               >
@@ -269,7 +250,6 @@ export const Creatable: Story = {
   },
 };
 
-// --- Async Loading ---
 export const AsyncLoading: Story = {
   render: (args) => {
     const [value, setValue] = useState('');
@@ -281,7 +261,7 @@ export const AsyncLoading: Story = {
       try {
         const response = await fetch(api);
         if (!response.ok) {
-          setOptions([]); // Handle HTTP errors
+          setOptions([]);
           return;
         }
         const countries = await response.json();
@@ -290,30 +270,28 @@ export const AsyncLoading: Story = {
         );
       } catch (error) {
         console.error('Failed to fetch countries:', error);
-        setOptions([]); // Handle fetch errors
+        setOptions([]);
       }
     };
 
     const debounced = useDebounceCallback(apiCall, 500);
 
-    // onInput carries a FormEvent (Digdir's InputEventHandler); typing it as a
-    // ChangeEvent was wrong and TypeScript 5.9 finally rejects the mismatch.
+    // Digdir types onInput as a FormEvent handler.
     const handleInput = (event: FormEvent<HTMLInputElement>) => {
       const inputValue = event.currentTarget.value;
       setValue(inputValue);
-      setOptions(null); // Clear options on new input
+      setOptions(null);
       const trimmedValue = inputValue.trim();
       if (!trimmedValue) return;
       debounced(encodeURIComponent(trimmedValue));
     };
 
-    // FIX: Added handler to make component controlled
     const handleSelectedChange = (item: unknown) => {
       if (!Array.isArray(item) && item) {
         const selectedItem = item as StorySuggestionItem;
-        setValue(selectedItem.label); // Set input value to the selected item
-        setSelected(selectedItem); // Set selected state
-        setOptions(null); // Clear options list
+        setValue(selectedItem.label);
+        setSelected(selectedItem);
+        setOptions(null);
       }
     };
 
@@ -322,8 +300,8 @@ export const AsyncLoading: Story = {
         <Label>Search for countries (in english)</Label>
         <Suggestion
           {...args}
-          selected={selected as any} // FIX: Cast to 'any' to bypass broken types
-          onSelectedChange={handleSelectedChange as any} // FIX: Cast handler to 'any'
+          selected={selected as any}
+          onSelectedChange={handleSelectedChange as any}
         >
           <Suggestion.Input onInput={handleInput} value={value} />
           <Suggestion.Clear />
@@ -356,26 +334,23 @@ export const AsyncLoading: Story = {
     );
   },
   args: {
-    // We set filter to false because we are providing our own list of options
+    // The API already filters the results.
     filter: false,
   },
   name: 'Async Loading',
 };
 
-// --- No Filter ---
 export const NoFilter: Story = {
   render: (args) => {
     const [selected, setSelected] = useState<StorySuggestionItem | undefined>(
       undefined,
     );
     return (
-      // Fix: <Field> expects <Label> as a child, not a 'label' prop
       <Field>
         <Label>Velg en destinasjon (viser alltid alle)</Label>
         <Suggestion
           {...args}
-          selected={selected as any} // FIX: Cast to 'any' to bypass broken types
-          // Fix: Add type guard and cast handler to 'any'
+          selected={selected as any}
           onSelectedChange={((item: unknown) => {
             if (!Array.isArray(item)) {
               setSelected(item as StorySuggestionItem);
@@ -389,7 +364,7 @@ export const NoFilter: Story = {
             <Suggestion.Empty>Listen er tom</Suggestion.Empty>
             {defaultOptions.map((opt) => (
               <Suggestion.Option
-                key={opt.value} // Fix: 'key' is now correctly typed as string
+                key={opt.value}
                 label={opt.label}
                 value={opt.value}
               >
@@ -407,18 +382,15 @@ export const NoFilter: Story = {
   name: 'No Filter',
 };
 
-// --- INTERACTION TESTS ---
 
-// The fixture owns the wording and selected-item markup; Digdir may change its defaults.
-// Set both aria-label (1.21) and data-sr-clear (1.22's screen-reader text setting).
+// Digdir 1.21 reads the clear button label from aria-label and 1.22 uses data-sr-clear.
 const clearSelectionLabel = 'Fjern valgt destinasjon';
 const renderSelectedDestination = ({ label, value }: StorySuggestionItem) => (
   <span data-testid="selected-destination" data-value={value}>{label}</span>
 );
 
-/** Controlled single-select fixture with forwarded selection callbacks. */
 const SingleSelectTestRender = (args: SuggestionProps) => {
-  // null is an empty controlled selection; undefined switches to uncontrolled.
+  // Use null for an empty selection because undefined switches to uncontrolled mode.
   const [selected, setSelected] = useState<StorySuggestionItem | null>(null);
   return (
     <form onSubmit={(event) => event.preventDefault()}>
@@ -465,7 +437,7 @@ const MultiSelectTestRender = ({
         <Suggestion
           {...args}
           multiple
-          // Both regression modes start empty, regardless of Storybook args.
+          // Both controlled and uncontrolled stories must start empty regardless of args.
           defaultSelected={undefined}
           selected={controlled ? selected : undefined}
           renderSelected={renderSelectedDestination}
@@ -500,7 +472,6 @@ const findVisibleSuggestionOption = async (canvasElement: HTMLElement, label: st
     return option;
   });
 
-// Verify rendered and submitted state, not just callbacks.
 const expectSuggestionSelection = (canvasElement: HTMLElement, name: string, values: string[]) => {
   const selectedValues = within(canvasElement).queryAllByTestId('selected-destination')
     .map((el) => el.getAttribute('data-value'));
@@ -510,40 +481,29 @@ const expectSuggestionSelection = (canvasElement: HTMLElement, name: string, val
   expect(new FormData(form!).getAll(name)).toEqual(values);
 };
 
-/** Wait for the async label/field wiring, then return the combobox input. */
-// By role, not by label text: since Digdir 1.21 the listbox carries the
-// field's label as well, so getByLabelText resolves to two elements.
+// Digdir links labels asynchronously. The combobox and listbox share a label,
+// so a label query alone matches both.
 const findSuggestionInput = async (canvas: ReturnType<typeof within>) =>
   await waitFor(() => canvas.getByRole('combobox', { name: 'Velg en destinasjon' }));
 
-/**
- * Tests combobox ARIA wiring on the input: role, aria-autocomplete,
- * aria-controls pointing at the listbox, and expanded state when opened.
- */
 export const TestComboboxAria: Story = {
   name: 'Test: Combobox Aria Attributes',
   render: SingleSelectTestRender,
   args: { onSelectedChange: fn() as any },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Semantics, not Digdir's wiring: the field IS a combobox (that is how
-    // findSuggestionInput finds it), it controls a listbox, and opening it
-    // is reflected in aria-expanded. Which element carries which attribute,
-    // and when the web component upgrades it, is Digdir's business.
     const input = await findSuggestionInput(canvas);
-    // Single-select only: in `multiple` mode the hidden <select multiple>
-    // is a second listbox, so this lookup would be ambiguous there.
+    // This query only works for single select. The hidden multi-select adds a second listbox.
     const list = await canvas.findByRole('listbox', { hidden: true });
 
-    // Native popover state needs real focus/key events in the browser test.
-    // Keep the story playable in Storybook, where Vitest's provider is absent.
+    // The native popover needs real browser events in tests.
+    // Storybook runs without Vitest's browser provider.
     const interactions = import.meta.env.MODE === 'test'
       ? (await import('vitest/browser')).userEvent
       : userEvent;
     await interactions.click(input);
     await interactions.keyboard('{ArrowDown}');
-    // The web component opens the popover asynchronously; under a full
-    // parallel suite run the default 1 s wait is occasionally too short.
+    // In parallel runs the popover can take more than a second to open.
     await waitFor(
       () => {
         expect(input).toHaveAttribute('aria-controls', list.id);
@@ -555,9 +515,6 @@ export const TestComboboxAria: Story = {
   },
 };
 
-/**
- * Tests that typing filters the option list to matching entries.
- */
 export const TestFilterOnTyping: Story = {
   name: 'Test: Typing Filters Options',
   render: SingleSelectTestRender,
@@ -568,7 +525,6 @@ export const TestFilterOnTyping: Story = {
 
     await userEvent.click(input);
 
-    // Check what users can reach, independent of the tags or hiding attributes.
     await waitFor(() => {
       expect(canvas.getAllByRole('option')).toHaveLength(defaultOptions.length);
       for (const { label } of defaultOptions) {
@@ -576,7 +532,6 @@ export const TestFilterOnTyping: Story = {
       }
     });
 
-    // Typing narrows the list down to the single match ("Bergen")
     await userEvent.type(input, 'berg');
     await waitFor(() => {
       expect(canvas.getAllByRole('option')).toHaveLength(1);
@@ -586,10 +541,6 @@ export const TestFilterOnTyping: Story = {
   },
 };
 
-/**
- * Tests full keyboard flow: type to filter, ArrowDown to move focus into the
- * list, Enter to select. Selection fills the input and fires the callback.
- */
 export const TestKeyboardSelection: Story = {
   name: 'Test: Keyboard Selection',
   render: SingleSelectTestRender,
@@ -601,9 +552,7 @@ export const TestKeyboardSelection: Story = {
     await userEvent.click(input);
     await userEvent.type(input, 'osl');
 
-    // ArrowDown makes the first visible option the active descendant. Focus
-    // stays in the combobox (the WAI-ARIA combobox pattern); asserting on
-    // document.activeElement was asserting Digdir's pre-1.21 internals.
+    // Focus stays on the combobox while aria-activedescendant identifies the active option.
     await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => {
       const activeId = input.getAttribute('aria-activedescendant');
@@ -613,7 +562,6 @@ export const TestKeyboardSelection: Story = {
       expect(active?.textContent).toBe('Oslo');
     });
 
-    // Enter selects the focused option
     await userEvent.keyboard('{Enter}');
     await waitFor(() => {
       expect(args.onSelectedChange).toHaveBeenLastCalledWith({
@@ -625,10 +573,6 @@ export const TestKeyboardSelection: Story = {
   },
 };
 
-/**
- * Tests selection with the mouse: clicking an option fills the input,
- * fires the callback, and closes the list.
- */
 export const TestMouseSelection: Story = {
   name: 'Test: Mouse Selection',
   render: SingleSelectTestRender,
@@ -655,9 +599,6 @@ export const TestMouseSelection: Story = {
   },
 };
 
-/**
- * Tests that Escape closes the suggestion list without selecting anything.
- */
 export const TestEscapeClosesList: Story = {
   name: 'Test: Escape Closes List',
   render: SingleSelectTestRender,
@@ -677,16 +618,12 @@ export const TestEscapeClosesList: Story = {
     await waitFor(() => {
       expect(list).not.toBeVisible();
     });
-    // Known issue #24: aria-expanded stays "true" on desktop even when the
-    // list is closed (upstream u-datalist behavior).
+    // On desktop, u-datalist leaves aria-expanded true after Escape closes the list.
     expect(args.onSelectedChange).not.toHaveBeenCalled();
     expect(input).toHaveValue('');
   },
 };
 
-/**
- * Negative test: input with no matches shows the empty state option.
- */
 export const TestEmptyState: Story = {
   name: 'Test: Empty State',
   render: SingleSelectTestRender,
@@ -698,7 +635,6 @@ export const TestEmptyState: Story = {
     await userEvent.click(input);
     await userEvent.type(input, 'finnes-ikke');
 
-    // All options are filtered out — the Empty option is rendered instead
     const empty = await waitFor(() => canvas.getByText('Ingen treff'));
     expect(empty).toBeVisible();
     await waitFor(() => {
@@ -709,10 +645,6 @@ export const TestEmptyState: Story = {
   },
 };
 
-/**
- * Tests the clear button: after a selection it empties the input,
- * deselects the item (callback receives null), and refocuses the input.
- */
 export const TestClearSelection: Story = {
   name: 'Test: Clear Selection',
   render: SingleSelectTestRender,
@@ -721,7 +653,6 @@ export const TestClearSelection: Story = {
     const canvas = within(canvasElement);
     const input = await findSuggestionInput(canvas);
 
-    // Select "Sogndal" first
     await userEvent.click(input);
     await userEvent.type(input, 'sogn');
     const sogndal = await findVisibleSuggestionOption(canvasElement, 'Sogndal');
@@ -732,17 +663,15 @@ export const TestClearSelection: Story = {
       expectSuggestionSelection(canvasElement, 'test-destination', ['sogndal']);
     });
 
-    // Find the clear control by its accessible name.
     const clearButton = await canvas.findByRole('button', { name: clearSelectionLabel });
     await userEvent.click(clearButton);
 
-    // The input is emptied and refocused immediately...
     await waitFor(() => {
       expect(input).toHaveValue('');
     });
     expect(input).toHaveFocus();
 
-    // Deselection is committed on blur, not per keystroke.
+    // The component commits the cleared selection on blur.
     await userEvent.tab();
     await waitFor(() => {
       expect(args.onSelectedChange).toHaveBeenLastCalledWith(null);
@@ -757,7 +686,6 @@ export const TestClearSelection: Story = {
   },
 };
 
-/** Verify accumulated selections, chips, and submitted values. */
 export const TestMultiSelect: Story = {
   name: 'Test: Multi-Select Interaction',
   render: (args) => <MultiSelectTestRender {...args} />,
@@ -811,7 +739,7 @@ export const TestMultiSelectPreservesQuery: Story = {
       expectSuggestionSelection(canvasElement, 'test-multi-destination', ['oslo']);
     });
 
-    // Preserve the query, not the chosen option's value; another match stays usable.
+    // Keeping the query lets users select another match without retyping it.
     await userEvent.click(input);
     await userEvent.click(await findVisibleSuggestionOption(canvasElement, 'Trondheim'));
     await waitFor(() => {

@@ -1,4 +1,3 @@
-// src/components/Breadcrumbs/Breadcrumbs.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, waitFor } from 'storybook/test';
 import {
@@ -38,7 +37,6 @@ export default meta;
 
 type Story = StoryObj<typeof Breadcrumbs>;
 
-// --- Example Only Back Button ---
 export const OnlyBackButton: Story = {
   name: 'Example Only Back Button', 
   render: (args) => (
@@ -50,7 +48,6 @@ export const OnlyBackButton: Story = {
   ),
 };
 
-// --- Example Only Path ---
 export const OnlyPath: Story = {
   name: 'Example Only Path', 
   render: (args) => (
@@ -76,7 +73,6 @@ export const OnlyPath: Story = {
   },
 };
 
-// --- Example Back Button and Path ---
 export const BackAndPath: Story = {
   name: 'Example Back Button and Path', 
   render: (args) => (
@@ -105,7 +101,6 @@ export const BackAndPath: Story = {
   },
 };
 
-// --- Example Custom Size and Color ---
 export const LargeOcean: Story = {
   name: 'Example Custom Size and Color', 
   render: (args) => (
@@ -130,14 +125,7 @@ export const LargeOcean: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests the breadcrumb trail semantics set up by the ds-breadcrumbs element:
- * it becomes a navigation landmark named by aria-label, the trail is an
- * ordered list of links with real hrefs, and only the last (current) link is
- * marked with aria-current="page".
- */
 export const TestPathSemantics: Story = {
   name: 'Test: Path Semantics And Current Page',
   render: (args) => (
@@ -163,17 +151,15 @@ export const TestPathSemantics: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The custom element upgrades itself to a named navigation landmark
+    // The navigation role appears when the custom element upgrades.
     const nav = await waitFor(() =>
       canvas.getByRole('navigation', { name: 'Du er her:' }),
     );
 
-    // The trail is an ordered list of three items
     const list = within(nav).getByRole('list');
     expect(list.tagName).toBe('OL');
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
 
-    // Each crumb is a real link with its href
     const home = canvas.getByRole('link', { name: 'Forsiden' });
     const activities = canvas.getByRole('link', { name: 'Aktiviteter' });
     const current = canvas.getByRole('link', { name: 'Besøkstjenesten' });
@@ -181,21 +167,12 @@ export const TestPathSemantics: Story = {
     expect(activities).toHaveAttribute('href', '/aktiviteter');
     expect(current).toHaveAttribute('href', '/aktiviteter/besokstjenesten');
 
-    // Only the last link is marked as the current page
     await waitFor(() => expect(current).toHaveAttribute('aria-current', 'page'));
     expect(home).not.toHaveAttribute('aria-current');
     expect(activities).not.toHaveAttribute('aria-current');
   },
 };
 
-/**
- * Tests the combined variant with a back button in front of the trail. The
- * design is responsive: on viewports >= 650px the trail list is shown and the
- * back link is hidden with CSS; below 650px it is the other way around. The
- * tests run on a desktop viewport, so the back link is present in the DOM
- * (with aria-label and href intact) but not visible, and aria-current lands
- * on the last trail link - never on the back link.
- */
 export const TestBackButtonAndPath: Story = {
   name: 'Test: Back Button And Path',
   render: (args) => (
@@ -224,15 +201,13 @@ export const TestBackButtonAndPath: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Landmark is present since the trail list is rendered
     await waitFor(() =>
       expect(
         canvas.getByRole('navigation', { name: 'Du er her:' }),
       ).toBeInTheDocument(),
     );
 
-    // The back link keeps its aria-label and href, but is CSS-hidden on
-    // desktop viewports where the full trail is shown instead
+    // At 650px and above, CSS hides the back link when the full trail is present.
     const backLink = canvasElement.querySelector(
       '.ds-breadcrumbs > a',
     ) as HTMLAnchorElement;
@@ -240,18 +215,12 @@ export const TestBackButtonAndPath: Story = {
     expect(backLink).toHaveAttribute('href', '/aktiviteter');
     expect(backLink).not.toBeVisible();
 
-    // aria-current lands on the last trail link, never on the back link
     const current = canvas.getByRole('link', { name: 'Leksehjelp' });
     await waitFor(() => expect(current).toHaveAttribute('aria-current', 'page'));
     expect(backLink).not.toHaveAttribute('aria-current');
   },
 };
 
-/**
- * Tests the back-button-only variant: with no trail list, the ds-breadcrumbs
- * element intentionally does NOT expose a navigation landmark (upstream
- * behavior in designsystemet-web) - only the named back link itself remains.
- */
 export const TestBackButtonOnly: Story = {
   name: 'Test: Back Button Only Variant',
   render: (args) => (
@@ -267,14 +236,11 @@ export const TestBackButtonOnly: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The back link is accessible with name and href
     const backLink = canvas.getByRole('link', { name: 'Tilbake til aktiviteter' });
     expect(backLink).toHaveAttribute('href', '/aktiviteter');
     expect(backLink).not.toHaveAttribute('aria-current');
 
-    // Without a trail list, ds-breadcrumbs removes the navigation role and
-    // aria-label from the wrapper (upstream designsystemet-web behavior:
-    // a lone back button is not announced as a nav landmark)
+    // Digdir omits the navigation landmark for a lone back link.
     const wrapper = canvasElement.querySelector('.ds-breadcrumbs') as HTMLElement;
     await waitFor(() => expect(wrapper).not.toHaveAttribute('role'));
     expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();

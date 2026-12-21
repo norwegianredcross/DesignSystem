@@ -10,7 +10,6 @@
   padding-top: var(--ds-size-2, 8px);
 }
 
-/* Tabs wrapper — force tabs to fill 50/50 */
 .rk-donor__tabs-wrapper {
   width: 100%;
   overflow: hidden;
@@ -31,7 +30,6 @@
   white-space: nowrap;
 }
 
-/* Content area below tabs */
 .rk-donor__content {
   display: flex;
   flex-direction: column;
@@ -43,7 +41,6 @@
   box-sizing: border-box;
 }
 
-/* Amount selection section */
 .rk-donor__amount-section {
   display: flex;
   flex-direction: column;
@@ -76,7 +73,6 @@
   width: 100%;
 }
 
-/* Impact message row */
 .rk-donor__impact-row {
   display: flex;
   gap: var(--ds-size-3, 12px);
@@ -113,7 +109,6 @@
   font-weight: var(--ds-font-weight-semibold, 600);
 }
 
-/* Actions section (Vipps + avtalegiro) */
 .rk-donor__actions-section {
   display: flex;
   flex-direction: column;
@@ -123,8 +118,7 @@
   width: 296px;
 }
 
-/* Vipps button */
-/* Vipps' brand colours, which have no token */
+/* The design tokens do not include Vipps brand colors. */
 .rk-donor__vipps-button {
   --rk-donor-vipps-color: #ff5b24;
   --rk-donor-vipps-text-color: #ffffff;
@@ -186,12 +180,10 @@
   height: 16px;
 }
 
-/* Avtalegiro link */
 .rk-donor__avtalegiro-link {
   text-align: center;
 }
 
-/* Heart icon in monthly tab */
 .rk-donor__tab-heart-icon {
   display: inline-flex;
   align-items: center;
@@ -221,7 +213,7 @@
   }
 }
 
-/* The panel is only a semantic container — layout is owned by .rk-donor__content */
+/* The content provides the layout so the tab panel needs no extra spacing. */
 .rk-donor__tab-panel {
   width: 100%;
   padding: 0;

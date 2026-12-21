@@ -10,7 +10,7 @@ export function createHtmlStory(htmlContent: string, options?: Record<string, un
   };
   
   story.parameters = {
-    htmlSource: htmlContent, // Lagre HTML-kilde for faneark-velgeren
+    htmlSource: htmlContent, // The tab selector reads the original HTML here.
     docs: {
       source: {
         code: htmlContent,

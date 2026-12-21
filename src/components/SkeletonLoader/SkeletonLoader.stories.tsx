@@ -1,8 +1,6 @@
-// src/components/Skeleton/Skeleton.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { SkeletonLoader, SkeletonProps } from './index'; // Import the main Skeleton component
-// Import components for context/examples
+import { SkeletonLoader, SkeletonProps } from './index';
 import { Heading, Paragraph } from '@digdir/designsystemet-react';
 
 const meta: Meta<typeof SkeletonLoader> = {
@@ -18,7 +16,6 @@ const meta: Meta<typeof SkeletonLoader> = {
     },
   },
   argTypes: {
-    // Props directly available on DigDirSkeletonProps
     width: {
       control: 'text',
       description: 'The width of the component (e.g., "100px", "50%", 200)',
@@ -54,7 +51,6 @@ export default meta;
 
 type Story = StoryObj<typeof SkeletonLoader>;
 
-// --- Basic Rectangle ---
 export const BasicRectangle: Story = {
   name: 'Basic Rectangle',
   args: {
@@ -64,7 +60,6 @@ export const BasicRectangle: Story = {
   },
 };
 
-// --- Variants Side-by-Side ---
 export const Variants: Story = {
   name: 'Variants',
   render: () => (
@@ -78,7 +73,6 @@ export const Variants: Story = {
   ),
 };
 
-// --- Composed Layout ---
 export const ComposedLayout: Story = {
   name: 'Composed Layout',
   render: () => (
@@ -93,11 +87,7 @@ export const ComposedLayout: Story = {
         }}
       >
         <SkeletonLoader variant="circle" width="30px" height="30px" />
-        {/* The heading only exists to give the skeleton a heading's font
-            size while loading. It has no text, so it must not appear in
-            the accessibility tree: a screen reader would announce an
-            empty level-3 heading and axe flags the level jump
-            (heading-order). aria-hidden removes both problems. */}
+        {/* Hide the empty heading from screen readers. It only sets the skeleton's font size. */}
         <Heading level={3} data-size="md" aria-hidden>
           <SkeletonLoader variant="text" width={14} />
         </Heading>
@@ -107,11 +97,10 @@ export const ComposedLayout: Story = {
   ),
 };
 
-// --- Example 4: Sized by Children ---
 export const SizedByChildren: Story = {
   name: 'Sized By Children',
   render: (args) => (
-    // asChild makes the div the skeleton, so it can hold paragraphs; the content is hidden from screen readers.
+    // Use a div so the skeleton can contain paragraphs without exposing them to screen readers.
     <SkeletonLoader variant={args.variant} asChild>
       <div>
         <Paragraph>
@@ -129,7 +118,6 @@ export const SizedByChildren: Story = {
   },
 };
 
-// --- Mimicking Text Content ---
 export const MimickingText: Story = {
   name: 'Mimicking Text Content',
   render: () => (
@@ -142,8 +130,7 @@ export const MimickingText: Story = {
         </Paragraph>
       </div>
       <div style={{ flex: '1 1 200px' }}>
-        {/* Placeholder heading: sizing only, no text - hidden from the
-            accessibility tree (see Composed Layout). */}
+        {/* The empty heading sets the font size and must stay hidden from screen readers. */}
         <Heading level={2} data-size="xs" aria-hidden>
           <SkeletonLoader variant="text" width={10} />
         </Heading>
@@ -155,7 +142,6 @@ export const MimickingText: Story = {
   ),
 };
 
-// --- Text Variant Sized by Approximate Character Width ---
 export const TextWithCharacters: Story = {
   name: 'Text (Width as Character Count)',
   render: (args) => (
@@ -172,7 +158,6 @@ export const TextWithCharacters: Story = {
 };
 
 
-// --- Example using asChild with Heading ---
 export const AsChildHeading: Story = {
  render: (args) => (
     <SkeletonLoader {...args}>

@@ -1,6 +1,4 @@
-// Checks the built llms.txt: every link resolves inside the package, every component folder has a file, every
-// export is named,
-// and npm pack ships all of it. Needs `npm run build` first.
+// Run the build first so these checks cover the files npm ships.
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -39,7 +37,7 @@ test('links between the llms files are relative and resolve inside dist/', () =>
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8');
     for (const [, url] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
-      // An absolute link to an llms file only works once that version is on the CDN, and points to its build.
+      // Absolute CDN links can point to a different build and fail before publication.
       assert.doesNotMatch(url, new RegExp(`^https?://.*${pkg.name}[^/]*/dist/llms`), `${file}: ${url} is absolute`);
       if (!/^(https?:|mailto:|#)/.test(url)) {
         const [rel, anchor] = url.split('#');
@@ -110,7 +108,6 @@ test('every deprecated export and member in the published types has its note, wi
 
 test('the hand-kept list of deprecated exports, and their compound members, all have a note', () => {
   const text = llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  // DialogTrigger is also Dialog.Trigger, SearchButton also Search.Button.
   const members = DEPRECATED.map((n) => n.match(/^(Dialog|Dropdown|Popover|Search)(\w+)$/)).filter(Boolean).map(([, a, b]) => `${a}.${b}`);
   for (const name of [...DEPRECATED, ...members]) {
     assert.match(text, new RegExp(`^> \\*\\*Deprecated: \`${name.replace('.', '\\.')}\`\\.\\*\\* \\S`, 'm'), name);
@@ -119,7 +116,7 @@ test('the hand-kept list of deprecated exports, and their compound members, all 
 
 test('deprecation notes keep the replacement the types give', () => {
   const text = llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  // Written out by hand from src: a multi-line JSDoc, a compound member, a re-export and a {@link}.
+  // These cases come directly from source to keep expectations independent of the generator.
   const expected = [
     ['EXPERIMENTAL_AvatarStack', 'Use `AvatarStack`.'],
     ['Dialog.Trigger', '`commandfor` set to the dialog\'s `id`'],
@@ -167,7 +164,7 @@ test('every export in src/index.ts is named in the llms files', () => {
   assert.deepEqual(missing, [], `exports not named in any llms file: ${missing.join(', ')}`);
 });
 
-// Nkom keeps 68 05 00 00–68 05 99 99 free for fiction; any other number may reach a real person.
+// Nkom reserves 68 05 00 00–68 05 99 99 for fiction. Other numbers may reach real people.
 test('every phone number in the examples is in the fictional 6805 range', () => {
   const sep = '[ .\u00a0-]';
   const phone = new RegExp(
@@ -209,10 +206,9 @@ test('components.md says what every component is for, and lists every deprecated
     const row = [`- \`${name}\``, `- [${name}]`];
     assert.ok(deprecatedRows.some((l) => row.some((start) => l.startsWith(start))), `${name} has no row in the deprecated list`);
   }
-  // Deprecated exports are only in that list, not with the components to use.
+  // Deprecated exports belong only in the deprecation list.
   const stable = text.split('\n## ')[0];
   for (const name of DEPRECATED) assert.doesNotMatch(stable, new RegExp(`\\[${name}\\]`), `${name} is listed as stable`);
-  // Every data-color value the source marks deprecated.
   const values = section('Deprecated prop values, do not use');
   for (const c of readComponentProps().values()) {
     for (const p of c.props ?? []) {
@@ -234,7 +230,7 @@ test('the front matter of every component file is plain YAML', () => {
   for (const file of llmsFiles().filter((f) => f.includes('/components/'))) {
     const [, front] = fs.readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n/) ?? [];
     assert.ok(front, `${file}: no front matter`);
-    // A plain scalar may not start with @ or another YAML indicator, so anything else is quoted.
+    // YAML indicators such as @ cannot start a plain scalar.
     for (const line of front.split('\n')) assert.match(line, /^[a-z]+: (?:[\w.-]+|"[^"\\]*")$/, `${file}: ${line}`);
   }
 });
@@ -267,7 +263,6 @@ test('the plain-HTML notes cover the names and landmarks the JavaScript adds', (
 });
 
 test('no section heading is left empty', () => {
-  // A ## to #### heading followed, past blank lines and rules, by a heading of its level or higher, or by nothing.
   for (const file of llmsFiles()) {
     const lines = fs.readFileSync(file, 'utf8').replace(/^```[\s\S]*?^```/gm, 'code').split('\n');
     const level = (l) => l.match(/^(#{1,6}) /)?.[1].length;
@@ -319,8 +314,7 @@ test('the required select with an error keeps its placeholder selected', () => {
   assert.deepEqual(selectedOptions(select), ['<option value="" disabled="" selected="">'], select);
 });
 
-// Every public name in src/index.ts, read with the TypeScript parser (aliases, inline exports and `export *` too),
-// not with the generator's own pattern.
+// Use the TypeScript parser so the check can catch exports missed by the generator's pattern.
 const indexNames = () => {
   const source = ts.createSourceFile('index.ts', fs.readFileSync('src/index.ts', 'utf8'), ts.ScriptTarget.Latest);
   return source.statements.flatMap((s) => {
@@ -360,7 +354,6 @@ test('the by-file list in components.md names every export once', () => {
 
 test('every stable component in components.md says what it is for', () => {
   const rows = fs.readFileSync('dist/llms/components.md', 'utf8').split('\n## ')[0].split('\n').filter((l) => l.startsWith('- ['));
-  // Every component file whose front matter says stable has a row with a purpose.
   const stable = fs
     .readdirSync('dist/llms/components')
     .filter((f) => /^status: stable$/m.test(fs.readFileSync(`dist/llms/components/${f}`, 'utf8')));
@@ -373,16 +366,16 @@ test('every stable component in components.md says what it is for', () => {
 
 test('props the published types require are in the tables (known cases)', () => {
   const table = (file, name) => fs.readFileSync(`dist/llms/components/${file}.md`, 'utf8').split(`## Props: ${name}\n`)[1]?.split('\n## ')[0] ?? '';
-  // Each of these fails to compile without the prop (TS2741).
+  // Omitting any of these props produces TS2741.
   assert.match(table('breadcrumbs', 'BreadcrumbsLink'), /^\| `children` \(required\)/m);
   assert.match(table('error-summary', 'ErrorSummaryLink'), /^\| `children` \(required\)/m);
-  // DateInput styles three elements: the outer wrapper's className must not go missing.
+  // DateInput needs a separate className for its outer wrapper.
   assert.match(table('date-input', 'DateInput'), /^\| `className` \|/m);
-  // <Spinner /> fails to compile (TS2322): it needs a name or aria-hidden.
+  // Spinner requires an accessible name or aria-hidden.
   assert.match(table('spinner-loader', 'Spinner'), /^One of these is required: `aria-label`, `aria-hidden`\.$/m);
-  // Avatar takes a name, a tooltip or aria-hidden (Digdir's AriaAttributes union).
+  // Digdir's AriaAttributes union also lets a tooltip name an Avatar.
   assert.match(table('avatar', 'Avatar'), /^One of these is required: `aria-label`, `data-tooltip`, `aria-hidden=\{true\}`\.$/m);
-  // Suggestion's multiple and defaultSelected, Textfield's multiline and counter: some props only go together.
+  // Some prop combinations are valid only for specific variants.
   assert.match(table('suggestion', 'Suggestion'), /^The props of `Suggestion` are a union of 2 forms, so some only go together\./m);
   assert.match(table('textfield', 'Textfield'), /^The props of `Textfield` are a union of 6 forms, so some only go together\./m);
 });
@@ -404,7 +397,7 @@ test('every required prop in the published types is in the props table', () => {
 });
 
 test('the props tables agree with an independent reading of the published types', () => {
-  // Straight from the checker, not through publishedProps: a prop every form of the props type requires.
+  // Read required props independently of publishedProps so both paths cannot share a parsing error.
   const program = ts.createProgram([pkg.types], { strict: true, skipLibCheck: true });
   const checker = program.getTypeChecker();
   const mod = checker.getSymbolAtLocation(program.getSourceFile(pkg.types));
@@ -431,25 +424,22 @@ test('the props tables agree with an independent reading of the published types'
       checked.push(`${sym.name}.${p.name}`);
     }
   }
-  // Required in the source, so a reading that finds none of them is broken.
+  // Known required props guard against an empty result passing the check.
   for (const known of ['Heading.level', 'SkipLink.href', 'Tooltip.content']) assert.ok(checked.includes(known), `${known} was not read`);
 });
 
 test('the plain-HTML notes for breadcrumbs and the error summary cover what the JavaScript adds', () => {
   const read = (n) => fs.readFileSync(`dist/llms/components/${n}.md`, 'utf8');
-  // One sentence per variant, each checked on its own.
   const breadcrumbs = (read('breadcrumbs').match(/^- Breadcrumbs: .*$/m)?.[0] ?? '').split(/(?<=\.) (?=With )/);
   const variant = (start) => breadcrumbs.find((s) => s.startsWith(start)) ?? '';
   assert.match(variant('With a list of links only'), /add `role="navigation"`.*keep its `aria-label`.*`aria-current="page"` on the last link in the list/);
   assert.match(breadcrumbs[0], /on `<ds-breadcrumbs>`; the back link keeps its own `aria-label`/);
   assert.match(variant('With only a back link'), /leave out `role` and `aria-label` on `<ds-breadcrumbs>`, and `aria-current`/);
   assert.match(variant('With both'), /hides the list below 650px.*leave them out there too \(remove the `aria-label`.*keep `aria-current="page"` on the last link in the list/);
-  // The back-link-only example follows the note: no aria-label on the wrapper, the back link keeps its own.
   const backOnly = read('breadcrumbs').split('### Kun tilbake-knapp')[1]?.match(/```html\n([\s\S]*?)```/)?.[1] ?? '';
   assert.match(backOnly, /^<ds-breadcrumbs class="ds-breadcrumbs">\n<a class="ds-link" aria-label="Tilbake til nivå 3"/);
   for (const file of ['error-summary', 'form']) {
     assert.match(read(file), /^- Error summary: it does not take focus.*`role="group"`.*an `id` on its heading and `aria-labelledby` pointing to it/m, file);
-    // ...and every summary in the HTML has them.
     const htmlBlocks = [...read(file).matchAll(/^```html\n([\s\S]*?)^```/gm)].map((m) => m[1]).join('\n');
     for (const [summary] of htmlBlocks.matchAll(/<ds-error-summary\b[^>]*>[\s\S]*?<\/ds-error-summary>/g)) {
       const id = summary.match(/^<ds-error-summary[^>]*\srole="group" aria-labelledby="([^"]+)"/)?.[1];
@@ -463,7 +453,6 @@ test('a repeated SVG names the numbered SVG it repeats', () => {
   let repeats = 0;
   for (const file of llmsFiles()) {
     const text = fs.readFileSync(file, 'utf8');
-    // The opening tag of each numbered SVG; a repeat has the same content, so the same tag.
     const shown = new Map([...text.matchAll(/(<svg[^>]*>)\n<!-- SVG (\d+) -->/g)].map((m) => [m[2], m[1]]));
     for (const [, tag, comment] of text.matchAll(/(<svg[^>]*>)\n(?:<(?:title|desc)\b[\s\S]*?\n)?(<!-- same SVG content[^>]*-->)/g)) {
       const n = comment.match(/^<!-- same SVG content as SVG (\d+) in this file -->$/)?.[1];
@@ -476,7 +465,7 @@ test('a repeated SVG names the numbered SVG it repeats', () => {
 });
 
 test('a repeated SVG names the SVG shown in the same place before', () => {
-  // Same opening tag and the same three lines of markup before it (e.g. the Footer's X link) means the same icon.
+  // The preceding markup distinguishes icons that share an opening tag.
   const svgs = (text) =>
     [...text.matchAll(/<svg[^>]*>\n(?:<(?:title|desc)\b[\s\S]*?\n)?<!-- (?:SVG (\d+)|same SVG content as SVG (\d+) in this file) -->/g)].map(
       (m) => ({
@@ -518,7 +507,6 @@ test('a deprecated component keeps its purpose next to the replacement', () => {
   assert.ok(row.slice(0, -replacement.length).trim().length > 20, `no purpose before the replacement: ${row}`);
 });
 
-// Coverage against the package itself, not against an older document.
 const llmsText = () => llmsFiles().map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 const tokensBuild = 'node_modules/@norwegianredcross/design-tokens/design-tokens-build';
 
@@ -610,7 +598,7 @@ test('rules.md has the accessibility rules', () => {
 });
 
 test('the contrast tiers sort known values correctly and refuse what they cannot check', () => {
-  // Hand-picked values, independent of the theme: #767676 on white is 4.54:1 and #949494 on white 3.03:1 (WebAIM).
+  // WebAIM gives 4.54:1 for #767676 and 3.03:1 for #949494 on white.
   const roles = ['text-default', 'text-subtle', 'base-contrast-default', 'base-contrast-subtle'];
   const backgrounds = ['background-default', 'background-tinted', 'surface-default', 'surface-tinted', 'surface-hover',
     'surface-active', 'base-default', 'base-hover', 'base-active'];
@@ -619,9 +607,8 @@ test('the contrast tiers sort known values correctly and refuse what they cannot
   for (const r of roles) tokens.set(`--ds-color-x-${r}`, { light: '#000000', dark: '#ffffff' });
   tokens.set('--ds-color-x-text-subtle', { light: '#767676', dark: '#ffffff' });
   tokens.set('--ds-color-x-base-contrast-default', { light: '#949494', dark: '#ffffff' });
-  // Below 4.5:1 only in dark mode, and only on one background.
+  // Only one dark background falls below 4.5:1.
   tokens.set('--ds-color-x-base-active', { light: '#ffffff', dark: '#949494' });
-  // Below 3:1: white on white.
   tokens.set('--ds-color-x-text-default', { light: '#ffffff', dark: '#ffffff' });
   const md = contrastSection([['theme.css', tokens]], ['x']);
   const tier = (heading) => md.split(heading)[1].split('\n\n')[1];
@@ -635,9 +622,8 @@ test('the contrast tiers sort known values correctly and refuse what they cannot
   const broken = new Map(tokens);
   broken.set('--ds-color-x-text-subtle', { light: 'var(--other)', dark: '#ffffff' });
   assert.throws(() => contrastSection([['theme.css', broken]], ['x']), /not a hex colour/);
-  // A second theme that lacks the tokens must not pass as "everywhere".
+  // Missing tokens in another theme must invalidate a claim about all themes.
   assert.throws(() => contrastSection([['theme.css', tokens], ['konferansesenter.css', new Map()]], ['x']), /konferansesenter\.css\) is missing/);
-  // A difference only in dark mode in the second theme is found.
   const dark = new Map(tokens);
   dark.set('--ds-color-x-text-subtle', { light: '#767676', dark: '#333333' });
   const both = contrastSection([['theme.css', tokens], ['konferansesenter.css', dark]], ['x']);

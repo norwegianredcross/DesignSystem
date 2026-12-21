@@ -1,9 +1,5 @@
-# Tar visuelle baselines på nytt på den delte poolen og committer dem til
-# branchen pipelinen kjøres på. Kjøres manuelt på PR-branchen
-# ved tilsiktede visuelle endringer, og aldri direkte på main.
-#
-# Baselines må tas på samme type agent som sammenligner dem – ellers gir
-# fonter og rendering små pikselavvik som ikke er ekte regresjoner.
+# Regenerate baselines only on the PR branch for intentional visual changes.
+# Use the same agent pool as CI to avoid pixel differences from fonts and rendering.
 
 trigger: none
 pr: none
@@ -14,8 +10,7 @@ pool:
 variables:
   - name: PLAYWRIGHT_BROWSERS_PATH
     value: $(Pipeline.Workspace)/ms-playwright
-  # npm-cachen legges også i arbeidsmappen. I ~/.npm ville den vokse med hver
-  # kjøring, siden verken workspace: clean eller oppryddingen når den.
+  # Workspace cleanup cannot clear the npm cache in the agent's home directory.
   - name: npm_config_cache
     value: $(Pipeline.Workspace)/.npm
 

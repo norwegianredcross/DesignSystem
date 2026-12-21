@@ -35,7 +35,7 @@ export const Search: WithoutMembers<typeof DigDirSearch, 'Button' | 'Clear' | 'I
   Input: DigDirSearchInput,
 });
 
-// Flat exports: server components can't reach `Search.Input` across the client boundary.
+// Server components cannot access `Search.Input` across the client boundary.
 /**
  * Search button inside a `Search`.
  * @deprecated Will be removed in the next major version. Use a `Button` with `type="submit"` instead.

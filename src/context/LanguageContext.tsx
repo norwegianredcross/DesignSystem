@@ -22,9 +22,6 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
     for (const key of keys) {
       if (current[key] === undefined) {
-        // Dev-only: a missing key still falls back to the key text in
-        // production, it just stops announcing itself in every consumer's
-        // console (see GraphicElement for the same import.meta.env.DEV guard).
         if (import.meta.env.DEV) console.warn(`Translation missing for key: ${path} in language: ${language}`);
         return path;
       }
@@ -57,16 +54,13 @@ export const useLanguageOptional = (): LanguageContextType => {
   const context = useContext(LanguageContext);
   
   if (context === undefined) {
-    // Return fallback implementation
     return {
       language: 'NO' as Language,
       setLanguage: () => {
         if (import.meta.env.DEV) console.warn('LanguageProvider is not available. Language changes will not work.');
       },
       t: (key: string) => {
-        // Return a readable fallback based on the key
         const fallbacks: Record<string, string> = {
-          // Header translations
           'header.darkMode': 'Nattmodus',
           'header.language': 'Språk',
           'header.selectLanguage': 'Velg språk',
@@ -89,7 +83,6 @@ export const useLanguageOptional = (): LanguageContextType => {
           'header.viewAll': 'Se alle',
           'header.noResults': 'Ingen resultater for',
           'header.suggestionCount': '{count} forslag',
-          // Footer translations
           'footer.shortcuts': 'Snarveier',
           'footer.shortcutsLinks.services': 'Tilbudene',
           'footer.shortcutsLinks.volunteer': 'Bli frivillig',
@@ -110,7 +103,6 @@ export const useLanguageOptional = (): LanguageContextType => {
           'footer.legal.press': 'For presse',
           'footer.legal.procurement': 'Regler for innkjøp',
           'footer.legal.whistleblowing': 'Varsling/Misconduct',
-          // Carousel translations
           'carousel.loading': 'Laster bilde',
           'carousel.previousImage': 'Forrige bilde',
           'carousel.nextImage': 'Neste bilde',
@@ -121,10 +113,8 @@ export const useLanguageOptional = (): LanguageContextType => {
           'carousel.label': 'Bildekarusell',
           'carousel.slideOf': 'Bilde {index} av {total}',
           'carousel.empty': 'Ingen bilder',
-          // DatePicker translations
           'datePicker.previousMonth': 'Forrige måned',
           'datePicker.nextMonth': 'Neste måned',
-          // DateInput translations
           'dateInput.openDatePicker': 'Åpne datovelger',
         };
         return fallbacks[key] || key;

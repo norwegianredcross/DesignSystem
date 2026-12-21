@@ -5,8 +5,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { HeaderProps } from './index';
 
-// Browser startup and cold Vite transforms need the same budget as the
-// Storybook browser projects. Readiness is asserted separately below.
+// Browser startup and cold Vite transforms can take longer than the page readiness check.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))('Header baseline: $name', { timeout: 30000 }, ({ engine }) => {
   let browser: Browser;
   let server: ViteDevServer;
@@ -19,9 +18,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   beforeAll(async () => {
     server = await createServer({ configFile: false, appType: 'custom',
       cacheDir: `node_modules/.vite-header-${engine.name()}`,
-      // Pre-bundle up front. Dependencies Vite first discovers during a
-      // hydration make it re-optimize and reload the page mid-test, which
-      // timed out or hung on the shared Azure agents.
+      // If Vite discovers dependencies during hydration, it can reload the page mid-test.
       optimizeDeps: {
         include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', '@digdir/designsystemet-react', '@navikt/aksel-icons'],
       },
@@ -136,7 +133,6 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
       await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader();` });
       await browserExpect(page.locator('header')).toHaveAttribute('data-enhanced', 'true', { timeout: 10000 });
     }
-    // Disable every stylesheet.
     await page.evaluate(() => { for (const sheet of document.styleSheets) sheet.disabled = true; });
     await page.getByRole('button', { name: 'Meny', exact: true }).click();
     await browserExpect(page.getByRole('navigation', { name: 'Hovednavigasjon', exact: true })).toBeVisible();
@@ -319,7 +315,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   });
 
   it('keeps the query parameters and fragment of searchHref when submitting', async () => {
-    // A GET form replaces the action's query, and a fragment must stay last.
+    // GET replaces the action's query string. The fragment must follow the new query.
     const props: HeaderProps = { showSearch: true, searchHref: '/sok?scope=artikler#treff' };
     await render({ javaScriptEnabled: true, props });
     await page.addScriptTag({ type: 'module', content: `import { hydrateHeader } from '/tests/fixtures/header-hydration.ts'; hydrateHeader(${JSON.stringify(props)});` });

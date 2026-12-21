@@ -1,7 +1,7 @@
 import {
   Switch as DigDirSwitch,
   type SwitchProps as DigDirSwitchProps,
-  Fieldset as DigDirFieldset, // Needed for grouping examples
+  Fieldset as DigDirFieldset,
   type FieldsetProps as DigDirFieldsetProps,
 } from '@digdir/designsystemet-react';
 
@@ -9,9 +9,8 @@ import {
  * Switch-komponent for av/på-valg.
  */
 export type SwitchProps = DigDirSwitchProps;
-export type FieldsetProps = DigDirFieldsetProps; // Export Fieldset props too
+export type FieldsetProps = DigDirFieldsetProps;
 
-// Direkte eksport av komponenten fra Digdir
 export const Switch: typeof DigDirSwitch = DigDirSwitch;
 export const Fieldset: typeof DigDirFieldset = DigDirFieldset;
 

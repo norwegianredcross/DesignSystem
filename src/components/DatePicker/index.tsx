@@ -50,9 +50,7 @@ export type DatePickerProps = MergeRight<
 const generateCalendarDays = (date: Date, locale: Locale): Date[] => {
   const monthStart = startOfMonth(date);
   const startDate = startOfWeek(monthStart, { locale });
-  // End at the last week that contains a day of the month (5 or 6 rows).
-  // A fixed 42-cell grid rendered an entire extra week of next-month days
-  // whenever the month fit in 5 rows.
+  // A fixed six-week grid can add an entire week from the next month.
   const endDate = endOfWeek(endOfMonth(date), { locale });
   return eachDayOfInterval({ start: startDate, end: endDate });
 };
@@ -62,7 +60,6 @@ const capitalizeFirstLetter = (string: string): string => {
   return string.charAt(0).toUpperCase() + string.slice(1);
 };
 
-/** Flytt en dato inn i angitt måned, avgrenset til månedens siste dag. */
 const clampIntoMonth = (day: Date, monthDate: Date): Date => {
   const wanted = Math.min(day.getDate(), getDaysInMonth(monthDate));
   return setDate(startOfMonth(monthDate), wanted);
@@ -78,8 +75,7 @@ const clampIntoMonth = (day: Date, monthDate: Date): Date => {
 export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  // Date-based callback mode remains an optional client enhancement. Native form
-  // mode has deterministic date-only props and stays intact through hydration.
+  // Native form controls must survive hydration. Callback mode needs the browser's local date.
   return props.serverCalendar || ready ? <Calendar {...props} ref={ref} /> : null;
 });
 
@@ -94,9 +90,7 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
   ...rest
 }, ref) => {
   const { t, language } = useLanguageOptional();
-  // Month names, weekday headers and the cells' accessible names follow the
-  // active UI language; nb was hardcoded, so an English page still read
-  // "15. januar 2025" to screen readers. en-GB keeps Monday as first day.
+  // Use en-GB to keep Monday as the first day in both languages.
   const locale = language === 'EN' ? enGB : nb;
 
   const native = serverCalendar
@@ -117,12 +111,10 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
   const [currentMonthDate, setCurrentMonthDate] = useState(() => startOfMonth(initialFocus));
 
 
-  // Roving tabindex: cellen for denne datoen er gridets ene tabstopp.
   const [focusedDate, setFocusedDate] = useState<Date>(initialFocus);
   const gridRef = useRef<HTMLTableElement>(null);
   const shouldFocusCell = useRef(false);
 
-  // Synkroniser visning og fokus når selectedDate-propen endres
   useEffect(() => {
     if (!serverCalendar && selectedDate && isValid(selectedDate)) {
       setFocusedDate(selectedDate);
@@ -133,7 +125,6 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
     }
   }, [selectedDate, serverCalendar]);
 
-  // Flytt DOM-fokus til riktig celle etter tastaturnavigasjon
   useEffect(() => {
     if (!shouldFocusCell.current) return;
     shouldFocusCell.current = false;
@@ -162,8 +153,6 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
       const dayName = format(addDays(firstDayOfWeek, i), 'EEEEEE', { locale });
       return { short: capitalizeFirstLetter(dayName), full: format(addDays(firstDayOfWeek, i), 'EEEE', { locale }) };
     });
-    // Recomputed on language change - with [] the headers stayed Norwegian
-    // while the heading and cell names switched.
   }, [locale]);
 
   const handlePrevMonth = useCallback(() => {
@@ -190,7 +179,6 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
     [onDateSelect],
   );
 
-  // Flytt fokus (og om nødvendig visningsmåned) til en ny dato
   const moveFocus = useCallback((target: Date) => {
     shouldFocusCell.current = true;
     setFocusedDate(target);
@@ -249,7 +237,7 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
   const monthYearHeader = native ? capitalizeFirstLetter(native.monthLabel) : `${capitalizeFirstLetter(monthName)} ${year}`;
   const headerId = useId();
 
-  // Fokusdatoen må alltid finnes i gridet som celle med tabIndex 0
+  // The displayed month must contain the grid's single tab stop.
   const focusableDate = isSameMonth(focusedDate, currentMonthDate)
     ? focusedDate
     : clampIntoMonth(focusedDate, currentMonthDate);
@@ -306,7 +294,7 @@ const Calendar = forwardRef<HTMLDivElement, DatePickerProps>(({
               const isTodayDate = day.today;
               const isFocusable = date && isCurrentMonth && isSameDay(date, focusableDate);
 
-              // Adjacent-month dates are informational; only this month has selectable controls.
+              // Days outside the current month are for reference only.
               return (
                 <td
                   key={day.value}

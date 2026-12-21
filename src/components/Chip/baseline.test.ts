@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const chip = (size: string, text: string) =>
   `<label class="ds-chip" data-size="${size}"><input class="ds-input" type="radio" name="lang">${text}</label>`;
 
-// Firefox stretched chips in a flex row to the tallest one; the row below caught it.
+// Firefox can stretch every chip in a flex row to the height of the tallest chip.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))(
   'Chip baseline: $name',
   ({ engine }) => {

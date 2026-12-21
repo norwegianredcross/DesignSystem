@@ -56,7 +56,7 @@ const KEPT_MEMBERS = [
   ['Dropdown', 'Button'],
 ];
 
-// Keep each usage on its own line; diagnostic matching depends on it.
+// Diagnostic matching requires each usage on its own line.
 function fixture(specifier) {
   const expected = [];
   const kept = [];

@@ -29,11 +29,8 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Part of eslint:recommended from ESLint 10; enabled ahead of that
-      // upgrade so the codebase is already clean when it lands.
       'no-useless-assignment': 'error',
-      // Warnings fail CI (lint runs with --max-warnings=0), so every rule
-      // here is effectively an error; keep the level as a signal of intent.
+      // CI treats warnings as errors because lint runs with --max-warnings=0.
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
@@ -41,10 +38,7 @@ export default tseslint.config(
     },
   },
   {
-    // The library's entry files legitimately export hooks next to their
-    // components (useRadioGroup beside Radio, useLanguage beside the
-    // provider) - that IS the public API. Fast Refresh only matters for
-    // Storybook's dev server, which handles these files fine.
+    // The public API exports hooks alongside components. Storybook supports these mixed exports.
     files: ['src/components/**/*.{ts,tsx}', 'src/context/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',

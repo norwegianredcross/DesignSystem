@@ -4,8 +4,7 @@
  */
 export type MergeRight<T1, T2> = Omit<T1, keyof T2> & T2;
 
-// Redeclare deprecated members instead of intersecting them: TypeScript only
-// flags a member when every declaration of it is tagged.
+// Redeclare deprecated members because TypeScript flags them only when every declaration is tagged.
 export type WithoutMembers<C extends (props: never) => unknown, K extends keyof C> = ((
   props: Parameters<C>[0]
 ) => ReturnType<C>) &

@@ -36,7 +36,6 @@ export default meta;
 
 type Story = StoryObj<typeof Spinner>;
 
-// --- Basic Example ---
 export const Default: Story = {
   args: {
     'aria-label': 'Laster innhold',
@@ -44,12 +43,11 @@ export const Default: Story = {
   },
 };
 
-// --- Size Variants ---
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
       {(['2xs', 'xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
-        // One name per spinner, so a screen reader can tell the six apart.
+        // Distinct labels let screen reader users tell the spinners apart.
         <Spinner key={size} aria-label={`Laster (${size})`} data-size={size} />
       ))}
     </div>
@@ -60,10 +58,6 @@ export const Sizes: Story = {
   },
 };
 
-// --- In Button (Best Practices) ---
-// The design system Button has a `loading` prop that renders this spinner
-// with correct styling and accessibility built in — a raw <button> with an
-// inline-styled Spinner is exactly what consumers should NOT do.
 export const InButton: Story = {
   render: () => <Button loading>Lagrer…</Button>,
   args: {
@@ -87,9 +81,7 @@ export const TestAccessibleAndDecorativeContracts: Story = {
       name: 'Henter aktivitetsdata',
     });
     const button = canvas.getByRole('button', { name: /Lagrer/ });
-    // Button's `loading` prop renders Digdir's built-in spinner: decorative
-    // (aria-hidden) so the accessible name stays the button text, and the
-    // button announces busy state instead of being disabled.
+    // The spinner is decorative so the button keeps its accessible name while busy.
     const decorativeSpinner = button.querySelector('svg');
 
     await expect(labelledSpinner).toHaveAttribute('viewBox', '0 0 50 50');

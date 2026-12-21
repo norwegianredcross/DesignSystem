@@ -1,14 +1,11 @@
-/* Global padding for the Storybook Preview (Canvas) area */
 .sb-show-main {
-    /* Push content down so it isn't covered by the fixed header */
+    /* The fixed header overlaps the story without this padding. */
     padding-top: 20px !important; 
-    /* Add side padding so it doesn't touch the edges */
     padding-left: 20px !important;
     padding-right: 20px !important;
     box-sizing: border-box;
 }
 
-/* Ensure the Docs view also respects this */
 .sbdocs-content {
     padding-top: 20px !important;
 }

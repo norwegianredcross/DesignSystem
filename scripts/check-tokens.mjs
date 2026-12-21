@@ -1,21 +1,11 @@
-/**
- * Token-vakt: alle `--ds-*`-referanser i kildekoden må finnes blant tokens
- * definert av @norwegianredcross/design-tokens eller Digdir Designsystemet. Døde referanser
- * faller stille tilbake til nettleser-standarder (eller fallback-verdien) og
- * er derfor nesten usynlige feil — denne sjekken gjør dem til byggfeil.
- *
- * Skannes: src/**\/*.{css,ts,tsx} — CSS-moduler, inline-CSS-strenger i
- * komponenter, JSX-style og stories.
- * Unntak: scripts/token-allowlist.json (navn → begrunnelse). Ubrukte
- * unntak rapporteres slik at listen krymper over tid.
- */
+// Undefined tokens silently fall back to other values in the browser.
+// Each exception needs a reason in scripts/token-allowlist.json.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
 const TOKEN_PATTERN = /--ds-[a-zA-Z0-9-]+/g;
 
-// Alle temaene i design-tokens, så et nytt tema kommer med uten endring her.
 const TOKENS_DIR = 'node_modules/@norwegianredcross/design-tokens/design-tokens-build';
 const DEFINITION_SOURCES = [
   ...(fs.existsSync(path.join(ROOT, TOKENS_DIR))
@@ -34,7 +24,6 @@ const walk = (dir, extensions) => {
   return files;
 };
 
-// 1. Definerte tokens: alt som deklareres (--ds-x:) i token-/Digdir-CSS
 const defined = new Set();
 for (const source of DEFINITION_SOURCES) {
   const file = path.join(ROOT, source);
@@ -48,14 +37,12 @@ for (const source of DEFINITION_SOURCES) {
   }
 }
 
-// 2. Unntaksliste
 const allowlistFile = path.join(ROOT, 'scripts/token-allowlist.json');
 const allowlist = fs.existsSync(allowlistFile)
   ? JSON.parse(fs.readFileSync(allowlistFile, 'utf8'))
   : {};
 const usedAllowlistEntries = new Set();
 
-// 3. Referanser og lokale definisjoner i kildekoden
 const violations = [];
 const sourceFiles = walk(path.join(ROOT, 'src'), ['.css', '.ts', '.tsx']);
 for (const file of sourceFiles) {
@@ -65,7 +52,7 @@ for (const file of sourceFiles) {
   lines.forEach((line, index) => {
     for (const match of line.matchAll(TOKEN_PATTERN)) {
       const name = match[0];
-      if (name.endsWith('-')) continue; // prefiks (kommentar/dynamisk navn), ikke et token
+      if (name.endsWith('-')) continue; // A trailing hyphen marks a prefix for a dynamic name.
       if (defined.has(name)) continue;
       if (name in allowlist) {
         usedAllowlistEntries.add(name);
@@ -82,7 +69,6 @@ for (const file of sourceFiles) {
   });
 }
 
-// 4. Rapport
 if (violations.length > 0) {
   console.error(`❌ ${violations.length} token-brudd (tokens som ikke finnes i @norwegianredcross/design-tokens/Digdir):\n`);
   const byFile = new Map();

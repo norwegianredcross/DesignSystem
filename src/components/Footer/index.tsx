@@ -157,9 +157,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 }, ref) => {
   const currentYear = new Date().getFullYear();
   const { t } = useLanguageOptional();
-  // Legacy aliases map to the scopes their CSS always rendered as (the old
-  // rules used the red and ocean tinted backgrounds). With a real scope on
-  // the DOM, one scope-generic CSS rule covers every theme.
+  // Map aliases to Digdir scopes so the tinted background token resolves correctly.
   const colorScope = dataColor && dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as FooterLegacyColor] : dataColor;
   const [isEnhanced, setIsEnhanced] = React.useState(false);
   React.useEffect(() => setIsEnhanced(true), []);
@@ -171,7 +169,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
         if (ref) ref.current = node;
         return;
       }
-      // React 19 callback refs may return a cleanup; keep it.
+      // React 19 callback refs can return a cleanup function.
       const cleanup: unknown = ref(node);
       if (typeof cleanup === 'function') {
         return () => {
@@ -186,7 +184,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
   React.useEffect(() => warnIfStylesMissing('Footer', ownRef.current), []);
   const canSubmitNewsletter = Boolean(newsletterAction || (isEnhanced && onNewsletterSubmit));
 
-  // Helper to get translation with proper fallback (avoids showing raw keys like "footer.contact.phone")
+  // Missing translations return the key itself.
   const tWithFallback = (key: string, fallback: string): string => {
     const result = t(key);
     return result === key ? fallback : result;
@@ -202,7 +200,6 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
     }
   };
 
-  // Default shortcut links
   const defaultShortcutsLinks: FooterLink[] = [
     { label: tWithFallback('footer.shortcutsLinks.services', 'Tilbudene'), href: '#' },
     { label: tWithFallback('footer.shortcutsLinks.volunteer', 'Bli frivillig'), href: '#' },
@@ -212,7 +209,6 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
     { label: tWithFallback('footer.shortcutsLinks.contact', 'Kontakt oss'), href: '#' },
   ];
 
-  // Default links for "Lenker" column
   const defaultLinksLinks: FooterLink[] = [
     { label: tWithFallback('footer.legal.privacy', 'Personvern'), href: '#' },
     { label: tWithFallback('footer.legal.press', 'For presse'), href: '#' },
@@ -299,7 +295,6 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
     </ul>
   );
 
-  // Render columns variant (N nav columns + meta row + legal/copyright row)
   if (variant === 'columns') {
     const defaultColumns: { title: string; links: FooterLink[] }[] = [
       {
@@ -387,7 +382,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
           </div>
         </div>
 
-        {/* Full-width white band with the brand logo — shared across all variants. */}
+        {/* The logo needs a light background even when the footer uses a dark theme. */}
         {showPrimaryLogo && (
           <div className="rk-footer__white-section" data-color-scheme="light">
             <div className="rk-footer__white-container">
@@ -412,7 +407,6 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
     );
   }
 
-  // Render contact variant
   if (variant === 'contact') {
     return (
       <footer {...rest} ref={footerRef} className={['rk-footer', className].filter(Boolean).join(' ')} data-color={colorScope} data-color-scheme={colorScheme}>
@@ -507,7 +501,6 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
     );
   }
 
-  // Render default variant
   return (
     <footer {...rest} ref={footerRef} className={['rk-footer', className].filter(Boolean).join(' ')} data-color={colorScope} data-color-scheme={colorScheme}>
       {/* Main Section */}
@@ -522,7 +515,7 @@ export const Footer = React.forwardRef<HTMLElement, FooterProps>(({
 
           {/* Content Row: Newsletter + Links */}
           <div className="rk-footer__content-row">
-            {/* Newsletter Section */}
+            {/* Without a native endpoint, submission must wait for hydration. */}
             {!hideNewsletter && (
               <div className="rk-footer__newsletter-section">
                 <p className="rk-footer__newsletter-description">{newsletterDescription}</p>

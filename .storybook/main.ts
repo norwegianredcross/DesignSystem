@@ -35,8 +35,7 @@ const config: StorybookConfig = {
     mergeConfig(
       cfg,
       defineConfig({
-        // Only set the base path for production builds (GitHub Pages deployment).
-        // In dev/test mode, the base must stay '/' for vitest browser to work.
+        // GitHub Pages serves Storybook under a subpath. Vitest browser tests require '/'.
         ...(configType === 'PRODUCTION' ? { base: '/DesignSystem/storybook/' } : {}),
         resolve: {
           alias: {

@@ -1,7 +1,5 @@
-// Type-checks every ```tsx block in the .mdx under src against src/index.ts, so a
-// copied example compiles.
-// An example imports what it uses. Loose JSX is wrapped in a component on the same lines, so an error's line
-// number is the line in the .mdx.
+// Examples must include their own imports. Wrapping loose JSX must preserve line numbers
+// so TypeScript errors point to the right lines in MDX.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +24,7 @@ export function blocks(mdx) {
     code: m[2].replace(new RegExp(`^ {0,${m[1].length}}`, 'gm'), ''),
     line: text.slice(0, m.index).split('\n').length + 1,
   }));
-  // A tsx fence the pattern misses would otherwise go unchecked.
+  // Count opening fences separately so a malformed block cannot escape the check.
   const opened = text.match(/^ *```tsx\b/gm)?.length ?? 0;
   if (opened !== found.length) throw new Error(`${opened} tsx fences but ${found.length} closed blocks`);
   return found;
@@ -56,7 +54,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     });
   }
   const root = path.resolve('.');
-  // tsc stops type-checking when any file has a syntax error, so files with one are left out of a second run.
+  // A syntax error stops TypeScript from reporting type errors in the other examples.
   const tsc = (files) => {
     fs.writeFileSync(
       path.join(OUT, 'tsconfig.json'),

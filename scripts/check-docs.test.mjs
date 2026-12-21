@@ -1,4 +1,4 @@
-// The docs checks catch the drift they are for. Needs `npm run build` first (the claims are checked against dist/).
+// The claims check reads dist, so run the build first.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ import {
 } from './llms-drift.mjs';
 import { compoundMembers, publishedDocs, publishedProps } from './published-deprecations.mjs';
 
-// Fixed names, so the rule tests keep passing when design-tokens adds, renames or removes themes and tokens.
+// Fixed names keep these cases independent of theme and token changes.
 const known = {
   tokens: new Set(['--ds-color-neutral-text-default', '--ds-color-neutral-surface-default', '--ds-heading-sm-font-size']),
   classes: new Set(['ds-button', 'rk-donor']),
@@ -112,12 +112,12 @@ test('claims: problems carry the line they are on', () => {
 });
 
 test('the checks run from a path with a space and æøå', () => {
-  // Node percent-encodes such a path in import.meta.url, which once made both scripts exit 0 without checking.
+  // Node percent-encodes these paths in import.meta.url, which can break entry point checks.
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'Røde Kors ')));
   try {
-    // Its own node_modules, so the examples check clears no files in this checkout. The claims check reads this at load.
+    // Use a separate node_modules to isolate example cleanup and let the claims check load.
     fs.mkdirSync(path.join(dir, 'node_modules/@norwegianredcross/design-tokens/design-tokens-build'), { recursive: true });
-    // dir has neither dist/ nor src/, so a check that runs must fail.
+    // Both checks must fail in a directory without dist or src.
     for (const [script, error] of [
       ['check-docs-claims.mjs', /dist\/llms.txt is missing/],
       ['check-docs-examples.mjs', /scandir 'src'/],
@@ -289,7 +289,7 @@ export declare function Rep(props: Shared, extra?: string): null;
       ['aria-hidden', 'true', false],
     ]);
     assert.deepEqual(spinner.oneOf, ['aria-label', 'aria-hidden']);
-    // aria-hidden={false} does not compile: the note names the value that counts.
+    // Only aria-hidden={true} satisfies this overload.
     assert.deepEqual(props.get('Avatar').oneOf, ['aria-label', 'aria-hidden={true}']);
     assert.deepEqual(props.get('Item').map((p) => [p.name, p.type, p.required]), [
       ['label', 'string', true],

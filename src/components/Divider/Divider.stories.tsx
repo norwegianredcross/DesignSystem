@@ -3,12 +3,10 @@ import { expect } from 'storybook/test';
 import { Divider, DividerProps } from './index'; 
 import { Paragraph, Heading } from '@digdir/designsystemet-react'; 
 
-// 1. Lag en ny type som inkluderer data-attributtene
 type ExtendedDividerProps = DividerProps & {
   'data-size'?: 'sm' | 'md' | 'lg';
 };
 
-// 2. Bruk den nye typen i Meta
 const meta: Meta<ExtendedDividerProps> = {
   title: 'Components/Divider',
   component: Divider,
@@ -28,15 +26,13 @@ const meta: Meta<ExtendedDividerProps> = {
       description: 'Changes the space above and below the line (0.5em at this size), not its thickness',
       defaultValue: 'md',
     },
-  } as ArgTypes<ExtendedDividerProps>, // 3. Bruk den nye typen her
+  } as ArgTypes<ExtendedDividerProps>,
 };
 
 export default meta;
 
-// 4. Bruk den nye typen for Story
 type Story = StoryObj<ExtendedDividerProps>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: (args) => (
     <div>

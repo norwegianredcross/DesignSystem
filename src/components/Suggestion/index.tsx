@@ -13,5 +13,5 @@ export type SuggestionEmptyProps = ComponentProps<typeof DigDirSuggestion.Empty>
 export type SuggestionClearProps = ComponentProps<typeof DigDirSuggestion.Clear>;
 
 /** Experimental Digdir Suggestion. */
-// Keep the peer's public type; inferred types leak a transitive web-package import.
+// Inferred types expose a transitive dependency on Digdir's web package.
 export const Suggestion: typeof DigDirSuggestion = DigDirSuggestion;

@@ -70,7 +70,7 @@ const meta: Meta<typeof Carousel> = {
 export default meta;
 type Story = StoryObj<typeof Carousel>;
 
-// Lokale fixtures — testene skal ikke avhenge av eksterne bildetjenester.
+// Local images keep these tests independent of external services.
 const localImages = [
   { src: demo1, alt: 'Rød vinkelform på lys rosa bakgrunn' },
   { src: demo2, alt: 'Rødt kors med mellomrom på lys beige bakgrunn' },
@@ -109,12 +109,8 @@ export const MultipleSlides: Story = {
   ),
 };
 
-// --- INTERACTION TESTS ---
 
 
-/**
- * Tests that next/previous arrow buttons navigate between slides.
- */
 export const TestArrowNavigation: Story = {
   name: 'Test: Arrow Navigation',
   args: {
@@ -131,38 +127,30 @@ export const TestArrowNavigation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for carousel to initialize
     await waitFor(() => {
       expect(canvas.getByRole('button', { name: /neste/i })).toBeInTheDocument();
     });
 
-    // Find the navigation buttons
     const nextButton = canvas.getByRole('button', { name: /neste/i });
     const prevButton = canvas.getByRole('button', { name: /forrige/i });
 
-    // Find all dot buttons to track position
     const dots = canvas.getAllByRole('button', { name: /gå til bilde/i });
     expect(dots.length).toBe(3);
 
-    // Initially, first dot should be selected
     expect(dots[0]).toHaveAttribute('aria-current', 'true');
 
-    // Click next button
     await userEvent.click(nextButton);
 
-    // Wait for the carousel to update
     await waitFor(() => {
       expect(dots[1]).toHaveAttribute('aria-current', 'true');
     });
 
-    // Click next again
     await userEvent.click(nextButton);
 
     await waitFor(() => {
       expect(dots[2]).toHaveAttribute('aria-current', 'true');
     });
 
-    // Click previous to go back
     await userEvent.click(prevButton);
 
     await waitFor(() => {
@@ -171,9 +159,6 @@ export const TestArrowNavigation: Story = {
   },
 };
 
-/**
- * Tests that clicking on dots navigates to the corresponding slide.
- */
 export const TestDotNavigation: Story = {
   name: 'Test: Dot Navigation',
   args: {
@@ -190,24 +175,20 @@ export const TestDotNavigation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for carousel to initialize
     await waitFor(() => {
       expect(canvas.getAllByRole('button', { name: /gå til bilde/i }).length).toBe(3);
     });
 
     const dots = canvas.getAllByRole('button', { name: /gå til bilde/i });
 
-    // Initially, first dot should be selected
     expect(dots[0]).toHaveAttribute('aria-current', 'true');
 
-    // Click on the third dot
     await userEvent.click(dots[2]!);
 
     await waitFor(() => {
       expect(dots[2]).toHaveAttribute('aria-current', 'true');
     });
 
-    // Click on the first dot to go back
     await userEvent.click(dots[0]!);
 
     await waitFor(() => {
@@ -216,9 +197,6 @@ export const TestDotNavigation: Story = {
   },
 };
 
-/**
- * Tests that arrows are disabled when there's only one image.
- */
 export const TestSingleImageDisabledArrows: Story = {
   name: 'Test: Single Image (Disabled Arrows)',
   args: {
@@ -235,28 +213,21 @@ export const TestSingleImageDisabledArrows: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for carousel to initialize
     await waitFor(() => {
       expect(canvas.getByRole('button', { name: /neste/i })).toBeInTheDocument();
     });
 
-    // Find the navigation buttons
     const nextButton = canvas.getByRole('button', { name: /neste/i });
     const prevButton = canvas.getByRole('button', { name: /forrige/i });
 
-    // Arrows should be disabled with only one image
     expect(nextButton).toBeDisabled();
     expect(prevButton).toBeDisabled();
 
-    // Dots should not be shown with only one image
     const dots = canvas.queryAllByRole('button', { name: /gå til bilde/i });
     expect(dots.length).toBe(0);
   },
 };
 
-/**
- * Tests that arrows can be hidden via showArrows prop.
- */
 export const TestHiddenArrows: Story = {
   name: 'Test: Hidden Arrows',
   args: {
@@ -273,27 +244,21 @@ export const TestHiddenArrows: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for dots to appear (indicates carousel is ready)
     await waitFor(() => {
       expect(canvas.getAllByRole('button', { name: /gå til bilde/i }).length).toBe(3);
     });
 
-    // Arrows should not be present
     const nextButton = canvas.queryByRole('button', { name: /neste/i });
     const prevButton = canvas.queryByRole('button', { name: /forrige/i });
 
     expect(nextButton).not.toBeInTheDocument();
     expect(prevButton).not.toBeInTheDocument();
 
-    // Dots should still work
     const dots = canvas.getAllByRole('button', { name: /gå til bilde/i });
     expect(dots.length).toBe(3);
   },
 };
 
-/**
- * Tests that dots can be hidden via showDots prop.
- */
 export const TestHiddenDots: Story = {
   name: 'Test: Hidden Dots',
   args: {
@@ -310,24 +275,18 @@ export const TestHiddenDots: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for arrows to appear
     await waitFor(() => {
       expect(canvas.getByRole('button', { name: /neste/i })).toBeInTheDocument();
     });
 
-    // Dots should not be present
     const dots = canvas.queryAllByRole('button', { name: /gå til bilde/i });
     expect(dots.length).toBe(0);
 
-    // Arrows should still work
     const nextButton = canvas.getByRole('button', { name: /neste/i });
     expect(nextButton).toBeInTheDocument();
   },
 };
 
-/**
- * Tests that empty state is handled gracefully.
- */
 export const TestEmptyState: Story = {
   name: 'Test: Empty State',
   args: {
@@ -342,14 +301,10 @@ export const TestEmptyState: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // Check that the empty message is displayed
     expect(canvasElement.textContent).toContain('Ingen bilder');
   },
 };
 
-/**
- * Tests that images have proper alt text for accessibility.
- */
 export const TestImageAltText: Story = {
   name: 'Test: Image Alt Text',
   args: {
@@ -364,14 +319,12 @@ export const TestImageAltText: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // Wait for <img> elements to be rendered (use querySelectorAll to
-    // avoid picking up SVG icons that also match role="img")
+    // SVG controls can also match the img role.
     await waitFor(() => {
       const imgs = canvasElement.querySelectorAll('img');
       expect(imgs.length).toBeGreaterThan(0);
     });
 
-    // Check that every <img> tag has a non-empty alt attribute
     const imgs = canvasElement.querySelectorAll('img');
     imgs.forEach((img) => {
       expect(img).toHaveAttribute('alt');
@@ -380,9 +333,6 @@ export const TestImageAltText: Story = {
   },
 };
 
-/**
- * Tests dot navigation has proper ARIA attributes.
- */
 export const TestDotsAccessibility: Story = {
   name: 'Test: Dots Accessibility',
   args: {
@@ -399,16 +349,13 @@ export const TestDotsAccessibility: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait for carousel to initialize
     await waitFor(() => {
       expect(canvas.getAllByRole('button', { name: /gå til bilde/i }).length).toBe(3);
     });
 
-    // Dots live in a labelled group (plain buttons, not a fake tabs pattern)
     const group = canvas.getByRole('group', { name: /bildeposisjon/i });
     expect(group).toBeInTheDocument();
 
-    // Each dot is labelled; exactly one is marked current
     const dots = canvas.getAllByRole('button', { name: /gå til bilde/i });
     dots.forEach((dot) => {
       expect(dot).toHaveAttribute('aria-label');
@@ -418,17 +365,13 @@ export const TestDotsAccessibility: Story = {
   },
 };
 
-/**
- * A parent re-render passing a new array literal with identical content must
- * not blank already-loaded slides.
- */
 export const TestRerenderKeepsSlides: Story = {
   name: 'Test: Re-render Keeps Slides Visible',
   render: () => {
     const [, setTick] = React.useState(0);
     return (
       <div style={{ width: '600px', height: '400px', margin: '0 auto' }}>
-        {/* Inline literal: new identity on every render, same content */}
+        {/* Keep the array inline so each render passes the same images in a new array. */}
         <Carousel
           images={[
             { src: localImages[0]!.src, alt: 'Lokalt bilde 1' },
@@ -446,7 +389,6 @@ export const TestRerenderKeepsSlides: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Wait until the first image has actually loaded (spinner gone, img visible)
     const firstImage = await waitFor(() => {
       const img = canvasElement.querySelector('img');
       expect(img).not.toBeNull();
@@ -457,21 +399,15 @@ export const TestRerenderKeepsSlides: Story = {
       expect(getComputedStyle(firstImage).opacity).toBe('1');
     });
 
-    // Force two parent re-renders with fresh array identity
     const rerenderButton = canvas.getByRole('button', { name: 'Tving re-render' });
     await userEvent.click(rerenderButton);
     await userEvent.click(rerenderButton);
 
-    // The slide must stay visible — no spinner, no opacity reset
     expect(getComputedStyle(firstImage).opacity).toBe('1');
     expect(canvas.queryByLabelText(/laster bilde/i)).not.toBeInTheDocument();
   },
 };
 
-/**
- * WCAG 2.2.2: autoplay exposes a pause control; pausing stops rotation and
- * resuming starts it again.
- */
 export const TestAutoplayPauseControl: Story = {
   name: 'Test: Autoplay Pause Control',
   args: {
@@ -492,7 +428,6 @@ export const TestAutoplayPauseControl: Story = {
     const pauseButton = await canvas.findByRole('button', { name: /pause automatisk/i });
     expect(pauseButton).not.toHaveAttribute('aria-pressed');
 
-    // Pause immediately, then verify the carousel stays on slide 1
     await userEvent.click(pauseButton);
     expect(canvas.getByRole('button', { name: /start automatisk/i })).toBeInTheDocument();
 
@@ -500,11 +435,9 @@ export const TestAutoplayPauseControl: Story = {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     expect(dots[0]).toHaveAttribute('aria-current', 'true');
 
-    // Resume: rotation advances within a couple of delays.
-    // Move the pointer away first — hover on the carousel also pauses it.
     const resumeButton = canvas.getByRole('button', { name: /start automatisk/i });
     await userEvent.click(resumeButton);
-    // Focus and hover on the control also pause — release both before waiting.
+    // Hover pauses rotation even after the user presses play.
     resumeButton.blur();
     await userEvent.unhover(resumeButton);
     await waitFor(
@@ -531,8 +464,7 @@ export const TestControlContrastInDarkMode: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    // Set the scheme here rather than in a decorator: themeDecorator writes
-    // data-color-scheme during render and would overwrite it. play runs after.
+    // Set the scheme after render because themeDecorator overwrites it during render.
     document.documentElement.setAttribute('data-color-scheme', 'dark');
     try {
       const control = await waitFor(() => {
@@ -555,9 +487,7 @@ export const TestControlContrastInDarkMode: Story = {
       );
       const contrast = (hi + 0.05) / (lo + 0.05);
 
-      // The pill is a hardcoded translucent white because it overlays the
-      // slides, so the icon must be pinned dark to match. On the neutral text
-      // token it went light in dark mode: 1.18:1.
+      // The control stays white over photos, so its icon must stay dark in every theme.
       expect(
         contrast,
         `dark: icon ${style.color} on pill ${style.backgroundColor} is ${contrast.toFixed(2)}:1`,
@@ -568,11 +498,7 @@ export const TestControlContrastInDarkMode: Story = {
   },
 };
 
-/**
- * Regression test: the pause control is a requirement of autoplay itself
- * (WCAG 2.2.2), not of the dots. It used to render inside the dots branch,
- * so autoPlay with showDots={false} produced motion nobody could stop.
- */
+// WCAG 2.2.2 requires a way to pause autoplay even when the dots are hidden.
 export const TestPauseControlWithoutDots: Story = {
   name: 'Test: Pause Control Renders Without Dots',
   args: {
@@ -592,23 +518,14 @@ export const TestPauseControlWithoutDots: Story = {
 
     const pauseButton = await canvas.findByRole('button', { name: /pause automatisk/i });
     expect(pauseButton).toBeInTheDocument();
-    // No dots, and no empty "Bildeposisjon" group wrapping the pause button
     expect(canvas.queryAllByRole('button', { name: /gå til bilde/i })).toHaveLength(0);
     expect(canvas.queryByRole('group', { name: /bildeposisjon/i })).not.toBeInTheDocument();
 
-    // The changing accessible name describes the next action. Rotation
-    // mechanics are covered by "Test: Autoplay Pause Control".
     await userEvent.click(pauseButton);
     expect(canvas.getByRole('button', { name: /start automatisk/i })).toBeInTheDocument();
   },
 };
 
-/**
- * Tests the APG carousel semantics: a labelled region with the carousel role
- * description, each slide a labelled "slide" group, only the visible slide
- * exposed to assistive technology, and a polite position status that
- * follows navigation.
- */
 export const TestCarouselSemantics: Story = {
   name: 'Test: Carousel ARIA Semantics',
   args: {
@@ -628,13 +545,11 @@ export const TestCarouselSemantics: Story = {
     const region = canvas.getByRole('region', { name: /bildekarusell/i });
     await waitFor(() => expect(region).toHaveAttribute('aria-roledescription', 'carousel'));
 
-    // Wait for Embla to report what is in view
     await waitFor(() => {
       expect(canvas.getAllByRole('button', { name: /gå til bilde/i }).length).toBe(3);
     });
 
-    // Slides are groups labelled by position; hidden slides leave the tree,
-    // so the accessible query only finds the visible one.
+    // Only visible slides belong in the accessibility tree.
     const slideNodes = Array.from(canvasElement.querySelectorAll('[aria-roledescription="slide"]'));
     expect(slideNodes).toHaveLength(3);
     expect(slideNodes[0]).toHaveAttribute('aria-label', 'Bilde 1 av 3');
@@ -643,12 +558,10 @@ export const TestCarouselSemantics: Story = {
     expect(slideNodes[2]).toHaveAttribute('aria-hidden', 'true');
     expect(canvas.getAllByRole('group', { name: /bilde \d av 3/i })).toHaveLength(1);
 
-    // The status region announces the position (polite when not autoplaying)
     const status = canvas.getByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
     expect(status).toHaveTextContent('Bilde 1 av 3');
 
-    // Navigating moves both the exposed slide and the announcement
     await userEvent.click(canvas.getByRole('button', { name: /neste/i }));
     await waitFor(() => {
       expect(status).toHaveTextContent('Bilde 2 av 3');
@@ -660,11 +573,7 @@ export const TestCarouselSemantics: Story = {
   },
 };
 
-/**
- * Regression test: images are plain <img> requests unless the consumer opts
- * in. crossOrigin="anonymous" used to be forced, which made every image from
- * a host without CORS headers fail to load.
- */
+// Forcing a CORS request breaks images from hosts without CORS headers.
 export const TestNoForcedCrossOrigin: Story = {
   name: 'Test: crossOrigin Is Opt-In',
   args: {
@@ -686,10 +595,7 @@ export const TestNoForcedCrossOrigin: Story = {
   },
 };
 
-/**
- * Tests the WCAG 2.5.8 target size of the dots: the visible dot stays small,
- * but each button's hit area is at least 24x24 CSS pixels.
- */
+// WCAG 2.5.8 calls for a 24 × 24 CSS pixel target even when the dot is smaller.
 export const TestDotTargetSize: Story = {
   name: 'Test: Dot Targets Are 24px',
   args: {
@@ -748,11 +654,6 @@ const layoutOf = (root: Element) =>
     },
   );
 
-/**
- * Tests that plain HTML with the stable classes lays out like the React
- * gallery (without controls), for the defaults and for custom layout values
- * set through the --rk-carousel-* properties, on the carousel or on a parent.
- */
 export const TestPlainHtmlMatchesReact: Story = {
   name: 'Test: Plain HTML Matches React',
   render: () => (
@@ -802,10 +703,7 @@ export const TestPlainHtmlMatchesReact: Story = {
   },
 };
 
-/**
- * Tests that the active dot is styled from aria-current alone, so plain HTML
- * only needs the attribute.
- */
+// Plain HTML must be able to mark the active dot with aria-current alone.
 export const TestActiveDotFromAriaCurrent: Story = {
   name: 'Test: Active Dot From aria-current',
   render: () => (

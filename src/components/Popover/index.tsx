@@ -21,7 +21,7 @@ export const Popover: WithoutMembers<typeof DigDirPopover, 'Trigger' | 'TriggerC
   TriggerContext: typeof DigDirPopoverTriggerContext;
 } = DigDirPopover;
 
-// Flat exports: server components can't reach `Popover.Trigger` across the client boundary.
+// Server components cannot access `Popover.Trigger` across the client boundary.
 /** @deprecated Will be removed in the next major version. Use a `Button` with `popovertarget` set to the popover's `id` instead. For an inline trigger, use a `<button>` with `data-popover="inline"`. */
 export type PopoverTriggerProps = DigDirPopoverTriggerProps;
 /** @deprecated Will be removed in the next major version. Use a `Button` with `popovertarget` set to the popover's `id` instead. For an inline trigger, use a `<button>` with `data-popover="inline"`. */

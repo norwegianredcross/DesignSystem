@@ -16,8 +16,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     server = await createServer({
       configFile: false, appType: 'custom',
       cacheDir: `node_modules/.vite-carousel-${engine.name()}`,
-      // Match the Header/Footer fixtures: discover dependencies before a
-      // hydration test, so Vite cannot reload the page mid-assertion.
+      // Discover dependencies before hydration so Vite cannot reload the page mid-assertion.
       optimizeDeps: {
         include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', 'embla-carousel-react', '@digdir/designsystemet-react', '@navikt/aksel-icons'],
       },
@@ -38,8 +37,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     html = `<!doctype html><html lang="no"><head>${styled ? '<link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/components/Carousel/carousel.css?direct">' : ''}</head><body><div id="root">${renderToString(renderCarousel(props))}</div></body></html>`;
     context = await browser.newContext({ javaScriptEnabled, reducedMotion, viewport: { width, height: 800 } });
     if (!styled && javaScriptEnabled) {
-      // Source-module hydration normally injects CSS through Vite. Remove
-      // those sheets too, so this really models a missing stylesheet.
+      // Vite injects styles during hydration even when the stylesheet link is missing.
       await context.addInitScript(() => {
         const observer = new MutationObserver(() => {
           document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => node.remove());
@@ -171,8 +169,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
     const src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000"><rect width="2000" height="1000" fill="red"/></svg>');
     await render({ styled: false, width: 375, props: { images: [{ src, alt: 'Large image' }] } });
     const image = page.getByRole('img', { name: 'Large image' });
-    // An unstyled image can exceed the screen, but its far edge must be
-    // reachable by document scrolling rather than clipped by the component.
+    // Document scrolling must reveal the entire image when styles are missing.
     const clipped = await image.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       for (let parent = element.parentElement; parent; parent = parent.parentElement) {

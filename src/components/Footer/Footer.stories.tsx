@@ -124,7 +124,6 @@ export default meta;
 
 type Story = StoryObj<typeof Footer>;
 
-// --- Default (matches Figma design) ---
 export const Default: Story = {
   name: 'Default',
   args: {
@@ -133,8 +132,7 @@ export const Default: Story = {
   },
 };
 
-// Storybook intercepts navigation so the workbench does not leave the preview.
-// Browser baseline tests exercise the actual native request against a local endpoint.
+// Storybook intercepts navigation to keep the preview open. Browser tests cover native submission.
 export const NativeNewsletter: Story = {
   name: 'Native Newsletter',
   args: {
@@ -159,7 +157,6 @@ export const NativeNewsletter: Story = {
   },
 };
 
-// --- Without GraphicElements ---
 export const WithoutGraphicElements: Story = {
   name: 'Without GraphicElements',
   args: {
@@ -168,7 +165,6 @@ export const WithoutGraphicElements: Story = {
   },
 };
 
-// --- With Slot Content ---
 export const WithSlotContent: Story = {
   name: 'With Slot Content',
   args: {
@@ -183,7 +179,6 @@ export const WithSlotContent: Story = {
   },
 };
 
-// --- Primary Color Background ---
 export const PrimaryColor: Story = {
   name: 'Primary Color Background',
   args: {
@@ -192,7 +187,6 @@ export const PrimaryColor: Story = {
   },
 };
 
-// --- Additional Color Background ---
 export const AdditionalColor: Story = {
   name: 'Additional Color Background',
   args: {
@@ -201,7 +195,6 @@ export const AdditionalColor: Story = {
   },
 };
 
-// --- Without Newsletter ---
 export const WithoutNewsletter: Story = {
   name: 'Without Newsletter',
   args: {
@@ -211,7 +204,6 @@ export const WithoutNewsletter: Story = {
   },
 };
 
-// --- Custom Links ---
 export const CustomLinks: Story = {
   name: 'Custom Links',
   args: {
@@ -231,7 +223,6 @@ export const CustomLinks: Story = {
   },
 };
 
-// --- Custom Contact Info ---
 export const CustomContactInfo: Story = {
   name: 'Custom Contact Info',
   args: {
@@ -243,8 +234,6 @@ export const CustomContactInfo: Story = {
   },
 };
 
-// --- Contact Variant ---
-// Example social media icons (inline SVGs for demonstration)
 const XIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -314,7 +303,6 @@ export const ContactVariant: Story = {
   },
 };
 
-// --- Contact Variant with Primary Color ---
 export const ContactVariantPrimary: Story = {
   name: 'Contact Variant (Primary)',
   args: {
@@ -323,7 +311,6 @@ export const ContactVariantPrimary: Story = {
   },
 };
 
-// --- Contact Variant with Additional Color ---
 export const ContactVariantAdditional: Story = {
   name: 'Contact Variant (Additional)',
   args: {
@@ -332,7 +319,6 @@ export const ContactVariantAdditional: Story = {
   },
 };
 
-// --- Contact Variant with Titles ---
 export const ContactVariantWithTitles: Story = {
   name: 'Contact Variant (With Titles)',
   args: {
@@ -342,7 +328,6 @@ export const ContactVariantWithTitles: Story = {
   },
 };
 
-// --- Contact Variant with GraphicElements ---
 export const ContactVariantWithGraphicElements: Story = {
   name: 'Contact Variant (With GraphicElements)',
   args: {
@@ -352,7 +337,6 @@ export const ContactVariantWithGraphicElements: Story = {
   },
 };
 
-// --- Columns Variant ---
 const columnsArgs: Partial<FooterProps> = {
   variant: 'columns',
   columns: [
@@ -395,14 +379,11 @@ export const ColumnsVariant: Story = {
   args: { ...columnsArgs },
 };
 
-// The dark colour scheme renders the maroon surface from tokens — matches the
-// dark footer used by the docs site.
 export const ColumnsVariantDark: Story = {
   name: 'Columns Variant (Dark / maroon)',
   args: { ...columnsArgs, colorScheme: 'dark' },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -414,21 +395,18 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Newsletter input should accept text
     const emailInput = canvas.getByPlaceholderText(/input tekst/i);
     expect(emailInput).toBeInTheDocument();
 
     await userEvent.type(emailInput, 'test@example.com');
     expect(emailInput).toHaveValue('test@example.com');
 
-    // Submit button should be present
     const submitButton = canvas.getByRole('button', { name: /meld deg på/i });
     expect(submitButton).toBeInTheDocument();
     await userEvent.click(submitButton);
     expect(args.onNewsletterSubmit).toHaveBeenCalledTimes(1);
     expect(args.onNewsletterSubmit).toHaveBeenCalledWith('test@example.com');
 
-    // Navigation links should be present with correct hrefs
     const snarveierNav = canvas.getByRole('navigation', { name: /snarveier/i });
     expect(snarveierNav).toBeInTheDocument();
 
@@ -491,11 +469,7 @@ export const TestWordmarkLegibleInDarkMode: Story = {
       const logo = canvasElement.querySelector('.rk-footer__red-cross-logo') as SVGElement;
       expect(logo, 'wordmark not found').not.toBeNull();
 
-      // Walk up for the first non-transparent background: the wordmark is
-      // currentColor, so it only reads if its colour and the surface behind it
-      // are chosen together. This logo sits in the hardcoded white band, so it
-      // is pinned dark rather than following the scheme — Header and Footer
-      // shared these paths but not that pairing, and drifted apart once.
+      // The wordmark uses currentColor, so check contrast against the first visible background.
       let node: HTMLElement | null = logo.parentElement;
       let backdrop = 'rgba(0, 0, 0, 0)';
       while (node && (backdrop === 'rgba(0, 0, 0, 0)' || backdrop === 'transparent')) {
@@ -526,11 +500,7 @@ export const TestWordmarkLegibleInDarkMode: Story = {
   },
 };
 
-/**
- * The newsletter e-mail field has a real accessible name. It used to carry
- * only a placeholder, which is not a label: it disappears on input and some
- * assistive technology skips it.
- */
+// A placeholder disappears as the user types and cannot replace an accessible label.
 export const TestNewsletterInputHasAccessibleName: Story = {
   name: 'Test: Newsletter Input Has Accessible Name',
   args: { variant: 'default' },
@@ -540,12 +510,7 @@ export const TestNewsletterInputHasAccessibleName: Story = {
   },
 };
 
-/**
- * `colorScheme` reaches every variant's root. It used to be wired only on
- * the columns variant and silently dropped on default and contact. One
- * footer per story: several contentinfo landmarks on one page would be
- * an axe violation of the story, not of the component.
- */
+// Keep one footer per story to avoid duplicate contentinfo landmarks.
 export const TestColorSchemeOnDefaultVariant: Story = {
   name: 'Test: colorScheme Applies To The Default Variant',
   args: { variant: 'default', colorScheme: 'dark' },

@@ -1,4 +1,3 @@
-// .storybook/preview.ts
 import './style.css';
 import type { Preview } from '@storybook/react-vite';
 import { customStylesDecorator } from '../src/story-utils/customStylesDecorator';
@@ -29,12 +28,8 @@ const preview: Preview = {
       description: 'Select brand color theme',
       toolbar: {
         icon: 'paintbrush',
-        // These values are stamped as data-color on the preview root and
-        // MUST match the scopes defined in @norwegianredcross/design-tokens' theme.css.
-        // The old names (primary-brand, secondary-hav, ...) matched no
-        // scope, so the generic --ds-color-* tokens silently fell back to
-        // theme defaults and Storybook rendered off-palette compared to
-        // the documentation platform.
+        // The preview sets data-color from these values. They must match the scopes
+        // in @norwegianredcross/design-tokens/theme.css or colors fall back to the defaults.
         items: [
           { value: 'primary-color-red', title: 'Primary Red' },
           { value: 'secondary-color-orange', title: 'Secondary Orange' },
@@ -65,7 +60,7 @@ const preview: Preview = {
     mode: 'light',
   },
   parameters: {
-    layout: 'padded', // Changed from 'centered' to allow padding control
+    layout: 'padded', 
     viewMode: 'story',
     docs: {
       codePanel: true,

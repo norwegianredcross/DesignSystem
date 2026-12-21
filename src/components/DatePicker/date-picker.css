@@ -1,10 +1,4 @@
-/* Calendar chrome uses the NEUTRAL tokens, not the scope-generic ones.
-   --ds-color-border-subtle and --ds-color-text-default resolve per data-color
-   scope, so under the library's own default (primary-color-red) every cell
-   border came out #eeaba6 pink and every heading #57110c maroon — a calendar
-   grid tinted by the brand. Brand colour belongs only on selection, today and
-   focus, which keep --ds-color-base-* below.
-   Day states: data-outside, data-selected or a checked native radio. */
+/* Reserve the brand color for selection, focus and today's date. */
 
 .rk-date-picker {
   display: inline-flex;
@@ -13,9 +7,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ds-size-3, 12px);
-  /* No outer card: the design frames the calendar with the cell grid alone,
-     so a container border would draw a box Figma does not have. The grid's own
-     1px cell borders are the only chrome. */
+  /* The cell borders alone frame the calendar in Figma. */
   background-color: var(--ds-color-neutral-background-default);
   font-family: var(--ds-font-family, sans-serif);
   color: var(--ds-color-neutral-text-default);
@@ -129,7 +121,7 @@
 
 @media (hover: hover) and (pointer: fine) {
 .rk-date-picker__day:hover:not([data-outside]):not([data-selected]):not(:has(input:checked)) {
-  background-color: var(--ds-color-neutral-surface-hover); /* Use global token */
+  background-color: var(--ds-color-neutral-surface-hover);
   position: relative;
   z-index: 1;
 }
@@ -140,9 +132,7 @@
 }
 
 .rk-date-picker__day:where([data-outside]) {
-  /* Neutral-scoped tokens on purpose: under the red color scope the
-     scope-relative tints turn pink, which emphasized the outside days
-     instead of muting them. */
+  /* Neutral tokens keep the red theme from highlighting days outside the month. */
   color: var(--ds-color-neutral-text-subtle);
   cursor: default;
   pointer-events: none;
@@ -155,18 +145,15 @@
   box-shadow: none;
 }
 
-/* The "selected" state should use the "base" color for the active/selected state,
-  which is what the global token file provides.
-*/
 .rk-date-picker__day:is([data-selected], :has(input:checked)) {
   background-color: var(--ds-color-base-default);
   border-color: var(--ds-color-base-default);
-  color: var(--ds-color-base-contrast-default); /* Text on top of base */
+  color: var(--ds-color-base-contrast-default);
   position: relative;
   z-index: 1;
 }
 .rk-date-picker__day:is([data-selected], :has(input:checked)) .rk-date-picker__day-number {
-  color: var(--ds-color-base-contrast-default); /* Text on top of base */
+  color: var(--ds-color-base-contrast-default);
   font-weight: var(--ds-font-weight-semibold, 600);
   background-color: transparent;
   box-shadow: none;
@@ -222,7 +209,6 @@
   }
 }
 
-/* Today: aria-current='date' on the day cell. */
 [aria-current='date'] .rk-date-picker__day-number {
   font-weight: var(--ds-font-weight-semibold, 600);
 }

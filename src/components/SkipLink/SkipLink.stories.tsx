@@ -1,4 +1,3 @@
-// src/components/SkipLink/SkipLink.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor } from 'storybook/test';
 import { SkipLink, SkipLinkProps } from './index';
@@ -48,7 +47,6 @@ export default meta;
 
 type Story = StoryObj<typeof SkipLink>;
 
-// --- Basic Example ---
 export const Default: Story = {
   render: (args) => (
     <>
@@ -75,14 +73,7 @@ export const Default: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests the whole purpose of the SkipLink: it is visually hidden (clipped to
- * 1x1 px) but still first in the tab order, it becomes visible when it
- * receives keyboard focus, and activating it moves focus to the main-content
- * target so keyboard users can bypass the navigation.
- */
 export const TestFocusAndActivation: Story = {
   name: 'Test: Focus Reveal And Activation',
   render: (args) => (
@@ -107,24 +98,18 @@ export const TestFocusAndActivation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The link is in the accessibility tree with its accessible name and
-    // points at the main-content target, even while visually hidden
     const skipLink = canvas.getByRole('link', { name: 'Hopp til hovedinnhold' });
     expect(skipLink).toHaveAttribute('href', '#test-hovedinnhold');
 
-    // Visually hidden until focused: clipped to a 1px box
     expect(skipLink.offsetWidth).toBeLessThanOrEqual(1);
     expect(skipLink.offsetHeight).toBeLessThanOrEqual(1);
 
-    // First Tab press lands on the skip link, before the nav links
     await userEvent.tab();
     expect(skipLink).toHaveFocus();
 
-    // Once focused it is revealed
     await waitFor(() => expect(skipLink.offsetWidth).toBeGreaterThan(1));
     expect(skipLink.offsetHeight).toBeGreaterThan(1);
 
-    // The link resolves to an existing, programmatically focusable target
     const main = canvas.getByText('Hovedinnholdet på siden.');
     const target = document.getElementById(
       (skipLink.getAttribute('href') ?? '').slice(1),
@@ -132,7 +117,7 @@ export const TestFocusAndActivation: Story = {
     expect(target).toBe(main);
     expect(main.tabIndex).toBe(-1);
 
-    // The component leaves the click to the browser; baseline.test.ts checks the real navigation and focus move.
+    // The link must leave navigation to the browser. See baseline.test.ts for the focus check.
     let prevented: boolean | undefined;
     skipLink.addEventListener(
       'click',
@@ -147,7 +132,6 @@ export const TestFocusAndActivation: Story = {
     await waitFor(() => expect(prevented).toBe(false));
     main.focus();
 
-    // When focus leaves the link it collapses back to visually hidden
     expect(skipLink.offsetWidth).toBeLessThanOrEqual(1);
   },
 };

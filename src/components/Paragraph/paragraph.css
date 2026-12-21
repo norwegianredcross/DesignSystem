@@ -1,5 +1,5 @@
-/* Doubled class keeps the old CSS Module weight (0,3,0) so an explicit weight
-   still beats rk-theme.css's field label rule when used with asChild. */
+/* Repeating the class raises specificity to (0,3,0) so an explicit weight
+   overrides the field label rule in rk-theme.css when using asChild. */
 .ds-paragraph.ds-paragraph[data-weight='regular'] {
   font-weight: var(--ds-font-weight-regular);
 }

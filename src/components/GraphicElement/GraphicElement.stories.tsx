@@ -3,7 +3,6 @@ import { expect } from 'storybook/test';
 import { GraphicElement, GraphicElementProps, GraphicElementShape } from './index';
 
 const ALL_SHAPES: GraphicElementShape[] = ['square', 'corner', 'angle', 'heart', 'tee', 'bar', 'cross'];
-// Color scopes defined by the @norwegianredcross/design-tokens theme
 const ALL_COLORS = [
   'primary-color-red',
   'secondary-color-orange',
@@ -102,7 +101,6 @@ export default meta;
 
 type Story = StoryObj<typeof GraphicElement>;
 
-// --- Default ---
 export const Default: Story = {
   name: 'Default',
   args: {
@@ -113,7 +111,6 @@ export const Default: Story = {
   },
 };
 
-// --- Gallery: All Shapes x Variants ---
 export const AllShapesAndVariants: Story = {
   name: 'Gallery: All Shapes and Variants',
   render: () => (
@@ -178,7 +175,6 @@ export const AllShapesAndVariants: Story = {
   ),
 };
 
-// --- All Shapes ---
 export const AllShapes: Story = {
   name: 'All Shapes',
   render: () => (
@@ -202,7 +198,6 @@ export const AllShapes: Story = {
   ),
 };
 
-// --- Outline Variant ---
 export const Outline: Story = {
   name: 'Variant: Outline',
   args: {
@@ -211,7 +206,6 @@ export const Outline: Story = {
   },
 };
 
-// --- Isometric Variant ---
 export const Isometric: Story = {
   name: 'Variant: Isometric',
   args: {
@@ -220,7 +214,6 @@ export const Isometric: Story = {
   },
 };
 
-// --- All Positions ---
 export const AllPositions: Story = {
   name: 'All Positions',
   render: () => (
@@ -245,7 +238,6 @@ export const AllPositions: Story = {
   ),
 };
 
-// --- All Sizes ---
 export const AllSizes: Story = {
   name: 'All Sizes',
   render: () => (
@@ -266,7 +258,6 @@ export const AllSizes: Story = {
   ),
 };
 
-// --- Color Variants ---
 export const ColorVariants: Story = {
   name: 'Color Variants',
   render: () => (
@@ -281,7 +272,6 @@ export const ColorVariants: Story = {
   ),
 };
 
-// --- Usage Example: Corner Accents ---
 export const CornerAccents: Story = {
   name: 'Usage: Corner Accents',
   render: () => (
@@ -314,7 +304,6 @@ export const CornerAccents: Story = {
   ),
 };
 
-// --- Test: renders decorative svg with default attributes ---
 export const TestDefaultAttributes: Story = {
   name: 'Test: Default Attributes',
   tags: ['!autodocs'],
@@ -322,10 +311,8 @@ export const TestDefaultAttributes: Story = {
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector('svg');
     await expect(svg).toBeInTheDocument();
-    // Decorative by default: hidden from assistive technologies
     await expect(svg).toHaveAttribute('aria-hidden', 'true');
     await expect(svg).not.toHaveAttribute('role');
-    // Defaults: corner shape (2x2 grid minus the top-left cell), solid variant
     await expect(svg).toHaveAttribute('data-shape', 'corner');
     await expect(svg).toHaveAttribute('data-variant', 'solid');
     await expect(svg).toHaveAttribute('viewBox', '0 0 68 68');
@@ -336,27 +323,21 @@ export const TestDefaultAttributes: Story = {
   },
 };
 
-// --- Test: rotated shapes swap their layout box ---
 export const TestRotatedLayoutBox: Story = {
   name: 'Test: Rotated Layout Box',
   tags: ['!autodocs'],
-  // A bar is 102x34 grid units lying down; bottom-right means a 90 degree
-  // rotation. The layout box must flip too (34x102) - previously CSS only
-  // rotated the pixels and left the box lying down, so the element
-  // overlapped its neighbours.
+  // A rotated bar needs a matching layout box to avoid overlapping its neighbors.
   args: { shape: 'bar', position: 'bottom-right' },
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector('svg');
     await expect(svg).toHaveAttribute('viewBox', '0 0 34 102');
     await expect(svg).toHaveAttribute('width', '34');
     await expect(svg).toHaveAttribute('height', '102');
-    // The rotation lives as an SVG transform on the group, not as CSS
     await expect(svg?.querySelector('g')).toHaveAttribute('transform');
     await expect(svg?.style.transform).toBeFalsy();
   },
 };
 
-// --- Test: shape, variant and color data attributes ---
 export const TestShapeAndVariantAttributes: Story = {
   name: 'Test: Shape and Variant Attributes',
   tags: ['!autodocs'],
@@ -372,18 +353,16 @@ export const TestShapeAndVariantAttributes: Story = {
     await expect(svg).toHaveAttribute('data-shape', 'cross');
     await expect(svg).toHaveAttribute('data-variant', 'outline');
     await expect(svg).toHaveAttribute('data-color', 'secondary-color-rust');
-    // Cross spans 3x3 grid cells: proportionally larger than the 2x2 corner
+    // A cross spans three cells on each axis and a corner spans two.
     await expect(svg).toHaveAttribute('viewBox', '0 0 102 102');
     await expect(svg).toHaveAttribute('width', '102');
     await expect(svg).toHaveAttribute('height', '102');
     await expect(svg).toHaveAttribute('aria-hidden', 'true');
-    // Outline variant renders the open partial-stroke path (gapped cross axes)
     const path = svg?.querySelector('path');
     await expect(path).toHaveAttribute('d', 'M51 0V102M0 51H34M68 51H102');
   },
 };
 
-// --- Test: isometric variant renders three face colors ---
 export const TestIsometricFaces: Story = {
   name: 'Test: Isometric Faces',
   tags: ['!autodocs'],
@@ -397,27 +376,23 @@ export const TestIsometricFaces: Story = {
     await expect(svg).toHaveAttribute('aria-hidden', 'true');
     await expect(svg).toHaveAttribute('data-shape', 'square');
     await expect(svg).toHaveAttribute('data-variant', 'isometric');
-    // A single unit cube renders exactly three faces: front, top, right
+    // Only the front, top and right faces of a single cube are visible.
     const paths = Array.from(svg?.querySelectorAll('path') ?? []);
     await expect(paths).toHaveLength(3);
-    // Each face resolves to its own token-driven color
     const fills = paths.map((p) => getComputedStyle(p).fill);
     await expect(new Set(fills).size).toBe(3);
   },
 };
 
-// --- Test: unsupported isometric shape falls back to solid ---
 export const TestIsometricFallback: Story = {
   name: 'Test: Isometric Fallback',
   tags: ['!autodocs'],
-  // Invalid combo forced past the type union, simulating a JS consumer.
-  // The component must fall back to solid - never invent geometry.
+  // JavaScript callers can pass shape and variant combinations that TypeScript rejects.
   args: { shape: 'cross', variant: 'isometric' } as unknown as Story['args'],
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector('svg');
     await expect(svg).toBeInTheDocument();
     await expect(svg).toHaveAttribute('data-shape', 'cross');
-    // Rendered as solid, with the solid cross geometry
     await expect(svg).toHaveAttribute('data-variant', 'solid');
     const paths = Array.from(svg?.querySelectorAll('path') ?? []);
     await expect(paths).toHaveLength(1);
@@ -428,7 +403,6 @@ export const TestIsometricFallback: Story = {
   },
 };
 
-// --- Test: vertical column is its own geometry, not a rotation ---
 export const TestIsometricColumn: Story = {
   name: 'Test: Isometric Column',
   tags: ['!autodocs'],
@@ -441,11 +415,9 @@ export const TestIsometricColumn: Story = {
     const svg = canvasElement.querySelector('svg');
     await expect(svg).toBeInTheDocument();
     await expect(svg).toHaveAttribute('data-variant', 'isometric');
-    // The column has its own tall geometry...
     await expect(svg).toHaveAttribute('viewBox', '0 0 58.89 136');
-    // ...and no CSS rotation
     await expect(svg?.style.transform ?? '').not.toContain('rotate');
-    // Three stacked cubes: 3 fronts + 3 rights + 1 top rhombus
+    // Three stacked cubes expose three front faces, three right faces and one top face.
     const paths = Array.from(svg?.querySelectorAll('path') ?? []);
     await expect(paths).toHaveLength(7);
   },

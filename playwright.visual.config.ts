@@ -1,20 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-/**
- * Visuell regresjon: skjermbilder av nøkkelstories sammenlignes mot
- * innsjekkede baselines (tests/visual/__screenshots__).
- *
- * Stabilitet er alt her — enhver ikke-deterministisk piksel gir falske utslag:
- *  - fast viewport og deviceScaleFactor 1
- *  - animasjoner deaktiveres og caret skjules i selve sammenligningen
- *  - reducedMotion for komponenter som respekterer det
- *  - liten diff-toleranse (0.2 %) absorberer antialiasing-støy
- *  - lav fargeterskel per piksel, så små tokenendringer (f.eks. #f7f3ef → #f5f5f5) gir utslag
- *
- * NB: Baselines genereres i CI (Linux) — skjermbilder fra macOS/Windows har
- * annen font-rendering og vil aldri matche. Bruk workflowen
- * «Update visual baselines» for å regenerere ved tilsiktede endringer.
- */
+// Regenerate baselines in Linux CI because font rendering varies by platform.
+// Allow a few antialiased pixels while keeping small color changes detectable.
 export default defineConfig({
   testDir: 'tests/visual',
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',

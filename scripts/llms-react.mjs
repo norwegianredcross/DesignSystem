@@ -1,5 +1,3 @@
-// A React example for a component file without one, written from the story's own source: its docs source when it
-// has one, otherwise its render function (or the component itself) with the story's args filled in.
 import ts from 'typescript';
 
 const attr = (name, v) => {
@@ -44,7 +42,7 @@ function renderJsx(fn, sf) {
   if (ts.isBlock(body)) {
     const ret = body.statements.filter(ts.isReturnStatement).at(-1);
     if (!ret?.expression || body.statements.length > 1) {
-      // Shown whole only when it does not read the story's args, which the reader does not have.
+      // A standalone example cannot rely on Storybook's args.
       const param = f.parameters[0]?.name.getText(sf);
       return param && new RegExp(`\\b${param}\\b`).test(body.getText(sf))
         ? {}
@@ -82,11 +80,11 @@ export function reactExample({ source, file, storyName, story, component }) {
   const args = story.args ?? {};
   if (render && !render.whole && !render.jsx) return null;
   if (render?.whole) return dedent(render.whole);
-  // Children that are elements cannot be written from the args: no example rather than one without them.
+  // The generator cannot reproduce non-text children from args without losing content.
   if (args.children !== undefined && typeof args.children !== 'string') return null;
   if (render?.jsx) {
     const spread = `\\{\\s*\\.\\.\\.${render.param ?? 'args'}\\s*\\}`;
-    // A self-closing element that spreads the args gets their text children back.
+    // A self-closing tag can receive text children through the args spread.
     let jsx = render.jsx.replace(
       new RegExp(`<([\\w.]+)([^<>]*?)${spread}([^<>]*?)\\s*/>`, 'g'),
       (m, tag, before, after) =>
@@ -97,7 +95,6 @@ export function reactExample({ source, file, storyName, story, component }) {
     jsx = jsx.replace(new RegExp(spread, 'g'), props(args).trim());
     if (render.param) {
       const ref = `${render.param}(?:\\.(\\w+)|\\[['"]([\\w-]+)['"]\\])`;
-      // name={args.x} becomes the attribute with its value; {args.x} as a child becomes the text.
       jsx = jsx
         .replace(new RegExp(`\\s([\\w-]+)=\\{\\s*${ref}\\s*\\}`, 'g'), (m, name, a, b) =>
           attr(name, args[a ?? b])
@@ -105,7 +102,6 @@ export function reactExample({ source, file, storyName, story, component }) {
         .replace(new RegExp(`\\{\\s*${ref}\\s*\\}`, 'g'), (m, a, b) =>
           typeof args[a ?? b] === 'string' ? args[a ?? b] : m
         );
-      // Anything else that reads the story's args cannot be written out: no example rather than a broken one.
       if (new RegExp(`\\b${render.param}\\b`).test(jsx)) return null;
     }
     return dedent(jsx).replace(/ +\n/g, '\n');
@@ -116,8 +112,6 @@ export function reactExample({ source, file, storyName, story, component }) {
     : `<${component}${props(args)} />`;
 }
 
-// A working example for a hook (usePagination): the first story whose render calls it, written as a component with
-// the story's args filled in.
 export function hookExample({ source, file, hook, argsOf }) {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   let found = null;

@@ -67,7 +67,6 @@ export default meta;
 
 type Story = StoryObj<typeof Radio>;
 
-// --- Single Radio  ---
 export const Single: Story = {
   render: (args) => (
     <Fieldset>
@@ -82,7 +81,6 @@ export const Single: Story = {
   },
 };
 
-// --- Radio Group Example ---
 export const RadioGroup: Story = {
   render: (args) => {
     const [selectedValue, setSelectedValue] = useState<string>('jordbaer');
@@ -94,8 +92,8 @@ export const RadioGroup: Story = {
       readOnly: args.readOnly,
     });
 
-    // useRadioGroup sets `checked` through a ref, after the page has loaded; defaultChecked puts the starting
-    // choice in the server HTML too.
+    // The useRadioGroup hook sets `checked` through a client-side ref.
+    // Use `defaultChecked` to include the initial selection in the server HTML.
     const radio = (value: string) => getRadioProps({ value, defaultChecked: value === selectedValue });
 
     return (
@@ -151,7 +149,6 @@ export const RadioGroup: Story = {
   },
 };
 
-// --- Radio Group with Error ---
 export const WithError: Story = {
   render: () => {
     const [selectedValue, setSelectedValue] = useState<string>('');
@@ -191,7 +188,6 @@ export const TestGroupErrorClears: Story = {
   },
 };
 
-// --- Inline Example ---
 export const Inline: Story = {
   render: (args) => {
     const [selectedValue, setSelectedValue] = useState<string>('ja');

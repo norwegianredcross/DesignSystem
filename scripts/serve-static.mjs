@@ -1,8 +1,3 @@
-/**
- * Minimal statisk filserver for testformål (ingen ekstra avhengigheter).
- * Brukes av den visuelle regresjonstesten til å servere storybook-build/.
- * Bruk: node scripts/serve-static.mjs <katalog> <port>
- */
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -31,9 +26,7 @@ const types = {
 http
   .createServer((req, res) => {
     let reqPath = decodeURIComponent(req.url.split('?')[0]);
-    // Production Storybook builds hardcode the GitHub Pages base path into
-    // asset URLs (see .storybook/main.ts). Strip it so the same build can be
-    // served from the test server's root.
+    // Storybook embeds the GitHub Pages path in URLs. Visual tests serve the build from the root.
     if (reqPath.startsWith('/DesignSystem/storybook/')) {
       reqPath = reqPath.slice('/DesignSystem/storybook'.length);
     }

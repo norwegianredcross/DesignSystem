@@ -8,9 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
 
-// Uses the same Next version as the portal, without adding Next to the library.
-// The server-only fixture imports make an accidental client page/layout fail
-// the production build, rather than merely checking rendered HTML.
+// The fixture uses server-only imports so a client page or layout fails the Next.js build.
 export async function verifyNextHeader(tarball, appDir, dependencies) {
   await cp(new URL('../tests/fixtures/next-header/', import.meta.url), appDir, { recursive: true });
   await writeFile(path.join(appDir, 'package.json'), JSON.stringify({
@@ -108,13 +106,11 @@ export async function verifyNextHeader(tarball, appDir, dependencies) {
         await partner.click();
         await expect(page.getByRole('heading', { name: 'About page' })).toBeVisible();
         await page.setViewportSize({ width: 375, height: 800 });
-        // Reuse this packed consumer for Carousel's server-page contract.
         for (const styled of [true, false]) {
           if (!styled) await page.route('**/*.css*', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
           await page.goto(`${origin}/carousel/`);
           if (javaScriptEnabled) {
-            // The layout's existing Header confirms React has hydrated even
-            // when Carousel correctly stays at its unstyled HTML baseline.
+            // The Header confirms hydration even when an unstyled Carousel keeps its server markup.
             await expect(page.locator('header')).toHaveAttribute('data-enhanced', 'true');
           }
           const gallery = page.getByRole('region', { name: 'Server gallery' });
@@ -133,8 +129,7 @@ export async function verifyNextHeader(tarball, appDir, dependencies) {
               await expect(image).toHaveJSProperty('complete', true);
               await expect(image).not.toHaveJSProperty('naturalWidth', 0);
               await expect(image).toHaveCSS('opacity', '1');
-              // Unstyled images may exceed a narrow viewport, but must remain
-              // reachable rather than hidden behind carousel clipping.
+              // Unstyled images may overflow a narrow viewport but must remain reachable.
               await expect(image).toBeInViewport();
             }
           }

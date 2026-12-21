@@ -51,7 +51,6 @@ export default meta;
 
 type Story = StoryObj<typeof Pagination>;
 
-// --- Default Controlled Example ---
 export const Default: Story = {
   render: (args) => {
     const [currentPage, setCurrentPage] = useState(4);
@@ -99,7 +98,6 @@ export const Default: Story = {
   },
 };
 
-// --- Example Rendering Links ---
 export const WithLinks: Story = {
   render: (args) => {
     const [currentPage] = useState(4);
@@ -164,7 +162,6 @@ export const WithLinks: Story = {
   name: 'With Links (asChild)',
 };
 
-// --- Mobile (Truncated) Example ---
 export const Mobile: Story = {
   render: (args) => {
     const [currentPage, setCurrentPage] = useState(6);
@@ -175,7 +172,6 @@ export const Mobile: Story = {
       onChange: (_e, page) => setCurrentPage(page),
     });
 
-    // Show only current and ±1, keep ellipsis at ends
     const visibleSet = new Set([currentPage - 1, currentPage, currentPage + 1]);
 
     return (
@@ -191,7 +187,6 @@ export const Mobile: Story = {
             {pages.map(({ page, itemKey, buttonProps }, idx) => {
               if (typeof page === 'number') {
                 if (!visibleSet.has(page)) {
-                  // Show first and last pages as anchors
                   if (page === 1 || page === totalPages) {
                     return (
                       <Pagination.Item key={itemKey}>
@@ -201,7 +196,6 @@ export const Mobile: Story = {
                       </Pagination.Item>
                     );
                   }
-                  // Replace hidden ranges by sparse ellipsis
                   if (
                     (page < currentPage - 1 && idx === 1) ||
                     (page > currentPage + 1 && idx > pages.length - 3)
@@ -222,7 +216,7 @@ export const Mobile: Story = {
                   </Pagination.Item>
                 );
               }
-              // Condense generic ellipsis in mobile
+              // The narrower mobile range needs its own ellipses.
               return null;
             })}
 
@@ -243,7 +237,6 @@ export const Mobile: Story = {
   name: 'Mobile (Truncated)',
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -287,28 +280,23 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Page 1 should be current
     const page1 = canvas.getByRole('button', { name: /side 1/i });
     expect(page1).toHaveAttribute('aria-current', 'true');
 
-    // Previous button is aria-hidden on first page
+    // The previous button is hidden from role queries on the first page.
     const prevButton = canvasElement.querySelector('button[aria-label="Forrige side"]') as HTMLButtonElement;
     expect(prevButton).toHaveAttribute('aria-hidden', 'true');
 
-    // Click next
     const nextButton = canvas.getByRole('button', { name: /neste/i });
     await userEvent.click(nextButton);
 
-    // Page 2 should now be current
     await waitFor(() => {
       const page2 = canvas.getByRole('button', { name: /side 2/i });
       expect(page2).toHaveAttribute('aria-current', 'true');
     });
 
-    // Previous should now be visible (not aria-hidden)
     expect(prevButton).toHaveAttribute('aria-hidden', 'false');
 
-    // Click a specific page
     const page4 = canvas.getByRole('button', { name: /side 4/i });
     await userEvent.click(page4);
 

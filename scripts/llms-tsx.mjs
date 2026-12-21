@@ -1,12 +1,10 @@
-// Compiles the TSX examples in the llms component files against the published types, so an example an agent
-// copies has the imports and props it needs.
+// Examples must compile against the published types with their own imports.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-// A snippet that ends in elements side by side (after any declarations they need) does not compile as a file:
-// those elements go in a component, and line comments between them become JSX comments. Used by the generator,
-// so the file shows what the test compiles.
+// Adjacent JSX elements need a shared wrapper. The generator and compiler must use
+// the same wrapper so the published example compiles as shown.
 export function asComponent(body) {
   const sf = ts.createSourceFile('x.tsx', body, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const imports = sf.statements.filter(
@@ -31,8 +29,7 @@ export function asComponent(body) {
   return parts.filter(Boolean).join('\n\n') + '\n';
 }
 
-// Compound members (<Fieldset.Legend>) cannot cross a Server Component boundary: use the flat export
-// (FieldsetLegend) where the package has one, and add it to the package import.
+// Server Components need flat imports because compound members cannot cross the client boundary.
 export function flattenCompounds(code, pkgName, exported) {
   const used = new Set();
   let out = code.replace(/(<\/?)([A-Z]\w*)\.([A-Z]\w*)(?=[\s>/])/g, (m, open, parent, member) => {
@@ -51,8 +48,7 @@ export function flattenCompounds(code, pkgName, exported) {
   return importRe.test(out) ? out.replace(importRe, line) : `${line}\n${out}`;
 }
 
-// What makes an example a client module in Next.js: a hook call (also with type arguments), an event handler
-// prop, or a compound member that is still there.
+// Hooks, event handlers and remaining compound members require a Next.js client boundary.
 export function needsClient(code) {
   const sf = ts.createSourceFile('x.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   let found = false;
@@ -67,7 +63,7 @@ export function needsClient(code) {
   return found;
 }
 
-// Each tsx fence as a module, as the file shows it; a fence without imports gets the file's import block.
+// Examples without imports inherit the component file's import block.
 export function tsxModules(dir) {
   const out = [];
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {
@@ -120,7 +116,7 @@ export function compileTsx(modules, pkgName, typesFile) {
   return errors;
 }
 
-// The `ts` blocks (prop types, hook APIs): declarations a reader copies, so they must compile too.
+// Readers also copy prop types and hook declarations, so those blocks must compile.
 export function typeModules(dir) {
   const out = [];
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.md'))) {

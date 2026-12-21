@@ -66,7 +66,6 @@ export default meta;
 
 type Story = StoryObj<typeof Switch>;
 
-// --- Basic Example ---
 export const Default: Story = {
   args: {
     label: 'Mørk modus', 
@@ -76,17 +75,9 @@ export const Default: Story = {
   },
 };
 
-// --- Grouped Example ---
 export const Grouped: Story = {
-  // The gate is ON with two rule-precise exemptions for upstream Digdir
-  // markup/styling (see TESTING.md):
-  // 1. aria-allowed-role: Digdir's Fieldset sets a redundant role="group"
-  //    on <fieldset> (a fieldset already IS a group).
-  // 2. color-contrast, ONLY on [data-field="description"]: the disabled
-  //    switch's description is styled faded by Digdir (#cecece, 1.57:1).
-  //    WCAG 1.4.3 exempts text in inactive controls, but axe cannot
-  //    associate the description div with the disabled input, so it
-  //    flags it anyway. Everything else is still contrast-checked.
+  // Axe flags Digdir's redundant fieldset role and cannot tell that the faded
+  // description belongs to a disabled switch. See TESTING.md.
   parameters: {
     a11y: {
       config: {
@@ -148,17 +139,9 @@ export const Grouped: Story = {
   },
 };
 
-// --- Right Positioned Example ---
 export const RightPositioned: Story = {
-  // The gate is ON with two rule-precise exemptions for upstream Digdir
-  // markup/styling (see TESTING.md):
-  // 1. aria-allowed-role: Digdir's Fieldset sets a redundant role="group"
-  //    on <fieldset> (a fieldset already IS a group).
-  // 2. color-contrast, ONLY on [data-field="description"]: the disabled
-  //    switch's description is styled faded by Digdir (#cecece, 1.57:1).
-  //    WCAG 1.4.3 exempts text in inactive controls, but axe cannot
-  //    associate the description div with the disabled input, so it
-  //    flags it anyway. Everything else is still contrast-checked.
+  // Axe flags Digdir's redundant fieldset role and cannot tell that the faded
+  // description belongs to a disabled switch. See TESTING.md.
   parameters: {
     a11y: {
       config: {
@@ -221,7 +204,6 @@ export const RightPositioned: Story = {
   name: 'Right Positioned',
 };
 
-// --- Disabled Example ---
 export const Disabled: Story = {
   args: {
     label: 'Disabled Switch',
@@ -232,7 +214,6 @@ export const Disabled: Story = {
   },
 };
 
-// --- ReadOnly Example ---
 export const ReadOnly: Story = {
   args: {
     label: 'Read Only Switch',
@@ -243,7 +224,6 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [isChecked, setIsChecked] = useState(false);
@@ -267,7 +247,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -280,16 +259,13 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Switch renders with role="switch"
     const switchInput = canvas.getByRole('switch', { name: /test switch/i });
     expect(switchInput).toBeInTheDocument();
     expect(switchInput).not.toBeChecked();
 
-    // Click should toggle state
     await userEvent.click(switchInput);
     expect(switchInput).toBeChecked();
 
-    // Click again should uncheck
     await userEvent.click(switchInput);
     expect(switchInput).not.toBeChecked();
   },

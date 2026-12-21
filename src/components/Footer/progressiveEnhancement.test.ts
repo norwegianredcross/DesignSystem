@@ -4,8 +4,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest';
 import type { FooterProps } from './index';
 
-// Real browser navigation and Vite startup need the same budget as the
-// Storybook browser projects, especially on shared Linux runners.
+// Vite startup and browser navigation can be slow on shared Linux runners.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))('Footer baseline: $name', { timeout: 30000 }, ({ engine }) => {
   let browser: Browser;
   let server: ViteDevServer;
@@ -19,9 +18,7 @@ describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engin
   beforeAll(async () => {
     server = await createServer({ configFile: false, appType: 'custom',
       cacheDir: `node_modules/.vite-footer-${engine.name()}`,
-      // Pre-bundle up front. Dependencies Vite first discovers during a
-      // hydration make it re-optimize and reload the page mid-test, which
-      // timed out or hung on the shared Azure agents.
+      // If Vite discovers dependencies during hydration, it can reload the page mid-test.
       optimizeDeps: {
         include: ['react', 'react-dom/client', 'react/jsx-dev-runtime', '@digdir/designsystemet-react', '@navikt/aksel-icons'],
       },

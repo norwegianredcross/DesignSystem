@@ -29,10 +29,7 @@ export type FieldProps = DigDirFieldProps;
 FieldDescription.displayName = 'Field.Description';
 FieldCounter.displayName = 'Field.Counter';
 
-// Flat exports of the compound's members, in addition to `Field.*`. A server
-// component cannot reach `Field.Member` across the client boundary the way
-// client code can, so consumers composing on the server need the members as
-// named imports. Digdir exports them this way; the facade passes them on.
+// Server components need named imports because they cannot access Field.* across the client boundary.
 export type FieldAffixProps = DigDirFieldAffixProps;
 export const FieldAffix: typeof DigDirFieldAffix = DigDirFieldAffix;
 export type FieldAffixesProps = DigDirFieldAffixesProps;

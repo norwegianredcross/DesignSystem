@@ -45,7 +45,6 @@ export default meta;
 
 type Story = StoryObj<typeof Tag>;
 
-// --- Basic Example ---
 export const Default: Story = {
   args: {
     children: 'Beta',
@@ -54,7 +53,6 @@ export const Default: Story = {
   },
 };
 
-// --- Size Variants ---
 export const Sizes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -72,7 +70,6 @@ export const Sizes: Story = {
   },
 };
 
-// --- Color Variants ---
 export const Colors: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -96,7 +93,6 @@ export const Colors: Story = {
   },
 };
 
-// --- Activity-card example: two tags side by side ---
 export const ActivityCardTags: Story = {
   name: 'Activity card tags',
   render: () => (
@@ -112,7 +108,6 @@ export const ActivityCardTags: Story = {
   },
 };
 
-// --- With Icon ---
 export const WithIcon: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>

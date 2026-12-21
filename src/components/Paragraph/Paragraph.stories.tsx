@@ -55,7 +55,6 @@ export const Sizes: Story = {
   ),
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestRendersText: Story = {
   name: 'Test: Renders Text',

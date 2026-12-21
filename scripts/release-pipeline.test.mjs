@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-// Steps run in file order, also inside the `${{ if … }}` blocks. Comments are left out.
+// Conditional blocks preserve the order of pipeline steps.
 const lines = fs
   .readFileSync('azure-pipelines/release.yml', 'utf8')
   .split('\n')
   .filter((line) => !/^\s*#/.test(line));
 const indent = (line) => line.match(/^\s*/)[0].length;
 
-// The step whose text matches, with its position and indent. Steps at the job's own indent run in every mode.
+// Steps at the job's own indentation run in every mode.
 const steps = [];
 for (const [i, line] of lines.entries()) {
   if (!/^\s*- (script|bash|task|checkout):/.test(line)) continue;
@@ -50,7 +50,7 @@ test('the release publishes the build it checked', () => {
   const publishes = lines.filter((l) => /^\s*npm publish/.test(l));
   assert.equal(publishes.length, 3);
   for (const line of publishes) assert.match(line, /--ignore-scripts(\s|$)/, line);
-  // The packaging test packs without prepack too, so it tests the same build.
+  // Packaging and publication must use the same build.
   const smoke = fs.readFileSync('scripts/packaging-smoke.mjs', 'utf8');
   assert.match(smoke, /npm pack --ignore-scripts\s/);
 });

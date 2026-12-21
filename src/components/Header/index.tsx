@@ -127,8 +127,7 @@ function deriveInitials(name: string): string {
 
 const EMPTY_SEARCH_ITEMS: HeaderSearchItem[] = [];
 
-// A GET form replaces the action's query string, so searchHref's own
-// parameters are sent as hidden inputs.
+// A GET form replaces the action's query string, so hidden inputs must preserve its parameters.
 
 function splitSearchHref(searchHref: string) {
   const hashAt = searchHref.indexOf('#');
@@ -146,9 +145,6 @@ export const Header = ({
   activePage,
   setPage, 
   children,
-  // All three OFF by default: the old defaults showed a placeholder user,
-  // a dead login link and a search box over data the consumer never
-  // provided, on every page that dropped in a bare <Header />.
   showUser = false,
   showSearch = false,
   searchHref,
@@ -192,8 +188,7 @@ export const Header = ({
   const anchorName = `--rk-header-${menuId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [isEnhanced, setIsEnhanced] = useState(false);
   const isColorSchemeControlled = colorScheme !== undefined;
-  // Identical initial HTML on server and client. Consumers can provide the
-  // initial scheme from a cookie; browser preferences are read after hydration.
+  // Read browser preferences after hydration so the first client render matches the server.
   const [uncontrolledTheme, setUncontrolledTheme] = useState<'light' | 'dark'>('light');
   const theme = colorScheme ?? uncontrolledTheme;
   const languageContext = useLanguageOptional();
@@ -218,7 +213,7 @@ export const Header = ({
     setSearchQuery('');
   }, [activePage]);
 
-  // Search is a client enhancement; menu keyboard behaviour is native.
+  // The browser handles Escape for the native menu. The search overlay needs its own handler.
   useEffect(() => {
     if (!isSearchOpen) return;
     searchInputRef.current?.focus();
@@ -233,8 +228,7 @@ export const Header = ({
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
-    // Controlled: only report; the consumer decides what happens to the
-    // document. Uncontrolled: apply it here, the consumer may not even know.
+    // In controlled mode only the consumer may change the document theme.
     if (!isColorSchemeControlled) {
       setUncontrolledTheme(newTheme);
       document.documentElement.setAttribute('data-color-scheme', newTheme);
@@ -300,9 +294,7 @@ export const Header = ({
     closeSearch();
   };
 
-  // Suggestions and "view all" are real links. A plain left click goes
-  // through setPage when there is one; modified clicks (new tab, etc.) and
-  // apps without setPage follow the href like any link.
+  // Leave modified clicks to the browser so users can open results in a new tab.
   const handleSearchLink = (event: React.MouseEvent<HTMLAnchorElement>, page: string) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (setPage) {
@@ -319,7 +311,6 @@ export const Header = ({
     </>
   );
 
-  // Legacy 'primary' aliases to the scope it always meant.
   return (
     <header
       className="rk-header"
@@ -387,7 +378,7 @@ export const Header = ({
           )}
         </div>
 
-        {/* Nav (desktop only) */}
+        {/* The mobile menu needs its own links because CSS hides this navigation on small screens. */}
         {showNavItems && navItems && navItems.length > 0 && (
           <nav className="rk-header__nav-items" aria-label={t('header.navigation')}>
             {navItems.map((item, index) => (
@@ -405,13 +396,13 @@ export const Header = ({
 
         {/* Actions Section */}
         <div className="rk-header__actions">
-          {/* CTA Button */}
+          {/* Before hydration the call to action needs a real destination. */}
           {showCta && (ctaHref || isEnhanced) && (
             <Button
               variant="primary"
               data-size="md"
               className="rk-header__cta-button"
-              // The text is hidden on mobile.
+              // An icon can replace the visible label on mobile.
               aria-label={ctaLabel || t('header.supportUs')}
               asChild={Boolean(ctaHref)}
               onClick={onCtaClick}
@@ -420,13 +411,8 @@ export const Header = ({
             </Button>
           )}
 
-          {/* Theme Toggle - Only show if extension is NOT shown, or if specifically requested via old prop and extension is hidden */}
-          {/* Render the main-row toggle unless one actually appears elsewhere.
-              Gating on showHeaderExtension alone was wrong twice over: the
-              extension only contains a switch when showModeToggle is set, and
-              CSS hides the extension below 850px. So asking for the extension
-              and a theme toggle, without showModeToggle, produced no toggle at
-              all — at any width. */}
+          {/* Keep exactly one theme switch reachable when requested. */}
+          {/* On mobile the menu takes over when CSS hides the extension. */}
           {showThemeToggle && isEnhanced && !(showModeToggle && showHeaderExtension) && (
             <div className="rk-header__theme-toggle" data-only={showModeToggle ? 'desktop' : undefined}>
                <Switch 
@@ -437,9 +423,8 @@ export const Header = ({
             </div>
           )}
 
-          {/* User Info - Desktop shows Name + Avatar, Mobile shows Avatar */}
-          {/* No placeholder identity: without a real userName there is
-              nothing truthful to show, so the block stays out entirely. */}
+          {/* The avatar needs the user's full name because mobile hides the visible name. */}
+          {/* Only show identities supplied by the application. */}
           {showUser && userName && (() => {
             const displayName = userName;
             const displayInitials = userInitials ?? deriveInitials(userName);
@@ -471,7 +456,7 @@ export const Header = ({
             );
           })()}
 
-          {/* Login Link */}
+          {/* A handler alone cannot provide login before hydration. */}
           {showLogin && (loginHref || isEnhanced) && (
             <a
               href={loginHref ?? '#'}
@@ -479,8 +464,6 @@ export const Header = ({
               onClick={
                 onLoginClick
                   ? (event) => {
-                      // A handler without a destination is the whole
-                      // navigation; with one, both run (handler first).
                       if (!loginHref) event.preventDefault();
                       onLoginClick();
                     }
@@ -492,7 +475,7 @@ export const Header = ({
             </a>
           )}
 
-          {/* Search Button */}
+          {/* Keep search reachable by link until the overlay can open. */}
           {showSearch && !isEnhanced && searchHref && (
             <div className="rk-header__search-button-wrapper">
               <Button asChild variant="secondary" data-size="md">
@@ -523,7 +506,7 @@ export const Header = ({
             </div>
           )}
 
-        {/* Menu Button */}
+        {/* Mobile navigation depends on this button even when the desktop toggle is disabled. */}
           <Button
             variant="primary"
             data-size="md"
@@ -538,7 +521,7 @@ export const Header = ({
         </div>
       </div>
 
-      {/* Slottable Menu Area */}
+      {/* The native popover keeps the menu usable before hydration. */}
       <div
         id={menuId}
         popover="auto"
@@ -555,7 +538,7 @@ export const Header = ({
           <div className="rk-header__menu-content">
             <div className="rk-header__menu-left-column" />
             <div className="rk-header__menu-right-column">
-              {/* Language and Mode Toggle - Above slot component on mobile */}
+              {/* The mobile menu takes over the controls hidden with the extension. */}
               {(showLanguages || (showModeToggle && isEnhanced)) && (
                 <div className="rk-header__menu-utilities">
                   {showLanguages && (
@@ -590,7 +573,7 @@ export const Header = ({
           </div>
       </div>
 
-      {/* Search Overlay */}
+      {/* Preserve the search URL's query parameters when submitting the form. */}
       {isSearchOpen && (
         <div className="rk-header__search-overlay">
             <form
@@ -616,12 +599,7 @@ export const Header = ({
               <Search.ClearButton onClick={() => setSearchQuery('')} aria-label={t('header.clearSearch')} />
             </Search>
 
-            {/* Live announcement for screen readers: the suggestion list
-                appears and changes purely visually below the input, so a
-                screen-reader user typing hears nothing. role="status" is a
-                polite live region - the browser announces its text content
-                whenever it changes, without stealing focus. ds-sr-only
-                keeps it visually hidden but present for AT. */}
+            {/* Announce result counts without moving focus away from the search field. */}
             {searchQuery && (
               <div role="status" className="ds-sr-only">
                 {filteredResults.length > 0
@@ -646,7 +624,7 @@ export const Header = ({
                               <MagnifyingGlassIcon aria-hidden />
                             </span>
                             <span className="rk-header__suggestion-text">
-                              {/* Simple highlighting: Split by query and color match */}
+                              {/* Keep the title's original capitalization when highlighting a case-insensitive match. */}
                               {(() => {
                                 const matchIndex = result.title.toLowerCase().indexOf(searchQuery.toLowerCase());
                                 if (matchIndex === -1) return <span className="rk-header__remaining-text">{result.title}</span>;

@@ -75,10 +75,7 @@ const getDigits = (value: string | null | undefined): string => {
   return (value || "").replace(/\D/g, "").slice(0, 8);
 };
 
-/**
- * Validate the displayed date, without joining incomplete day/month/year parts.
- * Partial input stays undecided until blur; full dates use calendar validation.
- */
+// Wait until blur to report a partial date as invalid.
 const computeValidity = (value: string): boolean | null => {
   if (!/^\d{2}\.\d{2}\.\d{4}$/.test(value)) return value.length < 10 ? null : false;
   return isValid(parse(value, "dd.MM.yyyy", new Date()));
@@ -151,9 +148,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       getFormattedValue(controlledValue ?? defaultValue),
     );
 
-    // Oppdater visningsverdien når kontrollert verdi endres
     useEffect(() => {
-      // An echoed edit is already displayed; formatting it again can move the caret.
+      // Reformatting an edit echoed by the parent can move the caret.
       if (isControlled && controlledValue !== displayValue) {
         const formattedPropValue = getFormattedValue(controlledValue);
         if (formattedPropValue !== displayValue) {
@@ -169,8 +165,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     }, [controlledValue, isControlled, displayValue, getFormattedValue]);
 
 
-    // Reset belongs to the form; honor cancellation and leave controlled values
-    // with the consumer. Wait until the browser has performed its native reset.
+    // Wait for the browser to finish or cancel the form reset before updating uncontrolled input.
     useEffect(() => {
       const input = internalInputRef.current;
       const owner = input?.form;
@@ -195,8 +190,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         const input = event.target;
         const rawValue = input.value;
         const atEnd = input.selectionStart === rawValue.length;
-        // Keep formatting for sequential digit entry, but never repartition a
-        // middle edit or deletion: "1.06.2025" must not become "10.62.025".
+        // Reformatting a middle edit can shift digits from one date part to another.
         const appendedDigits = rawValue.startsWith(displayValue)
           ? rawValue.slice(displayValue.length)
           : '';
@@ -236,20 +230,13 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     const wrapperClasses = ['rk-date-input__input-wrapper', inputWrapperClassName].filter(Boolean).join(' ');
     const inputClasses = inputClassName || undefined;
 
-    // Dev-only guidance, same guard as GraphicElement: Vite folds
-    // import.meta.env.DEV to false in the library build, so the warning is
-    // dead code in consumers' production bundles instead of console noise.
     if (import.meta.env.DEV && !label && !ariaLabel && !ariaLabelledby) {
       console.warn('Advarsel: DateInput-komponenten bør ha label, aria-label, eller aria-labelledby for tilgjengelighet.');
     }
-    // Stabile id-er også når konsumenten ikke oppgir id. En ekstern
-    // aria-labelledby respekteres som den er og gjenbrukes aldri som id på
-    // den interne etiketten.
+    // Reusing an external aria-labelledby value for the internal label can create duplicate IDs.
     const autoId = useId();
     const inputId = id ?? `dateinput${autoId}`;
-    // Any label CONTENT gets the association, not only plain strings: a
-    // ReactNode label (e.g. text with a "(valgfritt)" hint) used to be
-    // rendered bare, leaving the input with no accessible name at all.
+    // Rich text labels need the same input association as plain text.
     const labelId = label ? `${inputId}-label` : undefined;
     const descriptionId = description ? `${inputId}-desc` : undefined;
     const errorId = error ? `${inputId}-err` : undefined;
@@ -259,11 +246,10 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     const labelledBy = ariaLabelledby ?? labelId;
 
     return (
-      // --- Bruk data-color og data-size på den ytre wrapperen ---
       <div 
         className={fieldsetClasses}
-        data-color={dataColor} // <-- Bruk
-        data-size={dataSize}   // <-- Bruk
+        data-color={dataColor}
+        data-size={dataSize}
       >
         {label ? (
           <label id={labelId} htmlFor={inputId}>
@@ -334,8 +320,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
 DateInput.displayName = 'DateInput';
 
 
-// Mount only the optional action after hydration, without rerendering the input
-// and overwriting text that the user entered before scripts arrived.
+// Mount the action separately so hydration preserves text entered before scripts load.
 function DateInputSuffix({ interactive, children }: { interactive: boolean; children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);

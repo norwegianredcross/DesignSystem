@@ -1,14 +1,13 @@
-// src/components/Badge/Badge.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { Badge, BadgeProps, BadgePosition } from './index';
-import { Button } from '@digdir/designsystemet-react'; // Keep for icon button example if needed
+import { Button } from '@digdir/designsystemet-react';
 import {
   InboxIcon,
   ChatIcon,
   VideoIcon,
   EnvelopeClosedFillIcon,
-} from '@navikt/aksel-icons'; // Keep for icon examples
+} from '@navikt/aksel-icons';
 
 
 const meta: Meta<typeof Badge> = {
@@ -46,15 +45,13 @@ const meta: Meta<typeof Badge> = {
       description: 'Color scheme',
       defaultValue: 'primary-color-red',
     },
-    // Removed placement and overlap from here
-  } as ArgTypes<BadgeProps>, // Use only BadgeProps
+  } as ArgTypes<BadgeProps>,
 };
 
 export default meta;
 
 type Story = StoryObj<typeof Badge>;
 
-// --- Example Default ---
 export const Default: Story = {
   name: 'Example Default (Status)',
   args: {
@@ -62,7 +59,6 @@ export const Default: Story = {
   },
 };
 
-// --- Example with Count ---
 export const WithCount: Story = {
   name: 'Example with Count',
   args: {
@@ -71,7 +67,6 @@ export const WithCount: Story = {
   },
 };
 
-// --- Example with Max Count ---
 export const WithMaxCount: Story = {
   name: 'Example with Max Count',
   args: {
@@ -81,7 +76,6 @@ export const WithMaxCount: Story = {
   },
 };
 
-// --- Example Large Danger Tinted ---
 export const LargeDangerTinted: Story = {
   name: 'Example Large Danger Tinted',
   args: {
@@ -92,7 +86,6 @@ export const LargeDangerTinted: Story = {
   },
 };
 
-// --- Example Status Only ---
 export const StatusOnly: Story = {
   name: 'Example Status Only',
   args: {
@@ -100,7 +93,6 @@ export const StatusOnly: Story = {
   },
 };
 
-// --- Example Floating Over Element ---
 export const FloatingOverElement: Story = {
   name: 'Example Floating Over Element',
   render: (args) => (
@@ -134,7 +126,6 @@ export const FloatingOverElement: Story = {
   },
 };
 
-// --- Example On Icon Buttons ---
 export const OnIconButtons: Story = {
   name: 'Example On Icon Buttons',
   render: (args) => (
@@ -167,11 +158,9 @@ export const OnIconButtons: Story = {
      count: { control: false },
      maxCount: { control: false },
      'data-color': { control: false },
-     // placement and overlap removed from meta, so no need to disable here
   }
 };
 
-// --- Example Placements ---
 export const Placements: Story = {
   name: 'Example Placements',
   render: (args) => (
@@ -223,14 +212,7 @@ export const Placements: Story = {
   }
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests the count display logic: the number is exposed through the data-count
- * attribute (rendered visually via CSS), maxCount caps the display as
- * "<maxCount>+" only when count exceeds it (count === maxCount is NOT
- * capped), and a badge without count is a pure status dot without data-count.
- */
 export const TestCountAndMaxCount: Story = {
   name: 'Test: Count And MaxCount Formatting',
   render: () => (
@@ -254,33 +236,22 @@ export const TestCountAndMaxCount: Story = {
     const badge = (testId: string) =>
       canvas.getByTestId(testId).firstElementChild as HTMLElement;
 
-    // Plain count is shown as-is
     expect(badge('badge-count')).toHaveAttribute('data-count', '7');
 
-    // Count above maxCount is capped as "<maxCount>+"
     expect(badge('badge-capped')).toHaveAttribute('data-count', '99+');
 
-    // Count equal to maxCount is NOT capped
     expect(badge('badge-at-max')).toHaveAttribute('data-count', '99');
 
-    // Dot mode: no count -> no data-count attribute at all
     expect(badge('badge-dot')).not.toHaveAttribute('data-count');
 
-    // The count lives in the attribute (CSS-rendered), not as DOM text
+    // CSS renders the count from data-count.
     expect(badge('badge-count').textContent).toBe('');
 
-    // The badge itself is a non-interactive status marker
     expect(badge('badge-count')).not.toHaveAttribute('role');
     expect(badge('badge-count')).not.toHaveAttribute('tabindex');
   },
 };
 
-/**
- * Tests that the BadgePosition wrapper positions the badge over a child
- * without breaking the child's accessibility: the icon keeps its accessible
- * name, the host button keeps its label, and neither the wrapper nor the
- * badge injects roles or aria-hidden on the content.
- */
 export const TestPositionedBadgeAccessibility: Story = {
   name: 'Test: Positioned Badge Accessibility',
   render: () => (
@@ -294,21 +265,17 @@ export const TestPositionedBadgeAccessibility: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The host button keeps its explicit accessible name
     const button = canvas.getByRole('button', {
       name: 'Innboks, 12 uleste meldinger',
     });
 
-    // The icon inside the positioning wrapper keeps its own semantics
     expect(within(button).getByRole('img', { name: 'Innboks' })).toBeInTheDocument();
 
-    // The wrapper is purely presentational positioning
     const wrapper = canvasElement.querySelector('.ds-badge--position') as HTMLElement;
     expect(wrapper).toHaveAttribute('data-placement', 'top-right');
     expect(wrapper).not.toHaveAttribute('role');
     expect(wrapper).not.toHaveAttribute('aria-hidden');
 
-    // The badge shows the capped count and stays silent in the DOM
     const badgeElement = canvasElement.querySelector('.ds-badge') as HTMLElement;
     expect(badgeElement).toHaveAttribute('data-count', '9+');
     expect(badgeElement.textContent).toBe('');

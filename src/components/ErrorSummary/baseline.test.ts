@@ -11,7 +11,7 @@ import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-// Real fragment navigation, which the Storybook test cannot do: a summary link must move focus to its field.
+// Storybook intercepts fragment navigation, so this case checks the browser's native focus behavior.
 describe.each([chromium, firefox, webkit].map((engine) => ({ engine, name: engine.name() })))(
   'ErrorSummary baseline: $name',
   { timeout: 30000 },

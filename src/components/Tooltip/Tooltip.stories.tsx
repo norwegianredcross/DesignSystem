@@ -51,20 +51,18 @@ export default meta;
 
 type Story = StoryObj<typeof Tooltip>;
 
-// --- Basic Example with String Trigger ---
 export const DefaultStringTrigger: Story = {
   render: (args) => (
     <Tooltip {...args}>{args.children}</Tooltip>
   ),
   args: {
     content: 'This tooltip explains the trigger text.',
-    children: 'Hover or focus me (string)', // Children provided via args
+    children: 'Hover or focus me (string)',
     placement: 'top',
   },
   name: 'String Trigger',
 };
 
-// --- Example with Button Trigger ---
 export const ButtonTrigger: Story = {
   render: (args) => (
     <Tooltip {...args}>
@@ -78,11 +76,10 @@ export const ButtonTrigger: Story = {
   name: 'Button Trigger',
 };
 
-// --- Different Placements ---
 export const Placements: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: '20px', padding: '40px' }}>
-      {/* Spread args onto each Tooltip */}
+      {/* Each placement needs its own text even when Storybook supplies shared content. */}
       <Tooltip {...args} placement="top" content="Top Tooltip">
         <Button>Top</Button>
       </Tooltip>
@@ -107,7 +104,6 @@ export const Placements: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -119,13 +115,11 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // The trigger keeps its own accessible NAME; the tooltip text is its
-    // accessible DESCRIPTION (aria-description). Digdir <1.21 overwrote the
-    // name with aria-label, which the old assertion encoded.
+    // The tooltip provides the accessible description. The trigger keeps its own name.
     const trigger = canvas.getByRole('button', { name: 'Hover me' });
     expect(trigger).toHaveAccessibleDescription('Tooltip message');
 
-    // Tooltip content is rendered via CSS (data-tooltip attribute + pseudo-elements)
+    // CSS displays data-tooltip through pseudo-elements.
     expect(trigger).toHaveAttribute('data-tooltip', 'Tooltip message');
   },
 };

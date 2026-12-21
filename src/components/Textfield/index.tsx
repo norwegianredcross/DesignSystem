@@ -8,5 +8,4 @@ import {
  */
 export type TextfieldProps = DigDirTextfieldProps;
 
-// Direkte eksport av komponenten fra Digdir
 export const Textfield = DigDirTextfield;

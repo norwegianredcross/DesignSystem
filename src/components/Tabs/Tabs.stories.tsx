@@ -2,9 +2,7 @@ import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent, waitFor, fn, fireEvent } from 'storybook/test';
 import { useState } from 'react';
 import { Tabs, TabsProps } from './index';
-// Import components for context/examples
 import { Button } from '@digdir/designsystemet-react';
-// Import icons (assuming they are exported from the main package)
 
 import { AirplaneIcon, NewspaperIcon, DogIcon } from '@navikt/aksel-icons';
 
@@ -56,7 +54,6 @@ export default meta;
 
 type Story = StoryObj<typeof Tabs>;
 
-// --- Basic Uncontrolled Example ---
 export const Default: Story = {
   render: (args) => (
     <Tabs {...args}>
@@ -77,7 +74,6 @@ export const Default: Story = {
   },
 };
 
-// --- Icons Only Example ---
 export const IconsOnly: Story = {
   render: (args) => (
     <Tabs {...args}>
@@ -105,7 +101,6 @@ export const IconsOnly: Story = {
   name: 'Icons Only',
 };
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [value, setValue] = useState('value1');
@@ -146,7 +141,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- Example with Different Size ---
 export const LargeSize: Story = {
   render: (args) => (
     <Tabs {...args}>
@@ -166,7 +160,6 @@ export const LargeSize: Story = {
   name: 'Large Size',
 };
 
-// --- Icons with Text ---
 export const IconsWithText: Story = {
   render: (args) => (
     <Tabs {...args}>
@@ -197,7 +190,6 @@ export const IconsWithText: Story = {
   name: 'Icons with Text',
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -216,24 +208,19 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Default tab content should be visible
     expect(canvas.getByText('Content for Tab 1')).toBeVisible();
 
-    // First tab should be selected
     const tab1 = canvas.getByRole('tab', { name: /tab 1/i });
     expect(tab1).toHaveAttribute('aria-selected', 'true');
 
-    // Click second tab
     const tab2 = canvas.getByRole('tab', { name: /tab 2/i });
     await userEvent.click(tab2);
 
-    // Second tab should now be selected
     await waitFor(() => {
       expect(tab2).toHaveAttribute('aria-selected', 'true');
     });
     expect(tab1).toHaveAttribute('aria-selected', 'false');
 
-    // Second panel content should be visible
     expect(canvas.getByText('Content for Tab 2')).toBeVisible();
   },
 };

@@ -71,7 +71,6 @@ export const Default: Story = {
   },
 };
 
-// --- Aria Label (without label prop) ---
 export const AriaLabel: Story = {
   render: (args) => (
     <Fieldset>
@@ -88,7 +87,6 @@ export const AriaLabel: Story = {
   name: 'With aria-label',
 };
 
-// --- Grouping Example ---
 export const Group: Story = {
   render: (args) => (
     <Fieldset>
@@ -106,7 +104,6 @@ export const Group: Story = {
   },
 };
 
-// --- With Error ---
 export const WithError: Story = {
   render: () => {
     const [farge, setFarge] = useState('');
@@ -146,7 +143,6 @@ export const TestErrorClearsOnChoice: Story = {
   },
 };
 
-// --- ReadOnly Example ---
 export const ReadOnly: Story = {
   render: (args) => (
     <Fieldset>
@@ -162,7 +158,6 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- Inline (two short options horizontally) ---
 export const Inline: Story = {
   render: (args) => (
     <Fieldset>
@@ -180,7 +175,6 @@ export const Inline: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -199,20 +193,16 @@ export const TestInteraction: Story = {
     const radioNo = canvas.getByRole('radio', { name: /nei/i });
     const radioMaybe = canvas.getByRole('radio', { name: /kanskje/i });
 
-    // None selected initially
     expect(radioYes).not.toBeChecked();
     expect(radioNo).not.toBeChecked();
 
-    // Click selects radio
     await userEvent.click(radioYes);
     expect(radioYes).toBeChecked();
 
-    // Only one selected at a time
     await userEvent.click(radioNo);
     expect(radioNo).toBeChecked();
     expect(radioYes).not.toBeChecked();
 
-    // Switching to third option
     await userEvent.click(radioMaybe);
     expect(radioMaybe).toBeChecked();
     expect(radioNo).not.toBeChecked();

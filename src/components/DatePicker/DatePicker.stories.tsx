@@ -1,27 +1,23 @@
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import React, { useState } from 'react';
-// --- CORRECTED IMPORT ---
 import { format, parse, isValid, subDays, isSameDay } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import { action } from 'storybook/actions';
 import { expect, within, userEvent, fn, waitFor } from 'storybook/test';
 
-import { DatePicker, DatePickerProps } from './index'; // Assuming index exports DatePicker
+import { DatePicker, DatePickerProps } from './index';
 import { LanguageProvider, useLanguage } from '../../context/LanguageContext';
 import { DateInput } from '../DateInput';
-import { CalendarIcon } from '../../assets/images/CalendarIcon'; // Adjust path if needed
+import { CalendarIcon } from '../../assets/images/CalendarIcon';
 
-// Storybook Meta Configuration
 const meta: Meta<typeof DatePicker> = {
   title: 'Components/DatePicker',
   component: DatePicker,
   tags: ['autodocs'],
   parameters: {
-    // Optional parameters like layout
     layout: 'centered',
   },
   argTypes: {
-    // ArgTypes for the DatePicker component itself
     initialDate: {
       control: { type: 'date' },
       description: 'Initial month to display in the calendar.',
@@ -34,7 +30,6 @@ const meta: Meta<typeof DatePicker> = {
       action: 'dateSelected',
       description: 'Callback function when a date is selected in the calendar.',
     },
-    // --- ADDED ---
     'data-size': {
       control: 'select',
       options: ['sm', 'md', 'lg'],
@@ -47,17 +42,13 @@ const meta: Meta<typeof DatePicker> = {
       description: 'Color scheme',
       defaultValue: 'neutral',
     },
-    // --- END ADDED ---
   } as ArgTypes<DatePickerProps>,
 };
 
 export default meta;
 
-// Type for standalone calendar stories
 type CalendarStory = StoryObj<typeof DatePicker>;
 
-// --- Stories for the standalone Calendar ---
-// These use a render function with local state for interactivity within Storybook
 
 export const DefaultCalendar: CalendarStory = {
   tags: ['client-only'],
@@ -65,36 +56,6 @@ export const DefaultCalendar: CalendarStory = {
   render: (args) => {
     const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
       args.selectedDate || null,
-    );
-
-    const handleSelect = (date: Date) => {
-      setStorySelectedDate(date);
-      args.onDateSelect?.(date); // Call the Storybook action logger
-    };
-
-    return (
-      <DatePicker
-        {...args} // Pass through initialDate etc.
-        selectedDate={storySelectedDate} // Use story's local state for highlighting
-        onDateSelect={handleSelect} // Use story's local handler
-      />
-    );
-  },
-  args: {
-    // Default args for this story
-    initialDate: new Date(),
-    selectedDate: null,
-    onDateSelect: action('dateSelected'), // Log actions in Storybook panel
-  },
-};
-
-export const CalendarWithSelectedDate: CalendarStory = {
-  tags: ['client-only'],
-  name: 'Calendar Only (Selected)',
-  render: (args) => {
-    // Initialize state from args.selectedDate if provided
-    const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
-      args.selectedDate || new Date(), // Default to today if args.selectedDate is not set
     );
 
     const handleSelect = (date: Date) => {
@@ -111,10 +72,35 @@ export const CalendarWithSelectedDate: CalendarStory = {
     );
   },
   args: {
-    // Pinned to a fixed PAST date, not new Date(): this story is a visual
-    // regression target, and a today-based date moved the selected/today
-    // markers every day — the baseline broke three days after it was taken.
-    // A past month stays identical forever (today never re-enters it).
+    initialDate: new Date(),
+    selectedDate: null,
+    onDateSelect: action('dateSelected'),
+  },
+};
+
+export const CalendarWithSelectedDate: CalendarStory = {
+  tags: ['client-only'],
+  name: 'Calendar Only (Selected)',
+  render: (args) => {
+    const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
+      args.selectedDate || new Date(),
+    );
+
+    const handleSelect = (date: Date) => {
+      setStorySelectedDate(date);
+      args.onDateSelect?.(date);
+    };
+
+    return (
+      <DatePicker
+        {...args}
+        selectedDate={storySelectedDate}
+        onDateSelect={handleSelect}
+      />
+    );
+  },
+  args: {
+    // A fixed past month keeps the selection and today's marker stable in visual comparisons.
     initialDate: new Date(2026, 5, 15),
     selectedDate: new Date(2026, 5, 15),
     onDateSelect: action('dateSelected'),
@@ -143,20 +129,18 @@ export const CalendarStartingInPreviousMonth: CalendarStory = {
     );
   },
   args: {
-    initialDate: subDays(new Date(), 40), // Start calendar view ~40 days ago
+    initialDate: subDays(new Date(), 40),
     selectedDate: null,
     onDateSelect: action('dateSelected'),
   },
 };
 
-// --- ADDED NEW STORY ---
 export const CalendarWithCustomSizeAndColor: CalendarStory = {
   tags: ['client-only'],
   name: 'Calendar Only (Custom Size/Color)',
   render: (args) => {
-    // Same render as DefaultCalendar
     const [storySelectedDate, setStorySelectedDate] = useState<Date | null>(
-      args.selectedDate || new Date(), // Default to selecting today
+      args.selectedDate || new Date(),
     );
     const handleSelect = (date: Date) => {
       setStorySelectedDate(date);
@@ -178,116 +162,89 @@ export const CalendarWithCustomSizeAndColor: CalendarStory = {
     onDateSelect: action('dateSelected'),
   },
 };
-// --- END ADDED NEW STORY ---
 
 
-// --- Story for Combined DateInput + DatePicker ---
 
-// This component wraps DateInput and DatePicker, managing their shared state
 const DatePickerInputCombo: React.FC<DatePickerProps> = (args) => {
-  // State for the actual Date object (null if none selected/invalid)
   const [selectedDate, setSelectedDate] = useState<Date | null>(
-    // Initialize from args if provided and valid, otherwise null or default
     args.selectedDate && isValid(args.selectedDate) ? args.selectedDate : null
   );
-  // State for the string value displayed in the DateInput (dd.MM.yyyy format)
   const [inputValue, setInputValue] = useState<string>(
     selectedDate ? format(selectedDate, 'dd.MM.yyyy', { locale: nb }) : '',
   );
 
-  // Handler for when a date is selected IN THE CALENDAR (DatePicker)
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
     setInputValue(format(date, 'dd.MM.yyyy', { locale: nb }));
-    action('dateSelected (Calendar)')(date); // Log action in Storybook
+    action('dateSelected (Calendar)')(date);
   };
 
-  // Handler for when the text input changes
   const handleInputChange = (
-    _event: React.ChangeEvent<HTMLInputElement>, // Prefixed with underscore to indicate intentionally unused
-    formattedValue: string, // Use the formatted value from DateInput's onChange
+    _event: React.ChangeEvent<HTMLInputElement>,
+    formattedValue: string,
   ) => {
-    setInputValue(formattedValue); // Update the string state immediately
+    setInputValue(formattedValue);
 
-    // Try to parse the formatted string back to a Date object
     const parsedDate = parse(formattedValue, 'dd.MM.yyyy', new Date(), {
       locale: nb,
     });
 
-    // If parsing is successful and results in a valid date (and full length)
     if (/^\d{2}\.\d{2}\.\d{4}$/.test(formattedValue) && isValid(parsedDate)) {
-      // Only update selectedDate if it's different to avoid unnecessary changes
-      // *** isSameDay is used here ***
       if (!selectedDate || !isSameDay(parsedDate, selectedDate)) {
-        setSelectedDate(parsedDate); // Update the Date state
-        action('inputParsedAndDateSelected (Input)')(parsedDate); // Log action
+        setSelectedDate(parsedDate);
+        action('inputParsedAndDateSelected (Input)')(parsedDate);
       }
     } else {
-      // Handle clearing the input
       if (selectedDate !== null) {
-        setSelectedDate(null); // Clear the Date state
+        setSelectedDate(null);
         action('inputCleared (Input)')();
       }
     }
-    // Raw text belongs to the input; an incomplete date has no calendar selection.
   };
 
-  // Display text showing the currently selected date (for demonstration)
   const formattedDateDisplay = selectedDate
-    ? format(selectedDate, 'PPP', { locale: nb }) // Use a more readable format
+    ? format(selectedDate, 'PPP', { locale: nb })
     : 'Ingen dato valgt';
 
   return (
-    // Container div for layout
     <div style={{ display: 'inline-block', fontFamily: 'sans-serif' }}>
       <p style={{ marginBottom: '10px', fontSize: '14px', minHeight: '20px' }}>
         Valgt dato: <strong>{formattedDateDisplay}</strong>
       </p>
       <div style={{ marginBottom: '10px' }}>
-        {/* The Date Input Component */}
+        {/* The input must preserve partial dates even when the calendar has no selection. */}
         <DateInput
           aria-label="Velg dato (dd.mm.åååå)"
           name="dato"
-          value={inputValue} // Controlled by inputValue state
-          onChange={handleInputChange} // Use the input change handler
+          value={inputValue}
+          onChange={handleInputChange}
           placeholder="dd.mm.åååå"
           suffixIcon={<CalendarIcon />}
-          // Optional: Add onSuffixClick to toggle calendar visibility if needed
-          // Pass down data-size and data-color to DateInput as well
           data-size={args['data-size']}
           data-color={args['data-color']}
         />
       </div>
-      {/* The Date Picker (Calendar) Component */}
+      {/* Only a complete, valid date can select a calendar day. */}
       <DatePicker
-        {...args} // Pass through story args like initialDate, data-size, data-color
-        selectedDate={selectedDate} // Calendar highlighting controlled by selectedDate state
-        onDateSelect={handleDateSelect} // Connect calendar clicks to the handler
-        // Ensure calendar navigates to the selected date's month if input changes it
+        {...args}
+        selectedDate={selectedDate}
+        onDateSelect={handleDateSelect}
         initialDate={selectedDate || args.initialDate || new Date()}
       />
     </div>
   );
 };
 
-// Export the combined story
 export const CombinedInputAndCalendar: StoryObj<typeof DatePickerInputCombo> = {
   name: 'Example Combined Input + Calendar',
   render: (args) => <DatePickerInputCombo {...args} />,
   args: {
-    // Default args for the combined story
-    // Set initialDate for the calendar's starting month view
     initialDate: new Date(),
-    // selectedDate can be set here to provide an initial value for the combo
-    // selectedDate: new Date(), // Example: Start with today selected
   },
   argTypes: {
-    // Allow controlling the initial calendar month for the combo story
     initialDate: { control: { type: 'date' } },
-    // Disable controls for props managed internally by DatePickerInputCombo
-    selectedDate: { table: { disable: true } }, // Managed by state
-    onDateSelect: { table: { disable: true } }, // Handled internally
-    // Re-enable data-size and data-color controls for this story
+    selectedDate: { table: { disable: true } },
+    onDateSelect: { table: { disable: true } },
     'data-size': {
       control: 'select',
       options: ['sm', 'md', 'lg'],
@@ -307,12 +264,7 @@ export const CombinedInputAndCalendar: StoryObj<typeof DatePickerInputCombo> = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests that clicking a date cell triggers the onDateSelect callback
- * and visually marks the date as selected.
- */
 export const TestDateSelection: CalendarStory = {
   name: 'Test: Date Selection',
   render: (args) => {
@@ -330,7 +282,7 @@ export const TestDateSelection: CalendarStory = {
     );
   },
   args: {
-    initialDate: new Date(2025, 0, 15), // January 2025
+    initialDate: new Date(2025, 0, 15),
     onDateSelect: fn(),
   },
   play: async ({ canvasElement, args }) => {
@@ -344,11 +296,6 @@ export const TestDateSelection: CalendarStory = {
   },
 };
 
-/**
- * The calendar follows the ARIA grid pattern: one grid labelled by the
- * month header, 7 column headers, a single tab stop (roving tabindex),
- * and out-of-month cells disabled in every modality.
- */
 export const TestGridSemantics: CalendarStory = {
   name: 'Test: Grid Semantics',
   render: (args) => <DatePicker {...args} />,
@@ -361,17 +308,13 @@ export const TestGridSemantics: CalendarStory = {
     const grid = canvas.getByRole('grid', { name: /januar 2025/i });
     expect(grid).toBeInTheDocument();
     expect(canvas.getAllByRole('columnheader').length).toBe(7);
-    // 1 header + 5 uker: januar 2025 (on 1. jan – fre 31. jan) fyller
-    // nøyaktig fem rader — gridet slutter nå ved månedens siste uke i
-    // stedet for å alltid rendre 42 celler.
+    // January 2025 spans five weeks plus the header row.
     expect(canvas.getAllByRole('row').length).toBe(6);
 
-    // Nøyaktig ett tabstopp i hele gridet
     const tabStops = grid.querySelectorAll('[tabindex="0"]');
     expect(tabStops.length).toBe(1);
     expect(tabStops[0]).toHaveAccessibleName('15. januar 2025');
 
-    // Celler utenfor måneden: deaktivert og ikke fokuserbare
     const outside = grid.querySelectorAll('[aria-disabled="true"]');
     expect(outside.length).toBeGreaterThan(0);
     outside.forEach((cell) => {
@@ -380,11 +323,6 @@ export const TestGridSemantics: CalendarStory = {
   },
 };
 
-/**
- * Arrow keys move focus between days, End jumps to the end of the week,
- * PageDown moves a month ahead (the view follows), and Enter selects the
- * focused day.
- */
 export const TestArrowKeyNavigation: CalendarStory = {
   name: 'Test: Arrow Key Navigation',
   render: (args) => {
@@ -424,17 +362,14 @@ export const TestArrowKeyNavigation: CalendarStory = {
     await userEvent.keyboard('{ArrowUp}');
     expect(activeDate()).toBe('2025-01-15');
 
-    // Piltast over månedsgrensen: visningen følger fokus
     canvas.getByRole('gridcell', { name: '31. januar 2025' }).focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(activeDate()).toBe('2025-02-01');
     expect(canvas.getByRole('grid', { name: /februar 2025/i })).toBeInTheDocument();
 
-    // PageDown hopper en måned frem
     await userEvent.keyboard('{PageDown}');
     expect(activeDate()).toBe('2025-03-01');
 
-    // Enter velger fokusert dag
     await userEvent.keyboard('{Enter}');
     expect(args.onDateSelect).toHaveBeenCalled();
     const selected = (args.onDateSelect as ReturnType<typeof fn>).mock.lastCall![0] as Date;
@@ -444,9 +379,6 @@ export const TestArrowKeyNavigation: CalendarStory = {
   },
 };
 
-/**
- * Tests month navigation using the previous/next buttons.
- */
 export const TestMonthNavigation: CalendarStory = {
   name: 'Test: Month Navigation',
   render: (args) => {
@@ -460,42 +392,32 @@ export const TestMonthNavigation: CalendarStory = {
     );
   },
   args: {
-    initialDate: new Date(2025, 5, 15), // June 2025
+    initialDate: new Date(2025, 5, 15),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Get the month/year header text
     const getMonthYearText = () => {
-      // The month-year header contains the capitalized month name and year
       const header = canvasElement.querySelector('.rk-date-picker__title');
       return header?.textContent || '';
     };
 
-    // Verify initial month is June 2025
     expect(getMonthYearText()).toContain('2025');
     expect(getMonthYearText().toLowerCase()).toContain('juni');
 
-    // Find and click the next month button
     const nextButton = canvas.getByRole('button', { name: /neste/i });
     await userEvent.click(nextButton);
 
-    // Verify we're now in July 2025
     expect(getMonthYearText().toLowerCase()).toContain('juli');
 
-    // Find and click the previous month button twice to go back to May
     const prevButton = canvas.getByRole('button', { name: /forrige/i });
     await userEvent.click(prevButton);
     await userEvent.click(prevButton);
 
-    // Verify we're now in May 2025
     expect(getMonthYearText().toLowerCase()).toContain('mai');
   },
 };
 
-/**
- * Space selects the focused date, like Enter.
- */
 export const TestSpaceSelection: CalendarStory = {
   name: 'Test: Space Selection',
   render: (args) => {
@@ -528,9 +450,6 @@ export const TestSpaceSelection: CalendarStory = {
   },
 };
 
-/**
- * Today's date is marked with aria-current="date".
- */
 export const TestTodayHighlight: CalendarStory = {
   name: 'Test: Today Highlight',
   render: (args) => {
@@ -544,7 +463,7 @@ export const TestTodayHighlight: CalendarStory = {
     );
   },
   args: {
-    initialDate: new Date(), // Current month
+    initialDate: new Date(),
   },
   play: async ({ canvasElement }) => {
     const todayCells = canvasElement.querySelectorAll('[aria-current="date"]');
@@ -555,13 +474,7 @@ export const TestTodayHighlight: CalendarStory = {
     expect(todayCell).not.toHaveAttribute('aria-disabled');
   },
 };
-/**
- * The calendar follows the active UI language, also while mounted: the
- * picker renders under Norwegian first, the language is switched to
- * English, and the month heading, weekday headers AND the cells' accessible
- * names must all follow. Norwegian was hardcoded before; a later fix left
- * the weekday headers on a stale memo.
- */
+// Changing language must update weekday headers and accessible names without remounting the picker.
 const LanguageSwitcher = () => {
   const { setLanguage } = useLanguage();
   return (
@@ -584,7 +497,6 @@ export const TestFollowsUiLanguage: CalendarStory = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // Mounted in Norwegian
     expect(canvas.getByRole('grid', { name: /januar 2025/i })).toBeInTheDocument();
     expect(canvas.getAllByRole('columnheader')[0]).toHaveTextContent(/^Ma/);
 
@@ -593,7 +505,6 @@ export const TestFollowsUiLanguage: CalendarStory = {
     const grid = await canvas.findByRole('grid', { name: /january 2025/i });
     expect(grid).toBeInTheDocument();
     expect(canvas.getByRole('gridcell', { name: '15 January 2025' })).toBeInTheDocument();
-    // Weekday headers follow too, and the week still starts on Monday (en-GB)
     expect(canvas.getAllByRole('columnheader')[0]).toHaveTextContent(/^Mo/);
   },
 };
@@ -661,7 +572,6 @@ export const TestInvalidDateProps: CalendarStory = {
   },
 };
 
-/** Native selection uses the browser's form state, including reset. */
 export const NativeFormCalendar: CalendarStory = {
   args: { serverCalendar: {month: '2024-02', name: 'appointment', defaultValue: '2024-01-31'} },
   render: args => <form aria-label="Appointment"><DatePicker {...args}/><button type="reset">Reset</button></form>,
@@ -715,7 +625,6 @@ export const DisabledNativeCalendar: CalendarStory = {
   },
 };
 
-// Hand-written markup for February 2024, following the documented class contract.
 const chevron = (d: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="${d}" fill="currentColor"></path></svg>`;
 const chevronLeft = 'M16.952 6.96459C16.6103 6.62289 16.0563 6.62289 15.7146 6.96459L9.2979 13.3813C8.95621 13.723 8.95621 14.277 9.2979 14.6187L15.7146 21.0354C16.0563 21.3771 16.6103 21.3771 16.952 21.0354C17.2937 20.6937 17.2937 20.1396 16.952 19.7979L11.1541 14L16.952 8.20203C17.2937 7.86032 17.2937 7.3063 16.952 6.96459Z';
@@ -757,7 +666,6 @@ function datePickerLayout(root: Element) {
   });
 }
 
-/** Plain HTML with the stable classes renders like React, in callback and native mode. */
 export const TestPlainHtmlMatchesReact: CalendarStory = {
   name: 'Test: Plain HTML Matches React',
   render: () => (
@@ -788,7 +696,6 @@ export const TestPlainHtmlMatchesReact: CalendarStory = {
   },
 };
 
-/** Today's emphasis follows aria-current="date", with no class of its own. */
 export const TestTodayFromAriaCurrent: CalendarStory = {
   name: 'Test: Today From aria-current',
   render: () => (
@@ -803,7 +710,7 @@ export const TestTodayFromAriaCurrent: CalendarStory = {
     const weight = (name: string) => getComputedStyle(cell(name).querySelector('.rk-date-picker__day-number')!).fontWeight;
     const normal = weight('a');
     expect(normal).not.toBe('600');
-    // font-weight transitions, so wait for it to settle.
+    // The font weight changes during the transition.
     cell('a').setAttribute('aria-current', 'date');
     await waitFor(() => expect(weight('a')).toBe('600'));
     expect(weight('b')).toBe(normal);
@@ -812,7 +719,6 @@ export const TestTodayFromAriaCurrent: CalendarStory = {
   },
 };
 
-/** A selected day stays marked when the user browses to the next month. */
 export const TestSelectedDayOutsideMonth: CalendarStory = {
   name: 'Test: Selected Day Outside The Month',
   args: { initialDate: new Date(2024, 0, 31), selectedDate: new Date(2024, 0, 31) },
@@ -829,7 +735,7 @@ export const TestSelectedDayOutsideMonth: CalendarStory = {
     const selected = getComputedStyle(swatch).backgroundColor;
     swatch.remove();
     expect(selected).not.toBe(getComputedStyle(plainOutside).backgroundColor);
-    // The cell was selected in January too and transitions, so check the settled colour.
+    // The transition can briefly show the previous month's color.
     outside.getBoundingClientRect();
     await Promise.all(outside.getAnimations().map((animation) => animation.finished));
     expect(getComputedStyle(outside).backgroundColor).toBe(selected);

@@ -3,17 +3,12 @@
   width: 100%;
 }
 
-/* Main Section */
 .rk-footer__main-section {
   background-color: var(--ds-color-neutral-background-default);
   width: 100%;
 }
 
-/* Scope-generic main-section background: the tokens package defines
-   --ds-color-background-tinted inside every [data-color="<scope>"] block,
-   so one rule renders the correct tinted background for ANY real scope.
-   The old per-value rules pointed at exactly these scopes' tinted tokens
-   (primary→red, additional→ocean, neutral→neutral) — same visuals. */
+/* Each data-color scope defines its own tinted background token. */
 .rk-footer[data-color] .rk-footer__main-section {
   background-color: var(--ds-color-background-tinted);
 }
@@ -27,7 +22,6 @@
   box-sizing: border-box;
 }
 
-/* GraphicElement positioning */
 .rk-footer__graphic-element-top-right {
   display: flex;
   justify-content: flex-end;
@@ -42,7 +36,6 @@
   margin-top: var(--ds-size-6, 24px);
 }
 
-/* Content Row */
 .rk-footer__content-row {
   display: flex;
   justify-content: space-between;
@@ -52,7 +45,6 @@
   flex-wrap: wrap;
 }
 
-/* Newsletter Section */
 .rk-footer__newsletter-section {
   display: flex;
   flex-direction: column;
@@ -96,7 +88,6 @@
   margin: 0;
 }
 
-/* Links Section */
 .rk-footer__links-section {
   display: flex;
   gap: var(--ds-size-12, 48px);
@@ -152,7 +143,6 @@
   border-radius: var(--ds-border-radius-sm);
 }
 
-/* Divider */
 .rk-footer__divider {
   width: 100%;
   height: 1px;
@@ -160,7 +150,6 @@
   margin: var(--ds-size-6, 24px) 0;
 }
 
-/* Contact Section */
 .rk-footer__contact-section {
   display: flex;
   gap: var(--ds-size-6, 24px);
@@ -198,7 +187,6 @@
   margin: 0;
 }
 
-/* Copyright Section */
 .rk-footer__copyright-section {
   display: flex;
   align-items: center;
@@ -213,7 +201,6 @@
   margin: 0;
 }
 
-/* White Background Section */
 .rk-footer__white-section {
   background-color: var(--ds-color-logo-background);
   width: 100%;
@@ -253,9 +240,7 @@
   width: 169px;
   height: auto;
   display: block;
-  /* The wordmark is currentColor. This logo sits in .rk-footer__white-container, a
-     hardcoded white band, so it is pinned dark to match — the pair has to stay
-     in step and neither follows the colour scheme. */
+  /* The wordmark uses currentColor and must stay dark on the white band in every theme. */
   color: var(--ds-color-logo-wordmark);
 }
 
@@ -272,7 +257,6 @@
   min-width: 200px;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .rk-footer__main-container {
     padding: var(--ds-size-15, 64px) var(--ds-size-8, 32px);
@@ -311,9 +295,7 @@
   }
 }
 
-/* ===== Contact Variant Styles ===== */
 
-/* Content row for contact variant */
 .rk-footer__content-row-contact {
   display: flex;
   justify-content: space-between;
@@ -323,7 +305,6 @@
   flex-wrap: wrap;
 }
 
-/* Social Links Section */
 .rk-footer__social-links-section {
   display: flex;
   flex-direction: column;
@@ -390,7 +371,6 @@
   height: 24px;
 }
 
-/* Contact Persons Section */
 .rk-footer__contact-persons-section {
   display: flex;
   flex-direction: column;
@@ -475,7 +455,6 @@
   }
 }
 
-/* Bottom Row for Contact Variant */
 .rk-footer__bottom-row-contact {
   display: flex;
   justify-content: space-between;
@@ -484,7 +463,6 @@
   gap: var(--ds-size-4, 16px);
 }
 
-/* Legal Links Row */
 .rk-footer__legal-links-row {
   display: flex;
   gap: var(--ds-size-6, 24px);
@@ -516,7 +494,6 @@
   border-radius: var(--ds-border-radius-sm);
 }
 
-/* Contact Variant Responsive adjustments */
 @media (max-width: 1024px) {
   .rk-footer__content-row-contact {
     gap: var(--ds-size-8, 32px);
@@ -560,10 +537,7 @@
   }
 }
 
-/* ===== Designportal Variant Styles ===== */
-/* Dark maroon band: data-color-scheme="dark" on .rk-footer__columns-main resolves
-   --ds-color-primary-color-red-surface-tinted to #4d201b and flips neutral
-   text tokens to their light values — no hardcoded colors. */
+/* The footer's color scheme sets both the tinted surface and the contrasting text color. */
 .rk-footer__columns-main {
   width: 100%;
   background-color: var(--ds-color-primary-color-red-surface-tinted);

@@ -1,4 +1,3 @@
-// src/components/Select/Select.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
 import { Select, SelectProps } from './index';
@@ -88,14 +87,10 @@ const groupedMountainOptions = [
   },
 ];
 
-// --- Example Basic ---
 export const Default: Story = {
   name: 'Example Basic',
   render: (args) => (
-    // Label må ligge INNI Field: Field skanner sine barn og setter for/id-
-    // koblingen mellom Label og skjemafeltet automatisk. Utenfor Field blir
-    // det ingen kobling, og <select> står uten tilgjengelig navn
-    // (axe-regelen "select-name").
+    // Field can only link the label to the select when both are inside it.
     <>
       <Field data-size={args['data-size']}>
         <Label>Velg et fjell</Label>
@@ -117,16 +112,14 @@ export const Default: Story = {
   },
 };
 
-// --- Example with Error ---
 export const WithError: Story = {
   name: 'Example with Error',
   render: (args) => (
     <>
       <Field data-size={args['data-size']}>
         <Label>Velg et fjell *</Label>
-        {/* Ingen manuell aria-describedby her: Field kobler selv feltet til
-            ValidationMessage under. Settes den i tillegg manuelt, får
-            select-en samme id to ganger — ugyldig attributtverdi for axe. */}
+        {/* Field adds the validation message ID to aria-describedby.
+            Adding it manually would duplicate the ID. */}
         <Select required {...args}>
           {mountainOptions.map((opt) => (
             <Select.Option key={opt.value} value={opt.value} disabled={opt.value === ''}>
@@ -144,7 +137,7 @@ export const WithError: Story = {
   ),
   args: {
     name: 'error-select',
-    // Without a selected value the browser picks the first enabled option, and `required` never fails.
+    // An empty default keeps the browser from satisfying `required` with the first enabled option.
     defaultValue: '',
     'data-size': 'md',
     'aria-invalid': true,
@@ -152,7 +145,6 @@ export const WithError: Story = {
   },
 };
 
-// --- Example with Grouping ---
 export const WithGrouping: Story = {
   name: 'Example with Grouping (Optgroup)',
   render: (args) => (
@@ -184,7 +176,6 @@ export const WithGrouping: Story = {
   },
 };
 
-// --- Example Disabled ---
 export const Disabled: Story = {
   name: 'Example Disabled',
   render: (args) => (
@@ -205,7 +196,6 @@ export const Disabled: Story = {
   },
 };
 
-// --- Example ReadOnly ---
 export const ReadOnly: Story = {
   name: 'Example ReadOnly',
   render: (args) => (
@@ -226,7 +216,6 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -245,15 +234,12 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Select should render with options
     const select = canvas.getByRole('combobox', { name: /velg et fjell/i });
     expect(select).toBeInTheDocument();
 
-    // Change selection
     await userEvent.selectOptions(select, 'galdhopiggen');
     expect(select).toHaveValue('galdhopiggen');
 
-    // Change again
     await userEvent.selectOptions(select, 'glittertind');
     expect(select).toHaveValue('glittertind');
   },

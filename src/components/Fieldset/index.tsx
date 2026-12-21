@@ -52,10 +52,7 @@ export const Fieldset = Object.assign(FieldsetRoot, {
   Description: DigDirFieldsetDescription,
 });
 
-// Flat exports of the compound's members, in addition to `Fieldset.*`. A server
-// component cannot reach `Fieldset.Member` across the client boundary the way
-// client code can, so consumers composing on the server need the members as
-// named imports. Digdir exports them this way; the facade passes them on.
+// Server components need named imports because they cannot access Fieldset.* across the client boundary.
 export type FieldsetDescriptionProps = DigDirFieldsetDescriptionProps;
 export const FieldsetDescription: typeof DigDirFieldsetDescription = DigDirFieldsetDescription;
 export type FieldsetLegendProps = DigDirFieldsetLegendProps;

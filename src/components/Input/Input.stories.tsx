@@ -1,9 +1,8 @@
-// src/components/Input/Input.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
 import { useState } from 'react';
 import { Input, InputProps } from './index';
-import { Label, Paragraph } from '@digdir/designsystemet-react'; // Import Label
+import { Label, Paragraph } from '@digdir/designsystemet-react';
 
 const meta: Meta<typeof Input> = {
   title: 'Components/Input',
@@ -74,7 +73,6 @@ export default meta;
 
 type Story = StoryObj<typeof Input>;
 
-// --- Example Basic ---
 export const Default: Story = {
   name: 'Example Basic',
   render: (args) => (
@@ -95,7 +93,6 @@ export const Default: Story = {
   },
 };
 
-// --- Example Email Type ---
 export const EmailType: Story = {
   name: 'Example Email Type',
   render: (args) => (
@@ -116,7 +113,6 @@ export const EmailType: Story = {
   },
 };
 
-// --- Example HTML Size Attribute ---
 export const HtmlSize: Story = {
     name: 'Example HTML Size Attribute',
     render: (args) => (
@@ -137,7 +133,6 @@ export const HtmlSize: Story = {
     },
   };
   
-// --- Example Disabled ---
 export const Disabled: Story = {
   name: 'Example Disabled',
   render: (args) => (
@@ -159,7 +154,6 @@ export const Disabled: Story = {
   },
 };
 
-// --- Example ReadOnly ---
 export const ReadOnly: Story = {
   name: 'Example ReadOnly',
   render: (args) => (
@@ -181,7 +175,6 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- Example Invalid State ---
 export const Invalid: Story = {
   name: 'Example Invalid State',
   render: (args) => (
@@ -204,7 +197,6 @@ export const Invalid: Story = {
 };
 
 
-// --- Example Controlled ---
 export const Controlled: Story = {
   name: 'Example Controlled',
   render: (args) => {
@@ -230,7 +222,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -243,11 +234,9 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Input should be accessible
     const input = canvas.getByRole('textbox', { name: /test input/i });
     expect(input).toBeInTheDocument();
 
-    // Type text
     await userEvent.type(input, 'Hello World');
     expect(input).toHaveValue('Hello World');
   },

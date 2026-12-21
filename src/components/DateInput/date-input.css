@@ -1,21 +1,16 @@
-/* Chrome uses the NEUTRAL tokens. The scope-generic ones resolve per
-   data-color, so under the default primary-color-red scope the label and the
-   typed value rendered #57110c maroon and the field border #da4236 red. Brand
-   colour belongs on focus and validation, not on the field itself. */
+/* Neutral tokens keep the field and label from inheriting the brand color. */
 
-/* Field wrapper. The error border follows the error message; the suffix button is
-   interactive unless aria-hidden. :where() keeps the old class specificity. */
+/* Use :where() so consumer classes can override state styles. */
 .rk-date-input {
   margin-bottom: var(--ds-size-4, 16px);
 }
 
-/* In a Form it fills the column like .ds-field, and the form's gap is the spacing */
+/* The form gap already provides the spacing between fields. */
 .rk-form > .rk-date-input {
   justify-self: stretch;
   margin-bottom: 0;
 }
 
-/* Use global semantic tokens directly */
 .rk-date-input label {
   display: block;
   margin-bottom: var(--ds-size-1, 4px);
@@ -32,31 +27,26 @@
 
 .rk-date-input__error {
   font-size: var(--ds-font-size-2, 14px);
-  /* Error colors are already semantic */
   color: var(--ds-color-danger-text-default);
   margin-top: var(--ds-size-1, 4px);
 }
 
 
-/* --- Input Wrapper --- */
 .rk-date-input__input-wrapper {
   display: flex;
   align-items: stretch;
   width: 100%;
   position: relative;
-  /* Use global semantic token */
   border: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default);
   border-radius: var(--ds-border-radius-md, 4px);
   overflow: hidden;
 }
 
 .rk-date-input__input-wrapper:where(.rk-date-input:has(> .rk-date-input__error) > *) {
-  /* Use global danger token */
   border-color: var(--ds-color-danger-border-default);
 }
 
 .rk-date-input__input-wrapper:focus-within {
-  /* Use global focus token */
   outline: var(--ds-border-width-focus, 3px) solid var(--ds-color-focus-outer);
   outline-offset: var(--ds-border-width-focus, 2px);
 }
@@ -66,8 +56,8 @@
   flex-grow: 1;
   width: auto;
   min-width: 0;
-  background-color: var(--ds-color-neutral-background-default); /* Use global token */
-  color: var(--ds-color-neutral-text-default); /* Use global token */
+  background-color: var(--ds-color-neutral-background-default);
+  color: var(--ds-color-neutral-text-default);
   border: none;
   border-radius: 0;
   outline: none;
@@ -78,7 +68,6 @@
   -webkit-appearance: none;
 }
 
-/* Disabled state is always neutral, so this is fine */
 .rk-date-input__input-wrapper input:disabled {
     opacity: var(--ds-opacity-disabled, 0.5);
     cursor: not-allowed;
@@ -87,7 +76,6 @@
 }
 
 
-/* --- Suffix Button Styles --- */
 .rk-date-input__suffix-button {
   display: inline-flex;
   align-items: center;
@@ -97,9 +85,9 @@
   margin: 0;
   border: none;
   border-radius: 0;
-  border-left: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default); /* Use global token */
-  background-color: var(--ds-color-neutral-surface-tinted); /* Use global token */
-  color: var(--ds-color-neutral-text-subtle); /* Use global token */
+  border-left: var(--ds-border-width-default, 1px) solid var(--ds-color-neutral-border-default);
+  background-color: var(--ds-color-neutral-surface-tinted);
+  color: var(--ds-color-neutral-text-subtle);
   font-size: 1.25rem;
   box-sizing: border-box;
   cursor: default;
@@ -113,12 +101,11 @@
 
 @media (hover: hover) and (pointer: fine) {
 .rk-date-input__suffix-button:where(:not([aria-hidden='true'])):hover:not(:disabled) {
-  color: var(--ds-color-neutral-text-default); /* Use global token */
-  background-color: var(--ds-color-neutral-surface-hover); /* Use global token */
+  color: var(--ds-color-neutral-text-default);
+  background-color: var(--ds-color-neutral-surface-hover);
 }
 }
 
-/* Disabled state is hard-coded to neutral, which is correct */
 .rk-date-input__suffix-button:disabled {
   opacity: var(--ds-opacity-disabled, 0.3);
   cursor: not-allowed;

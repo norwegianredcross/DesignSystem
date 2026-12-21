@@ -19,10 +19,7 @@ import {
 export type ErrorSummaryProps = DigDirErrorSummaryProps;
 export const ErrorSummary: typeof DigDirErrorSummary = DigDirErrorSummary;
 
-// Flat exports of the compound's members, in addition to `ErrorSummary.*`. A server
-// component cannot reach `ErrorSummary.Member` across the client boundary the way
-// client code can, so consumers composing on the server need the members as
-// named imports. Digdir exports them this way; the facade passes them on.
+// Server components need named imports because they cannot access ErrorSummary.* across the client boundary.
 export type ErrorSummaryHeadingProps = DigDirErrorSummaryHeadingProps;
 export const ErrorSummaryHeading: typeof DigDirErrorSummaryHeading = DigDirErrorSummaryHeading;
 export type ErrorSummaryItemProps = DigDirErrorSummaryItemProps;

@@ -4,7 +4,7 @@ import { format, isValid, parse } from 'date-fns';
 import { DateInput } from '../../src/components/DateInput';
 import { DatePicker } from '../../src/components/DatePicker';
 
-// This fixture exports SSR/hydration entry points, not a Fast Refresh module.
+// The fixture needs separate entry points for server rendering and hydration.
 // eslint-disable-next-line react-refresh/only-export-components
 function Consumer({ month = '2024-02', appointment = '2024-02-15' }: { month?: string; appointment?: string }) {
   const [value, setValue] = useState('');

@@ -1,4 +1,3 @@
-// src/components/Details/Details.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
@@ -41,7 +40,6 @@ export default meta;
 
 type Story = StoryObj<typeof Details>;
 
-// --- Basic Example (Closed) ---
 export const DefaultClosed: Story = {
   render: (args) => (
     <Details {...args}>
@@ -59,7 +57,6 @@ export const DefaultClosed: Story = {
   name: 'Default (Closed)',
 };
 
-// --- Basic Example (Open) ---
 export const DefaultOpen: Story = {
   render: (args) => (
     <Details {...args}>
@@ -77,7 +74,6 @@ export const DefaultOpen: Story = {
   name: 'Default (Open)',
 };
 
-// --- Example with Size and Color ---
 export const LargeRust: Story = {
   render: (args) => (
     <Details {...args}>
@@ -97,13 +93,7 @@ export const LargeRust: Story = {
   name: 'Large Size, secondary-color-rust',
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests the core disclosure behavior with the mouse: clicking the summary
- * opens the details (open attribute set, content visible) and clicking it
- * again closes it. The onToggle callback fires for each state change.
- */
 export const TestToggleWithMouse: Story = {
   name: 'Test: Toggle With Mouse',
   render: (args) => (
@@ -125,18 +115,15 @@ export const TestToggleWithMouse: Story = {
     const details = summary.closest('details') as HTMLDetailsElement;
     const content = canvas.getByText(/besøkstjeneste, leksehjelp/);
 
-    // Starts closed: no open attribute, content hidden
     expect(details).not.toHaveAttribute('open');
     expect(content).not.toBeVisible();
 
-    // Click summary -> opens
     await userEvent.click(summary);
     await waitFor(() => expect(details).toHaveAttribute('open'));
     expect(content).toBeVisible();
-    // The native toggle event is dispatched asynchronously
+    // The browser dispatches toggle asynchronously.
     await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(1));
 
-    // Click summary again -> closes
     await userEvent.click(summary);
     await waitFor(() => expect(details).not.toHaveAttribute('open'));
     expect(content).not.toBeVisible();
@@ -144,16 +131,6 @@ export const TestToggleWithMouse: Story = {
   },
 };
 
-/**
- * Tests keyboard operability of the disclosure: the summary sits in the tab
- * order (native tabIndex 0), takes focus, and toggles via its activation
- * behavior while focused.
- *
- * Note: user-event cannot synthesize trusted Enter/Space key activation for
- * <summary> (untrusted key events have no default action, and user-event has
- * no summary behavior), so activation is exercised through the activation
- * click that a real Enter/Space press produces on a focused summary.
- */
 export const TestKeyboardToggle: Story = {
   name: 'Test: Keyboard Focus And Activation',
   render: (args) => (
@@ -174,19 +151,17 @@ export const TestKeyboardToggle: Story = {
     const details = summary.closest('details') as HTMLDetailsElement;
     const content = canvas.getByText(/Meld deg som frivillig/);
 
-    // The summary participates in the tab order and is focusable
     expect(summary.tabIndex).toBe(0);
     summary.focus();
     expect(summary).toHaveFocus();
     expect(details).not.toHaveAttribute('open');
 
-    // Activation while focused (what Enter produces) opens the disclosure
+    // Synthetic key events cannot trigger the native click on a focused summary.
     await userEvent.keyboard('{Enter}');
     summary.click();
     await waitFor(() => expect(details).toHaveAttribute('open'));
     expect(content).toBeVisible();
 
-    // Activating again (what Space produces) closes it; focus stays put
     await userEvent.keyboard(' ');
     summary.click();
     await waitFor(() => expect(details).not.toHaveAttribute('open'));
@@ -195,11 +170,6 @@ export const TestKeyboardToggle: Story = {
   },
 };
 
-/**
- * Tests the controlled `open` prop: the component mirrors external state in
- * both directions. A click requests a toggle via onToggle, state updates, and
- * the DOM follows; without a state update the details would stay put.
- */
 export const TestControlledOpen: Story = {
   name: 'Test: Controlled Open Prop',
   render: (args) => {
@@ -231,17 +201,14 @@ export const TestControlledOpen: Story = {
     const details = summary.closest('details') as HTMLDetailsElement;
     const content = canvas.getByText(/beredskap, omsorgsaktiviteter/);
 
-    // Controlled initial state open=true is reflected in the DOM
     expect(details).toHaveAttribute('open');
     expect(content).toBeVisible();
 
-    // Click -> onToggle fires, external state flips to closed, DOM follows
     await userEvent.click(summary);
     await waitFor(() => expect(details).not.toHaveAttribute('open'));
     expect(content).not.toBeVisible();
     await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(1));
 
-    // Click -> state flips back to open
     await userEvent.click(summary);
     await waitFor(() => expect(details).toHaveAttribute('open'));
     expect(content).toBeVisible();

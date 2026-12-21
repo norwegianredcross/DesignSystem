@@ -1,4 +1,3 @@
-// src/components/Buttons/Buttons.stories.tsx
 import { Fragment } from 'react';
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
 import { expect, within, userEvent } from 'storybook/test';
@@ -13,7 +12,7 @@ import {
   BellIcon,
   CogIcon,
 } from '@navikt/aksel-icons';
-import { Tooltip } from '../Tooltip'; // Adjust path if necessary
+import { Tooltip } from '../Tooltip';
 
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
@@ -84,7 +83,6 @@ export default meta;
 
 type Story = StoryObj<typeof Button>;
 
-// --- Example Primary ---
 export const Primary: Story = {
   args: {
     children: 'Lagre',
@@ -92,7 +90,6 @@ export const Primary: Story = {
   },
 };
 
-// --- Example Secondary ---
 export const Secondary: Story = {
   args: {
     children: 'Avbryt',
@@ -100,7 +97,6 @@ export const Secondary: Story = {
   },
 };
 
-// --- Example Tertiary ---
 export const Tertiary: Story = {
   args: {
     children: 'Rediger',
@@ -108,7 +104,6 @@ export const Tertiary: Story = {
   },
 };
 
-// --- Example Danger ---
 export const Danger: Story = {
   args: {
     children: 'Slett',
@@ -117,7 +112,6 @@ export const Danger: Story = {
   },
 };
 
-// --- Example Loading ---
 export const Loading: Story = {
   args: {
     children: 'Laster...',
@@ -125,7 +119,6 @@ export const Loading: Story = {
   },
 };
 
-// --- Example Large Neutral ---
 export const LargeNeutral: Story = {
   args: {
     children: 'Videresend',
@@ -135,7 +128,6 @@ export const LargeNeutral: Story = {
   },
 };
 
-// --- Variant overview ---
 export const VariantOverview: Story = {
   name: 'Overview: variants',
   render: () => (
@@ -155,7 +147,6 @@ export const VariantOverview: Story = {
   },
 };
 
-// --- Example as Link ---
 export const AsLink: Story = {
   render: (args) => (
     <Button asChild {...(args as unknown as ButtonProps)}>
@@ -170,7 +161,6 @@ export const AsLink: Story = {
   },
 };
 
-// --- Example Tertiary with Left Icon ---
 export const TertiaryWithIcon: Story = {
   name: 'Example Tertiary with Icon',
   args: {
@@ -185,7 +175,6 @@ export const TertiaryWithIcon: Story = {
   },
 };
 
-// --- Example Danger Buttons with Icon ---
 export const DangerWithIcon: Story = {
   name: 'Example Danger with Icon',
   render: (args) => (
@@ -214,7 +203,6 @@ export const DangerWithIcon: Story = {
   },
 };
 
-// --- Example As Link with Right Icon ---
 export const AsLinkWithIcon: Story = {
   name: 'Example As Link with Icon',
   render: (args) => (
@@ -231,7 +219,6 @@ export const AsLinkWithIcon: Story = {
   },
 };
 
-// --- Example Buttons with Icons Left/Right ---
 export const WithIcons: Story = {
   name: 'Example With Icons',
   render: (args) => (
@@ -256,7 +243,6 @@ export const WithIcons: Story = {
   },
 };
 
-// --- Example Icon Only Buttons with Tooltip ---
 export const IconOnlyWithTooltip: Story = {
   name: 'Example Icon Only with Tooltip',
   render: (args) => (
@@ -290,7 +276,6 @@ export const IconOnlyWithTooltip: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -301,11 +286,9 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Verify button renders with correct text
     const button = canvas.getByRole('button', { name: /lagre/i });
     expect(button).toBeInTheDocument();
 
-    // Button should be clickable (not disabled)
     expect(button).not.toBeDisabled();
     await userEvent.click(button);
   },

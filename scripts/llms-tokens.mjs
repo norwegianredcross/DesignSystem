@@ -1,9 +1,8 @@
-// Every --ds-* token in the installed @norwegianredcross/design-tokens theme files, for colors.md and tokens.md.
 import postcss from 'postcss';
 
 const code = (s) => '`' + s + '`';
 
-// The top-level var(...) calls in a value, with nested var() kept whole.
+// Nested var() calls belong to the enclosing fallback.
 function topLevelVars(v) {
   const out = [];
   for (let i = 0; i < v.length; i++) {
@@ -20,7 +19,7 @@ function topLevelVars(v) {
   }
   return out;
 }
-// Size-dependent values are Digdir's space toggles: var(--ds-size--md, X) var(--ds-size--lg, Y) var(--ds-size--sm, Z).
+// Digdir uses CSS space toggles to select a value for each size.
 function sized(v) {
   const parts = topLevelVars(v)
     .map((p) => p.match(/^var\(--ds-size--(sm|md|lg),\s*([\s\S]*)\)$/))
@@ -33,12 +32,11 @@ function sized(v) {
 }
 const show = (v) => (v === undefined ? '' : (sized(v) ?? v.replace(/\s+/g, ' ').trim()));
 
-// name -> { light, dark, plain, extra: [[where, value]] }. light/dark/plain are the default values; every other
-// selector or media query that sets the token (a size mode, forced colours) is kept in extra.
+// Keep selector and media query overrides separate from the default light, dark and plain values.
 export function readTokens(css) {
   const tokens = new Map();
   postcss.parse(css).walkDecls(/^--ds-/, (d) => {
-    // The nearest rule's selector, also for a declaration nested in an at-rule inside it (@supports in :root).
+    // An intervening at-rule can separate a declaration from its selector.
     let rule = d.parent;
     const at = [];
     while (rule && rule.type === 'atrule') {
@@ -49,7 +47,7 @@ export function readTokens(css) {
     for (let p = rule?.parent; p && p.type === 'atrule'; p = p.parent) {
       if (p.name !== 'layer') at.push(`@${p.name} ${p.params}`);
     }
-    // The generic --ds-color-<role> set per scale under [data-color="x"] is that scale's token, listed with the scale.
+    // Each scale already lists its own values for the generic color roles.
     if (/^\[data-color="/.test(sel) && !/data-color-scheme/.test(sel.split(',')[0])) return;
     const t = tokens.get(d.prop) ?? { extra: [] };
     const forced = at.some((a) => /forced-colors/.test(a));
@@ -63,7 +61,7 @@ export function readTokens(css) {
       t[kind] = d.value;
       t[kind + 'Sel'] = sel;
     } else if (!(kind && t[kind + 'Sel'] === sel)) {
-      // The same rule again under @supports (round() for sizes) is skipped: the first one is the fallback.
+      // Keep the first declaration as the fallback when @supports repeats the rule.
       const where = [...at.filter((a) => !/^@supports/.test(a)), sel].join(' ');
       if (!t.extra.some(([w]) => w === where)) t.extra.push([where, d.value]);
     }
@@ -77,7 +75,7 @@ const valueOf = (t) => {
   if (t.light && t.dark) return `${show(t.light)} / dark ${show(t.dark)}`;
   return show(t.plain ?? t.light ?? t.dark ?? (t.extra[0] ?? [])[1]);
 };
-// Only where the value differs from the default (data-typography sets the same values again).
+// The data-typography selector can repeat default values.
 const extras = (t) =>
   (t?.extra ?? [])
     .filter(([, v]) => v !== (t.plain ?? t.light))
@@ -85,7 +83,7 @@ const extras = (t) =>
     .join('; ');
 const konfCell = (k, t) => (k && valueOf(k) !== valueOf(t) ? valueOf(k) : '');
 
-// WCAG relative luminance and contrast, for hex colours.
+// Use the WCAG relative luminance formula for hex colors.
 const lum = (hex) => {
   const h = hex.replace('#', '');
   const [r, g, b] = [0, 2, 4]
@@ -114,7 +112,6 @@ const PAIRS = [
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export function contrastSection(themes, scales) {
-  // Each pair's lowest contrast over every scale, both schemes and both themes, with where it is below 4.5:1.
   const rows = [];
   for (const [fg, bgs] of PAIRS) {
     for (const bg of bgs) {
@@ -126,7 +123,7 @@ export function contrastSection(themes, scales) {
           for (const scheme of ['light', 'dark']) {
             const f = tokens.get(`--ds-color-${s}-${fg}`)?.[scheme];
             const b = tokens.get(`--ds-color-${s}-${bg}`)?.[scheme];
-            // Every scale, scheme and theme must give a plain colour: a missing or var() value would pass unchecked.
+            // Missing or unresolved values would silently bypass the contrast check.
             if (!HEX.test(f ?? '') || !HEX.test(b ?? '')) {
               throw new Error(`contrast: --ds-color-${s}-${fg} on ${bg} (${scheme}, ${file}) is missing or not a hex colour`);
             }
@@ -140,7 +137,7 @@ export function contrastSection(themes, scales) {
           }
         }
       }
-      // A pair no scale defines would otherwise count as safe.
+      // A pair with no comparisons would appear safe.
       if (!compared) throw new Error(`contrast: no scale defines ${fg} on ${bg}`);
       rows.push({ pair: `${code(fg)} on ${code(bg)}`, min, low });
     }
@@ -309,7 +306,7 @@ them; do not override a component's own sizes.
   return md;
 }
 
-// The scale names the React types accept, from the token package's types.d.ts.
+// The published types determine which scale names React accepts.
 export function colorTypes(dts) {
   const block = (name) =>
     [

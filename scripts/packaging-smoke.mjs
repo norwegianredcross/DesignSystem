@@ -1,25 +1,5 @@
-/**
- * Pakke-røyktest: verifiserer at en konsument som installerer npm-pakken og
- * følger README-en («import '@norwegianredcross/designsystem/styles'») faktisk får stylede
- * komponenter — ikke bare at importene lar seg løse.
- *
- * Flyt: npm pack → installer tarball i en midlertidig Vite-app (samme
- * avhengighetsspenn som repoet, uten repoets lockfil) → bygg → åpne i Chromium og les
- * computed styles.
- *
- * Verifiserer tre lag:
- *  1. Tokens: --ds-color-* variabler resolver på :root
- *  2. Digdir base-CSS: Button har reell bakgrunn, radius og Source Sans 3
- *  3. Komponent-CSS: dist/rk-designsystem.css er med i konsumentens bundle
- *     (computed styles for dette laget kan først asserters når runtime-
- *     fallback-injeksjonen i komponentene er fjernet — se FIX_PLAN fase 4)
- *
- * Konsumentmatrise: nyeste React (19, full sjekk inkl. NodeNext-typer og
- * attw), eldste støttede React (18.3, bygg + typer + computed styles), og
- * React 17 som negativ test (peer-kontrakten skal avvise den).
- *
- * Forutsetter at `npm run build` er kjørt (dist/ må finnes).
- */
+// The documented style import must work in a fresh app without the repository lockfile.
+// Check computed styles because a successful import alone cannot prove the CSS applies.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -46,7 +26,7 @@ function verifySuggestionDependencies(dir) {
   const reactEntry = appRequire.resolve('@digdir/designsystemet-react');
   const webEntry = createRequire(reactEntry).resolve('@digdir/designsystemet-web');
   const comboboxEntry = createRequire(webEntry).resolve('@u-elements/u-combobox');
-  // Read the dependency Digdir actually resolves, even with nested installs.
+  // A nested install can give Digdir a different dependency version.
   function versionOf(entry, name) {
     for (let folder = path.dirname(entry); folder !== path.dirname(folder); folder = path.dirname(folder)) {
       const manifest = path.join(folder, 'package.json');
@@ -110,7 +90,7 @@ async function verifySuggestionInteractions(page, label) {
     await expect(input).toHaveValue(query);
     await expect.poll(() => form.evaluate(el => new FormData(el).getAll('destination')))
       .toEqual(['oslo', nextValue]);
-    // Close the list so it doesn't cover the next fixture's input.
+    // An open list can cover the next fixture's input.
     await input.press('Escape');
     await expect(form.getByTestId('suggestion-options')).not.toBeVisible();
   }
@@ -126,8 +106,6 @@ function run(cmd, cwd) {
   execSync(cmd, { cwd, stdio: ['ignore', 'inherit', 'inherit'] });
 }
 
-// Serves a consumer app's build output and reads computed styles in Chromium.
-// Extracted to a function so both consumer legs run the exact same assertions.
 async function verifyRenderedStyles(dir, label) {
   const server = http.createServer((req, res) => {
     const reqPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
@@ -158,12 +136,8 @@ async function verifyRenderedStyles(dir, label) {
     const result = await page.evaluate(async () => {
       const rootStyles = getComputedStyle(document.documentElement);
       const button = getComputedStyle(document.querySelector('#smoke-button'));
-      // Prove the font FILES load, not just that the name is declared:
-      // computed font-family reports the declared family even when the
-      // file 404s, and document.fonts.check() is true for unknown families
-      // too. fonts.load() fetches the matching faces (the italic one is
-      // otherwise lazy — nothing on the page is italic), and each face's
-      // status must then be 'loaded'.
+      // Computed font-family and fonts.check() can pass even when no font file loads.
+      // Request each face explicitly because the page never uses italic.
       await document.fonts.load("400 16px 'Source Sans 3'");
       await document.fonts.load("italic 400 16px 'Source Sans 3'");
       const faces = [...document.fonts]
@@ -210,11 +184,8 @@ async function verifyRenderedStyles(dir, label) {
 if (!fs.existsSync(path.join(ROOT, 'dist/index.js'))) {
   fail('dist/ mangler — kjør `npm run build` før røyktesten.');
 }
-// Unbundlet dist (én fil per modul, som oppstrøms Digdir): hver publisert
-// JS-fil skal starte med 'use client', slik at Next.js App Router kan
-// importere komponentene direkte i server components uten egne wrappere.
-// Den flate bundlen strippet direktivene, og da feilet ALLE importer under
-// react-server-betingelsen.
+// Each published JS module must start with 'use client' so Next.js Server Components
+// can import it directly without a wrapper.
 const distJsFiles = [];
 (function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -234,21 +205,20 @@ for (const file of distJsFiles) {
 if (fs.existsSync(path.join(ROOT, 'dist/node_modules'))) {
   fail('dist/node_modules finnes — en avhengighet ble bundlet i stedet for å være external (sjekk subpath-imports).');
 }
-// publicDir-vakt: dokumentasjonsappens bilder skal ikke publiseres til npm.
+// Storybook images must stay out of the npm package.
 if (fs.readdirSync(path.join(ROOT, 'dist')).some((f) => /\.(png|svg|jpe?g)$/.test(f))) {
   fail('dist inneholder bilder fra public/ — publicDir er ikke slått av i bibliotekbygget.');
 }
-// Stilfilen skal levere komponentstilene OG fonten fra pakken selv:
-// @font-face med relative URL-er til dist/fonts, ingen Google Fonts-import.
+// The style entry must ship component styles and resolve fonts locally via relative URLs.
 const stylesCss = fs.readFileSync(path.join(ROOT, 'dist/styles.css'), 'utf8');
 if (!stylesCss.includes('rk-designsystem.css')) {
   fail('dist/styles.css importerer ikke rk-designsystem.css — komponentstiler leveres ikke.');
 }
-// The dev warning must survive the library build (consumers' bundlers set NODE_ENV).
+// Consumer bundlers set NODE_ENV, so the library build must preserve the development warning.
 if (!fs.readFileSync(path.join(ROOT, 'dist/utils/warnIfStylesMissing.js'), 'utf8').includes('without the design system CSS')) {
   fail('dist/utils/warnIfStylesMissing.js mangler advarselen om manglende CSS.');
 }
-// A CSS import in dist would crash plain Node (Jest, custom SSR).
+// Plain Node cannot load CSS imports during server rendering.
 try {
   await import(pathToFileURL(path.join(ROOT, 'dist/index.js')).href);
 } catch (error) {
@@ -269,8 +239,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rk-pack-smoke-'));
 console.log(`Arbeidskatalog: ${tmp}`);
 
 try {
-  // 1. Pakk biblioteket slik release-pipelinen publiserer det: bygget som ligger i dist/, uten at prepack bygger
-  //    på nytt. Kjør `npm run build` først.
+  // Skip prepack to check the same build the release pipeline publishes.
   const packOutput = execSync(`npm pack --ignore-scripts --pack-destination ${JSON.stringify(tmp)}`, { cwd: ROOT })
     .toString()
     .trim()
@@ -281,7 +250,6 @@ try {
 
   console.warn('Consumer dependency exception: exclude Aksel 8.17.1 (missing compiled icons; see README).');
 
-  // 2. Konsument-app med samme avhengighetsversjoner som repoet
   const dev = repoPkg.devDependencies;
   const appDir = path.join(tmp, 'app');
   fs.mkdirSync(path.join(appDir, 'src'), { recursive: true });
@@ -351,8 +319,7 @@ export default defineConfig({ base: './', plugins: [react()] });
 `,
   );
 
-  // Konsumenter installerer selv peers (react + Digdir) og byggverktøy;
-  // pakkens egne dependencies (ikoner, date-fns, tokens) skal npm dra inn.
+  // Install only peers and build tools explicitly so missing runtime dependencies surface.
   const deps = [
     JSON.stringify(tarball),
     `react@${dev.react}`,
@@ -362,7 +329,6 @@ export default defineConfig({ base: './', plugins: [react()] });
     ...(smokeCombobox ? [JSON.stringify(`@u-elements/u-combobox@${smokeCombobox}`)] : []),
     `vite@${dev.vite}`,
     `@vitejs/plugin-react@${dev['@vitejs/plugin-react']}`,
-    // For the type-check leg: the consumer compiles our published d.ts itself.
     `typescript@${dev.typescript}`,
     `@types/react@${dev['@types/react']}`,
     `@types/react-dom@${dev['@types/react-dom']}`,
@@ -372,12 +338,7 @@ export default defineConfig({ base: './', plugins: [react()] });
   run(`npm install --no-audit --no-fund --loglevel=error ${deps}`, appDir);
   verifySuggestionDependencies(appDir);
 
-  // 2b. README-ens importsti må finnes i den PAKKEDE pakken, ikke bare i
-  // repoet: exports-kartet er det som avgjør om `@norwegianredcross/designsystem/styles`
-  // resolver hos en konsument. Sjekkes via Node's egen ESM-oppløsning fra
-  // konsumentens node_modules, med en fil (spesifikatoren inneholder
-  // anførselstegn, og en fil i app-katalogen resolver som appens egne
-  // importer).
+  // Resolve the documented style import from the consumer app so Node uses the packed exports map.
   fs.writeFileSync(
     path.join(appDir, 'resolve-test.mjs'),
     `import { fileURLToPath } from 'node:url';
@@ -394,16 +355,11 @@ console.log(fileURLToPath(import.meta.resolve('@norwegianredcross/designsystem/s
   if (!fs.existsSync(resolvedStyles)) fail(`'@norwegianredcross/designsystem/styles' peker på ${resolvedStyles}, som ikke finnes i tarballen.`);
   console.log('✅ README-ens stilimport resolver fra den pakkede pakken.');
 
-  // 3. Bygg konsument-appen
   console.log('Bygger konsument-appen …');
   run('npx vite build --logLevel error', appDir);
 
-  // 3b. Type-check the published declarations from the consumer's side.
-  // skipLibCheck:false is the teeth here: tsc then fully checks
-  // dist/index.d.ts INSIDE the installed tarball, so every import that file
-  // contains must resolve from the consumer's node_modules. This is exactly
-  // what broke in 1.3.0 — the rolled-up d.ts imported './components/…' paths
-  // that only exist in this repo's source tree.
+  // Keep skipLibCheck off so every import in the published declarations must resolve
+  // from the consumer's installation.
   fs.writeFileSync(
     path.join(appDir, 'src/typecheck.tsx'),
     `import '@norwegianredcross/designsystem/styles';
@@ -495,18 +451,11 @@ export function App(props: Fixture) {
   );
   typecheckPublishedTypes(appDir, ['bundler', 'NodeNext']);
 
-  // 3c. attw ("are the types wrong") cross-checks every resolution mode npm
-  // supports. The package is ESM-only, so problems that only exist for CJS
-  // consumers (node10 and node16-cjs resolution) are outside the contract —
-  // the same rule attw's own esm-only profile applies.
+  // The package supports ESM only, so CommonJS resolution failures are outside its contract.
   console.log('Kjører attw mot tarballen …');
-  // attw exits non-zero when ANY problem exists — even ones its --profile
-  // marks as ignored — so the gate reads the JSON report instead of the exit
-  // code.
+  // Use the JSON report because attw can exit with an error even for ignored problems.
   const allowedAttwProblem = (p) => p.resolutionKind === 'node10' || p.resolutionKind === 'node16-cjs';
-  // The report is written to a file: when attw exits non-zero, Node's
-  // execSync only hands back a truncated stdout snapshot, which breaks
-  // JSON.parse. `|| true` keeps the shell exit code from throwing.
+  // Redirect the report to a file because execSync can truncate stdout on failure.
   const attwReport = path.join(tmp, 'attw.json');
   execSync(
     `npx attw ${JSON.stringify(tarball)} --entrypoints . --format json > ${JSON.stringify(attwReport)} || true`,
@@ -531,10 +480,7 @@ export function App(props: Fixture) {
   }
   console.log('✅ Deprecated API-er er markert i de publiserte typene.');
 
-  // 3d. The ESM-only contract itself. The tarball must not advertise a
-  // require() path (the old UMD entry never worked — Node parsed it as ESM
-  // because the package is "type": "module"), and require() from a consumer
-  // must fail loudly instead of half-working.
+  // The ESM-only package must reject require() from CommonJS consumers.
   const installedPkg = JSON.parse(
     fs.readFileSync(path.join(appDir, 'node_modules/@norwegianredcross/designsystem/package.json'), 'utf8'),
   );
@@ -543,8 +489,7 @@ export function App(props: Fixture) {
   }
   let requireRejected = false;
   try {
-    // A .cjs script is the realistic CJS consumer: require() must throw
-    // ERR_PACKAGE_PATH_NOT_EXPORTED because no "require" condition exists.
+    // A .cjs file exercises Node's require condition.
     fs.writeFileSync(path.join(appDir, 'require-test.cjs'), "require('@norwegianredcross/designsystem');\n");
     execSync('node require-test.cjs', { cwd: appDir, stdio: 'pipe' });
   } catch {
@@ -555,7 +500,6 @@ export function App(props: Fixture) {
   }
   console.log('✅ ESM-only: ingen CJS-inngang averteres, og require() feiler eksplisitt.');
 
-  // 4a. Bundle-innhold: alle tre CSS-lag skal være med
   const assetsDir = path.join(appDir, 'dist/assets');
   const cssBundle = fs
     .readdirSync(assetsDir)
@@ -573,8 +517,7 @@ export function App(props: Fixture) {
   if (!cssBundle.includes('.rk-header__') || /\._header_/.test(cssBundle)) {
     fail('Header skal ha stabile klasser (rk-header__*) i konsumentens CSS-bundle, ikke hashede.');
   }
-  // Fonten: bundleren skal ha kopiert woff2-filene fra dist/fonts inn i
-  // konsumentens build og skrevet om @font-face-URL-ene til dem.
+  // The consumer bundler must copy the font files and rewrite the @font-face URLs.
   const fontAssets = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.woff2'));
   if (fontAssets.length < 2) fail(`Forventet to woff2-filer i konsumentens build, fant ${fontAssets.length}.`);
   if (!cssBundle.includes('@font-face') || !fontAssets.every((f) => cssBundle.includes(f))) {
@@ -605,13 +548,10 @@ export function App(props: Fixture) {
   }
   console.log('✅ CSS-bundle inneholder tokens, Digdir base, komponentstiler og pakkens egne fontfiler.');
 
-  // 4b. Computed styles i ekte nettleser
   await verifyRenderedStyles(appDir, 'React 19');
 
-  // 5. Negativ test: en fersk app på React 17 som legger til pakken skal få
-  //    ERESOLVE-konflikt mot peer-kontrakten (^18.3.1 || ^19), ikke en
-  //    stille installasjon. (I et eksisterende tre nedgraderer npm og merker
-  //    bare treet «invalid» — derfor testes fersk oppløsning uten lockfile.)
+  // A fresh React 17 install must fail with ERESOLVE. In an existing tree npm can
+  // silently downgrade dependencies and mark the tree invalid.
   const freshDir = path.join(tmp, 'fresh-react17');
   fs.mkdirSync(freshDir);
   fs.writeFileSync(
@@ -637,11 +577,7 @@ export function App(props: Fixture) {
   }
   console.log('✅ Inkompatibel React (17) avvises av peer-kontrakten.');
 
-  // 6. React 18.3-konsument: peer-kontrakten lover `^18.3.1 || ^19`, men
-  // alt over testet bare nyeste React. Samme app-kilde installeres med den
-  // ELDSTE støttede versjonen: typene må kompilere mot @types/react@18
-  // (vår d.ts skal ikke kreve React 19-typer), og appen må bygge og rendre
-  // med fulle stiler.
+  // The oldest supported React version must build and render without React 19 types.
   console.log('React 18.3-konsument …');
   const app18Dir = path.join(tmp, 'app-react18');
   fs.mkdirSync(path.join(app18Dir, 'src'), { recursive: true });
@@ -668,20 +604,13 @@ export function App(props: Fixture) {
   run(`npm install --no-audit --no-fund --loglevel=error ${deps18}`, app18Dir);
   verifySuggestionDependencies(app18Dir);
   run('npx vite build --logLevel error', app18Dir);
-  // NodeNext-legen er dekket av React 19-appen; typeforskjellen mellom
-  // React-versjonene ligger i @types/react, ikke i oppløsningsmodusen.
+  // The React 19 fixture covers NodeNext. Only the React types differ for this check.
   typecheckPublishedTypes(app18Dir, ['bundler']);
   await verifyRenderedStyles(app18Dir, 'React 18.3');
 
-  // 7. Tree-shaking: biblioteket shippes som ÉN flat ES-fil, så ubrukte
-  // komponenter forsvinner bare hvis bundleren kan fjerne død kode fra den
-  // (krever sideEffects-feltet i package.json og sideeffekt-fri modulkode).
-  // En app som kun importerer Button skal ikke betale for Donor eller
-  // Carousel. Målt ved innføring: Button-only ≈ 431 kB total JS (mest
-  // react-dom), full import ≈ 744 kB.
+  // A consumer importing only Button must not bundle Donor or Carousel.
   console.log('Tree-shaking-sjekk (Button-only-app) …');
-  // Unbundlet dist: markørene ligger nå i hver sin modulfil, så hele
-  // dist-treet leses samlet.
+  // The package preserves modules, so the markers can appear in different files.
   const libDistDir = path.join(appDir, 'node_modules/@norwegianredcross/designsystem/dist');
   const libFiles = [];
   (function walkLib(dir) {
@@ -692,13 +621,11 @@ export function App(props: Fixture) {
     }
   })(libDistDir);
   const libBundle = libFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  // Vaktpost mot tomme assertions: markørene må finnes i selve biblioteket,
-  // ellers beviser fraværet deres i konsumentbundlen ingenting.
+  // Missing markers in the library would let the tree-shaking check pass unconditionally.
   if (!/vipps/i.test(libBundle) || !libBundle.includes('embla')) {
     fail('Markørene (vipps/embla) finnes ikke lenger i biblioteksbundlen — oppdater tree-shaking-sjekken.');
   }
-  // Egen app-rot inne i konsument-appen: gjenbruker node_modules via Nodes
-  // oppslag oppover i katalogtreet, så ingen ny installasjon trengs.
+  // Nesting the fixture lets Node resolve the same dependencies as the consumer app.
   const shakeDir = path.join(appDir, 'shake');
   fs.mkdirSync(path.join(shakeDir, 'src'), { recursive: true });
   fs.writeFileSync(
@@ -733,8 +660,7 @@ export default defineConfig({ base: './', plugins: [react()] });
   if (shakeJs.includes('embla')) {
     fail('Button-only-bundlen inneholder Carousel/embla-kode — tree-shaking er brutt.');
   }
-  // Romslig tak (~28 % over målt verdi): fanger at hele biblioteket plutselig
-  // blir med, uten å knekke på normal vekst i react-dom eller Button.
+  // Allow normal growth in React DOM and Button while catching imports of the entire library.
   const SHAKE_BUDGET = 550_000;
   if (shakeJs.length > SHAKE_BUDGET) {
     fail(`Button-only-bundlen er ${shakeJs.length} bytes (budsjett ${SHAKE_BUDGET}) — tree-shaking er trolig brutt.`);

@@ -3,8 +3,7 @@ import path from 'node:path';
 import { glob } from 'glob';
 import { withCustomConfig } from 'react-docgen-typescript';
 
-// Props, descriptions and deprecated data-color values of every component exported from src/index.ts, read
-// from the source with react-docgen-typescript and the repo's tsconfig (so Color resolves to the real scales).
+// Use the repository tsconfig so Color resolves to the theme's actual scales.
 export function readComponentProps(root = process.cwd()) {
   const entry = fs.readFileSync(path.join(root, 'src/index.ts'), 'utf8');
   const exported = new Set(
@@ -24,11 +23,10 @@ export function readComponentProps(root = process.cwd()) {
   });
   const parsed = parser
     .parse(glob.sync(`${path.join(root, 'src/components')}/*/index.tsx`))
-    // Hooks have their API in the component file, not a props table.
+    // Hooks have a separate API section.
     .filter((c) => exported.has(c.displayName) && !/^use[A-Z]/.test(c.displayName))
     .map((component) => {
-      // Deprecated data-color aliases (`const LEGACY_COLORS = { primary: 'primary-color-red' }`) are left out of
-      // the allowed values and listed in deprecatedValues, so the llms files don't offer them.
+      // List deprecated data-color aliases separately so examples only recommend supported values.
       const source = fs.readFileSync(component.filePath, 'utf8');
       const legacyMap = source.match(/const LEGACY_COLORS = \{([^}]+)\}/)?.[1] ?? '';
       if (/export type \w+LegacyColor\b/.test(source) && !legacyMap) {
@@ -37,7 +35,7 @@ export function readComponentProps(root = process.cwd()) {
       const legacyColors = [...legacyMap.matchAll(/(\w+): '([\w-]+)'/g)].map(([, value, use]) => ({ value, use }));
 
       const props = Object.values(component.props).map((prop) => {
-        // docgen reports literal unions as "enum" with the members in type.value.
+        // Docgen represents literal unions as enums.
         const isLiteralUnion = prop.type.name === 'enum' && Array.isArray(prop.type.value);
         const values = isLiteralUnion ? prop.type.value.map((v) => String(v.value).replace(/"/g, "'")) : null;
         const deprecatedValues =
@@ -57,8 +55,8 @@ export function readComponentProps(root = process.cwd()) {
       return { componentName: component.displayName, description: component.description, props };
     });
 
-  // docgen gives one record per file that declares a component (Fieldset is in four folders): keep the one with
-  // the most props, then the one with a description.
+  // Docgen can return multiple records for a component declared in several folders.
+  // Prefer the most complete props list, then a description.
   const byName = new Map();
   for (const c of parsed) {
     const prev = byName.get(c.componentName);

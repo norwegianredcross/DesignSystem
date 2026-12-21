@@ -26,7 +26,7 @@ export interface AlertProps extends DigDirAlertProps {
 
 export const Alert = forwardRef<HTMLDivElement, AlertProps>((props, ref) => {
   const { title, titleLevel, children, ...rest } = props;
-  // A text-only body is wrapped so the title is not the last child, which is what gives it its spacing.
+  // The title gets spacing only when another element follows it.
   const parts = Children.toArray(children);
   const textOnly = parts.length > 0 && parts.every((part) => typeof part === 'string' || typeof part === 'number');
   const body = title && textOnly ? <span>{children}</span> : children;

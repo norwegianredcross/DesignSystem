@@ -56,7 +56,6 @@ export const Unordered: StoryObj<typeof List.Unordered> = {
   name: 'Unordered (ul)',
 };
 
-// --- Ordered List Example ---
 export const Ordered: StoryObj<typeof List.Ordered> = {
   render: (args) => (
     <List.Ordered {...args}>
@@ -82,7 +81,6 @@ export const Ordered: StoryObj<typeof List.Ordered> = {
   name: 'Ordered (ol)',
 };
 
-// --- List with Heading ---
 export const WithHeading: StoryObj<typeof List.Unordered> = {
   render: (args) => (
     <div>
@@ -103,7 +101,6 @@ export const WithHeading: StoryObj<typeof List.Unordered> = {
   name: 'With Heading',
 };
 
-// --- Nested Lists ---
 export const Nested: StoryObj<typeof List.Unordered> = {
   render: (args) => (
     <List.Unordered {...args}>
@@ -131,7 +128,6 @@ export const Nested: StoryObj<typeof List.Unordered> = {
   name: 'Nested Lists',
 };
 
-// --- List of Links ---
 export const ListOfLinks: StoryObj<typeof List.Unordered> = {
   render: (args) => (
     <List.Unordered {...args} style={{ listStyle: 'none', paddingLeft: 0 }}>

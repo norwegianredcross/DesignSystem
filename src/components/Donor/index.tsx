@@ -77,7 +77,6 @@ export interface DonorProps {
   heartVariant?: 'filled' | 'outlined';
 }
 
-// Filled heart SVG (red, for impact row)
 const HeartFilledIcon = () => (
   <svg
     width="19"
@@ -95,7 +94,6 @@ const HeartFilledIcon = () => (
   </svg>
 );
 
-// Stroke heart SVG (for monthly tab)
 const HeartStrokeIcon = () => (
   <svg
     width="16"
@@ -113,7 +111,6 @@ const HeartStrokeIcon = () => (
   </svg>
 );
 
-// Vipps logo SVG (white wordmark)
 const VippsLogo = () => (
   <svg
     width="64"
@@ -138,21 +135,13 @@ const DEFAULT_AMOUNTS: DonorAmount[] = [
 ];
 const DEFAULT_SELECTED_AMOUNT = 345;
 
-// Number(), not parseInt: parseInt reads up to the first non-digit, so the
-// scientific notation a number input legitimately accepts ("1e2") became
-// 1 kr and decimals silently truncated ("12.7" -> 12) - wrong amounts on a
-// payment path. Number() reads the whole string ("1e2" -> 100), and
-// requiring a safe positive integer rejects fractions and astronomically
-// large values outright instead of reshaping them. Invalid input returns
-// null, which keeps the last selected preset active (the existing
-// contract from issues #22/#23).
+// Number inputs accept scientific notation. Using parseInt would turn a 1e2 kr donation into 1 kr.
 const isDonationAmount = (value: number) => Number.isSafeInteger(value) && value > 0;
 const parseDonationAmount = (raw: string): number | null => {
   const parsed = Number(raw);
   return isDonationAmount(parsed) ? parsed : null;
 };
 
-// The start selection: a preset, or an explicit default that is not a preset shown in the custom field.
 const initialSelection = (validAmounts: DonorAmount[], defaultAmount: number | undefined) => {
   if (defaultAmount !== undefined && isDonationAmount(defaultAmount)) {
     return validAmounts.some((amount) => amount.value === defaultAmount)
@@ -188,29 +177,24 @@ export const Donor = ({
 }: DonorProps) => {
   const amountLabelId = useId();
   const [frequency, setFrequency] = useState<'one-time' | 'monthly'>(defaultFrequency);
-  // Presets and defaultAmount come from the consumer and pass the same check as the custom field, so nothing
-  // shows, selects or sends 0, a fraction or a negative amount.
   const validAmounts = amounts.filter((amount) => isDonationAmount(amount.value));
   const [initial] = useState(() => initialSelection(validAmounts, defaultAmount));
   const [selectedAmount, setSelectedAmount] = useState<number | null>(initial.preset);
   const [customAmount, setCustomAmount] = useState<string>(initial.custom ?? '');
   const [isCustom, setIsCustom] = useState(initial.custom !== null);
 
-  // When `amounts` changes so the selected preset is gone (or presets arrive after an empty list), select as on
-  // mount, so Vipps never sends a preset the donor can no longer see.
+  // Vipps must never submit a preset that the donor can no longer see.
   const presetGone = selectedAmount !== null && !validAmounts.some((amount) => amount.value === selectedAmount);
   if (presetGone || (selectedAmount === null && !isCustom && validAmounts.length > 0)) {
     const next = initialSelection(validAmounts, defaultAmount);
     setSelectedAmount(next.preset);
-    // Only a valid typed amount is kept; a field that was only focused takes the default.
+    // Focusing an empty field must not override the default amount.
     if (next.custom !== null && parseDonationAmount(customAmount) === null) {
       setCustomAmount(next.custom);
       setIsCustom(true);
     }
   }
 
-  // While the custom field holds an invalid or empty value, the last selected preset stays active (issues
-  // #22/#23). It is null only when there is no valid preset and nothing valid typed: then Vipps is disabled.
   const parsedCustom = parseDonationAmount(customAmount);
   const activeAmount = isCustom && parsedCustom !== null ? parsedCustom : selectedAmount;
 
@@ -249,7 +233,6 @@ export const Donor = ({
     onAvtalegiroClick?.();
   };
 
-  // Render impact message with bold amount
   const renderImpactMessage = () => {
     const amountStr = `${activeAmount} ${currencySuffix}`;
     const parts = impactMessage.split('{amount}');
@@ -264,31 +247,24 @@ export const Donor = ({
 
   const donorContent = (
       <div className="rk-donor__content">
-        {/* Amount selection */}
+        {/* An invalid custom amount leaves the last selected preset active. */}
         <div className="rk-donor__amount-section">
           <Paragraph className="rk-donor__amount-label" data-size="sm" id={amountLabelId}>
             {amountLabel}
           </Paragraph>
 
-          {/* role="group" + aria-labelledby ties the buttons to the visible
-              "Velg ønsket beløp" label; aria-pressed exposes WHICH preset is
-              selected to screen readers - previously only the color changed,
-              which is invisible to assistive technology. */}
+          {/* Screen readers need both the group label and the selected state of each preset. */}
           <div
             className="rk-donor__amount-buttons"
             role="group"
             aria-labelledby={amountLabelId}
           >
             {validAmounts.map((amount) => {
-              // The preset stays pressed while it is the amount Vipps sends, also with an invalid custom value.
               const isSelected = selectedAmount === amount.value && (!isCustom || parsedCustom === null);
               return (
                 <Button
                   key={amount.value}
                   variant={isSelected ? 'primary' : 'secondary'}
-                  // "accent" matches no scope in the theme, so the selected
-                  // button silently fell back to the inherited default color.
-                  // primary-color-red is the intended scope, stated explicitly.
                   data-color={isSelected ? 'primary-color-red' : 'neutral'}
                   aria-pressed={isSelected}
                   onClick={() => handlePresetClick(amount.value)}
@@ -312,7 +288,7 @@ export const Donor = ({
           </div>
         </div>
 
-        {/* Impact message */}
+        {/* The amount shown here must match the amount sent to Vipps. */}
         {showImpactMessage && activeAmount !== null && (
           <div className="rk-donor__impact-row">
             <div className="rk-donor__heart-icon">
@@ -324,7 +300,7 @@ export const Donor = ({
           </div>
         )}
 
-        {/* Actions */}
+        {/* Only Vipps requires a valid amount before the donor can continue. */}
         <div className="rk-donor__actions-section">
           {showVippsButton && (
             <button
@@ -333,11 +309,7 @@ export const Donor = ({
               disabled={activeAmount === null}
               type="button"
               aria-label={`${vippsButtonLabel} Vipps`}
-              // White text on Vipps orange (#ff5b24) gives ~2.9:1 contrast —
-              // below WCAG AA (4.5:1). The color is Vipps' official branding
-              // and cannot change; this attribute exempts ONLY this button
-              // from the axe contrast rule (see a11y config in
-              // Donor.stories.tsx).
+              // The Vipps brand colors give about 2.9:1 contrast. Donor.stories.tsx exempts only this button.
               data-brand-exception="vipps"
             >
               <span className="rk-donor__vipps-button-label">{vippsButtonLabel}</span>
@@ -366,18 +338,12 @@ export const Donor = ({
       </div>
   );
 
-  // The root attribute sets the Digdir theme scope for every descendant
-  // (buttons, tabs, links pick their colors from the scope's CSS variables).
-  // The legacy 'primary' value matched no scope — it silently fell through to
-  // the page theme — so it is aliased to the scope it always meant.
+  // Digdir has no 'primary' scope, so the alias would otherwise inherit the page theme.
   const colorScope = dataColor in LEGACY_COLORS ? LEGACY_COLORS[dataColor as DonorLegacyColor] : dataColor;
 
   return (
     <div className="rk-donor" data-color={colorScope}>
-      {/* Tabs with real panels: each tab points at a panel that exists in
-          the DOM (Digdir keeps both ds-tabpanel elements in the tree and
-          hides the inactive one), so aria-controls always references a
-          valid id. */}
+      {/* Both panels must stay mounted so each tab has a valid aria-controls target. */}
       <Tabs
         defaultValue={defaultFrequency}
         onChange={handleTabChange}
@@ -395,8 +361,7 @@ export const Donor = ({
             {monthlyLabel}
           </Tabs.Tab>
         </Tabs.List>
-        {/* Both panels stay in the DOM (valid aria-controls targets); the
-            content renders only in the active one to avoid duplication. */}
+        {/* Rendering the controls twice would duplicate the amount label ID. */}
         <Tabs.Panel value="one-time" className="rk-donor__tab-panel">
           {frequency === 'one-time' ? donorContent : null}
         </Tabs.Panel>

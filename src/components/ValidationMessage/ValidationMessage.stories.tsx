@@ -31,7 +31,6 @@ export const LongMessage: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestRendersMessage: Story = {
   name: 'Test: Renders Message',

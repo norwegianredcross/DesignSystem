@@ -1,16 +1,9 @@
-// Every token, class, colour scale and import that the docs name must exist in the build:
-//   --ds-* tokens        defined by design-tokens or Digdir; a trailing * or -* is a prefix up to a hyphen
-//   ds-/rk- classes      in class/className and in `backticks`, defined in dist/rk-designsystem.css or Digdir's CSS
-//                        (Digdir's custom elements such as `ds-tabs` are names, not classes)
-//   data-color values    as attributes, props and in the type column of a data-color props row: a scale in theme.css
-//   imports              from @norwegianredcross/designsystem, exported from src/index.ts
-// Reads dist/llms.txt, dist/llms/** and every .mdx under src. Needs `npm run build` first.
+// Run after the build so names in MDX and generated docs can be checked against dist.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const read = (f) => fs.readFileSync(f, 'utf8');
-// Every theme in design-tokens, so a new theme file is picked up without a change here.
 const TOKENS_DIR = 'node_modules/@norwegianredcross/design-tokens/design-tokens-build';
 const THEMES = fs
   .readdirSync(TOKENS_DIR)
@@ -19,7 +12,7 @@ const THEMES = fs
 const TOKEN_SOURCES = [...THEMES, 'node_modules/@digdir/designsystemet-css/dist/src/index.css'];
 const CLASS_SOURCES = ['dist/rk-designsystem.css', 'node_modules/@digdir/designsystemet-css/dist/src/index.css'];
 const ELEMENTS = 'node_modules/@digdir/designsystemet-web/dist/custom-elements.json';
-// The package names before the move to @norwegianredcross, named on the welcome page.
+// The welcome page mentions these package names in backticks, where they resemble CSS classes.
 const OLD_PACKAGES = new Set(['rk-designsystem', 'rk-design-tokens']);
 
 export function knownNames() {
@@ -51,7 +44,7 @@ export function findProblems(text, known) {
 
   for (const m of text.matchAll(/(--ds-[a-zA-Z0-9-]*[a-zA-Z0-9])(-?\*)?(-<|-\$\{)?/g)) {
     const [, token, wildcard, placeholder] = m;
-    // --ds-color-<farge>-surface-default and --ds-color-${scale}-… stand for a family; check the part before it.
+    // A placeholder stands for a token family, so only the prefix needs to match.
     if (placeholder) {
       if (![...known.tokens].some((t) => t.startsWith(`${token}-`))) add(m.index, `no token starts with ${token}-`);
       continue;
@@ -75,11 +68,11 @@ export function findProblems(text, known) {
   const checkScale = (value, index) => {
     if (!known.scales.has(value)) add(index, `data-color "${value}" is not a scale`);
   };
-  // data-color="x", data-color={'x'}, 'data-color': 'x' and 'data-color'?: 'x' | 'y'.
+  // The same scale can appear in JSX, an object literal or a union type.
   for (const m of text.matchAll(/data-color["']?\??\s*[=:]\s*\{?((["'])[\w-]+\2(?:\s*\\?\|\s*(["'])[\w-]+\3)*)/g)) {
     for (const v of m[1].matchAll(/['"]([\w-]+)['"]/g)) checkScale(v[1], m.index);
   }
-  // The values in the type column of a data-color props row (a Markdown table or tab-separated).
+  // Props tables can use Markdown pipes or tabs.
   for (const m of text.matchAll(/^\s*\|?\s*`?data-color`?(?: \(required\))?\s*(\||\t)(.*)$/gm)) {
     const type = m[2].split(m[1] === '\t' ? '\t' : /(?<!\\)\|/)[0];
     for (const v of type.matchAll(/['"]([\w-]+)['"]/g)) checkScale(v[1], m.index);

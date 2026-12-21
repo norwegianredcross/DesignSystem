@@ -1,9 +1,7 @@
-// src/components/Textfield/Textfield.stories.tsx
 import type { Meta, StoryObj, ArgTypes } from '@storybook/react-vite';
-import React, { useState } from 'react'; // Import useState for controlled example
+import React, { useState } from 'react';
 import { expect, within, userEvent, waitFor, fn } from 'storybook/test';
-import { Textfield, TextfieldProps } from './index'; // Import the main Textfield component
-// Import components for context/examples
+import { Textfield, TextfieldProps } from './index';
 import { Button, Divider, Paragraph } from '@digdir/designsystemet-react';
 
 const meta: Meta<typeof Textfield> = {
@@ -20,7 +18,6 @@ const meta: Meta<typeof Textfield> = {
     layout: 'padded',
   },
   argTypes: {
-    // Props directly available on DigDirTextfieldProps
     label: {
       control: 'text',
       description: 'Label for the textfield (use this OR aria-label)',
@@ -50,7 +47,7 @@ const meta: Meta<typeof Textfield> = {
       description: 'Error message displayed below the input',
     },
     counter: {
-      control: 'number', // Simple control for maxLength limit
+      control: 'number',
       description: 'Enables character counter with optional limit',
     },
     prefix: {
@@ -61,7 +58,6 @@ const meta: Meta<typeof Textfield> = {
       control: 'text',
       description: 'Suffix displayed after the input',
     },
-    // aria-label should only be used if label prop is NOT provided
     'aria-label': { control: 'text', if: { arg: 'label', exists: false } },
     'aria-labelledby': { control: 'text' },
     'data-size': {
@@ -106,7 +102,6 @@ export default meta;
 
 type Story = StoryObj<typeof Textfield>;
 
-// --- Basic Example ---
 export const Default: Story = {
   args: {
     label: 'Navn',
@@ -115,7 +110,6 @@ export const Default: Story = {
   },
 };
 
-// --- Multiline (Textarea) Example ---
 export const Multiline: Story = {
   args: {
     label: 'Beskrivelse',
@@ -126,7 +120,6 @@ export const Multiline: Story = {
   },
 };
 
-// --- With Prefix/Suffix ---
 export const WithAffixes: Story = {
   args: {
     label: 'Hvor mange kroner koster det per måned?',
@@ -138,7 +131,6 @@ export const WithAffixes: Story = {
   name: 'With Prefix/Suffix',
 };
 
-// --- With Character Counter ---
 export const WithCounter: Story = {
   args: {
     label: 'Melding (maks 100 tegn)',
@@ -151,7 +143,6 @@ export const WithCounter: Story = {
   name: 'With Character Counter',
 };
 
-// --- With Description ---
 export const WithDescription: Story = {
   args: {
     label: 'E-post',
@@ -161,7 +152,6 @@ export const WithDescription: Story = {
   },
 };
 
-// --- With Error Message ---
 export const WithError: Story = {
   args: {
     label: 'Telefonnummer *',
@@ -174,7 +164,6 @@ export const WithError: Story = {
   name: 'With Error',
 };
 
-// --- Disabled Example ---
 export const Disabled: Story = {
   args: {
     label: 'Deaktivert felt',
@@ -184,7 +173,6 @@ export const Disabled: Story = {
   },
 };
 
-// --- ReadOnly Example ---
 export const ReadOnly: Story = {
   args: {
     label: 'Kun lesbart felt',
@@ -194,11 +182,10 @@ export const ReadOnly: Story = {
   },
 };
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [value, setValue] = useState<string>('');
-    // Destructure relevant props from args instead of spreading all
+    // Storybook args must not override the label, value or change handler.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { label: _label, value: _value, onChange: _onChange, ...rest } = args;
 
@@ -225,20 +212,11 @@ export const Controlled: Story = {
   args: {
     name: 'controlled-field',
     placeholder: 'Skriv noe...',
-    // label, value, onChange are handled in render
-    // Set other defaults for controllable props if desired
     'data-size': 'md',
   },
 };
 
-// --- INTERACTION TESTS ---
 
-/**
- * Tests uncontrolled typing: the value updates per keystroke and onChange
- * fires once per character. Also verifies the label is programmatically
- * associated with the input (the underlying ds-field element wires
- * label/input asynchronously, hence the waitFor).
- */
 export const TestTypingUpdatesValue: Story = {
   name: 'Test: Typing Updates Value',
   args: {
@@ -249,14 +227,13 @@ export const TestTypingUpdatesValue: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    // Label association is wired up by the ds-field custom element
+    // The ds-field element links the label to the input asynchronously.
     const input = await waitFor(() => canvas.getByLabelText('Fornavn'));
 
     await userEvent.type(input, 'Frodo Baggins');
     expect(input).toHaveValue('Frodo Baggins');
     expect(args.onChange).toHaveBeenCalledTimes('Frodo Baggins'.length);
 
-    // Clicking the label focuses the input (native for/id association)
     const label = canvas.getByText('Fornavn');
     await waitFor(() => {
       expect(label).toHaveAttribute('for', input.id);
@@ -264,15 +241,10 @@ export const TestTypingUpdatesValue: Story = {
   },
 };
 
-/**
- * Tests controlled mode: the input mirrors external state and external
- * updates (button click) are reflected in the input.
- */
 export const TestControlledValue: Story = {
   name: 'Test: Controlled Value',
   render: (args) => {
     const [value, setValue] = useState<string>('');
-    // Destructure to avoid label/value/onChange arg conflicts (see Controlled)
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { label: _label, value: _value, onChange, ...rest } = args;
     return (
@@ -299,22 +271,17 @@ export const TestControlledValue: Story = {
     const canvas = within(canvasElement);
     const input = await waitFor(() => canvas.getByLabelText('Kontrollert felt'));
 
-    // Typing round-trips through React state back into the input
     await userEvent.type(input, 'Bergen');
     expect(input).toHaveValue('Bergen');
     expect(canvas.getByTestId('mirror')).toHaveTextContent('Verdi: Bergen');
     expect(args.onChange).toHaveBeenCalled();
 
-    // External state updates are reflected in the controlled input
     await userEvent.click(canvas.getByRole('button', { name: 'Sett til Kake' }));
     expect(input).toHaveValue('Kake');
     expect(canvas.getByTestId('mirror')).toHaveTextContent('Verdi: Kake');
   },
 };
 
-/**
- * Tests that the description is linked to the input via aria-describedby.
- */
 export const TestDescriptionAssociation: Story = {
   name: 'Test: Description Association',
   args: {
@@ -328,7 +295,7 @@ export const TestDescriptionAssociation: Story = {
     const input = await waitFor(() => canvas.getByLabelText('E-post'));
     const description = canvas.getByText('Vi sender en bekreftelse til denne adressen.');
 
-    // ds-field assigns ids and wires aria-describedby asynchronously
+    // The ds-field element assigns IDs and sets aria-describedby asynchronously.
     await waitFor(() => {
       expect(description).toHaveAttribute('id');
       expect(input.getAttribute('aria-describedby')).toContain(description.id);
@@ -336,10 +303,6 @@ export const TestDescriptionAssociation: Story = {
   },
 };
 
-/**
- * Tests the error state: aria-invalid is set, the error message renders,
- * and the message is linked to the input via aria-describedby.
- */
 export const TestErrorState: Story = {
   name: 'Test: Error State',
   args: {
@@ -359,7 +322,6 @@ export const TestErrorState: Story = {
     const errorMessage = canvas.getByText('Telefonnummer kan kun inneholde siffer.');
     expect(errorMessage).toBeVisible();
 
-    // Error message is announced for the field via aria-describedby
     await waitFor(() => {
       expect(errorMessage).toHaveAttribute('id');
       expect(input.getAttribute('aria-describedby')).toContain(errorMessage.id);
@@ -367,9 +329,6 @@ export const TestErrorState: Story = {
   },
 };
 
-/**
- * Tests that a disabled field cannot be edited and fires no change events.
- */
 export const TestDisabledState: Story = {
   name: 'Test: Disabled State',
   args: {
@@ -386,17 +345,12 @@ export const TestDisabledState: Story = {
     expect(input).toBeDisabled();
     expect(input).toHaveValue('Kan ikke endres');
 
-    // Typing into a disabled input must be a no-op
     await userEvent.type(input, 'ny tekst');
     expect(input).toHaveValue('Kan ikke endres');
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 
-/**
- * Tests that a readonly field keeps its value, cannot be edited,
- * but is still focusable (unlike disabled).
- */
 export const TestReadOnlyState: Story = {
   name: 'Test: ReadOnly State',
   args: {
@@ -412,21 +366,15 @@ export const TestReadOnlyState: Story = {
 
     expect(input).toHaveAttribute('readonly');
 
-    // Readonly fields remain focusable for screen reader users
     await userEvent.click(input);
     expect(input).toHaveFocus();
 
-    // ...but typing must not modify the value
     await userEvent.keyboard('ny tekst');
     expect(input).toHaveValue('Denne verdien er satt.');
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
 
-/**
- * Tests prefix/suffix affixes: both render visibly and the input itself
- * stays fully editable.
- */
 export const TestAffixes: Story = {
   name: 'Test: Prefix And Suffix',
   args: {
@@ -434,8 +382,7 @@ export const TestAffixes: Story = {
     name: 'test-affixes',
     prefix: 'NOK',
     suffix: 'pr. mnd',
-    // multiline must be set explicitly: the 'type' argType is conditional on
-    // it, and Storybook drops args whose condition is not met
+    // Storybook drops the type argument unless multiline is explicitly false.
     multiline: false,
     type: 'number',
   },
@@ -453,10 +400,6 @@ export const TestAffixes: Story = {
   },
 };
 
-/**
- * Tests the character counter: it counts down while typing and switches to
- * an "over the limit" message when the text is too long (negative case).
- */
 export const TestCharacterCounter: Story = {
   name: 'Test: Character Counter',
   args: {
@@ -470,24 +413,20 @@ export const TestCharacterCounter: Story = {
     const canvas = within(canvasElement);
     const textarea = await waitFor(() => canvas.getByLabelText('Melding'));
 
-    // The ds-field element renders the counter text via the data-label
-    // attribute (displayed with CSS), so we assert on that attribute
+    // CSS reads the counter from data-label, so there is no text node to query.
     const counter = canvasElement.querySelector('[data-field="counter"]');
     expect(counter).not.toBeNull();
 
-    // Initial counter shows the full limit
     await waitFor(() => {
       expect(counter).toHaveAttribute('data-label', '40 tegn igjen');
     });
 
-    // Counter counts down as the user types ("Røde Kors" = 9 characters)
     await userEvent.type(textarea, 'Røde Kors');
     await waitFor(() => {
       expect(counter).toHaveAttribute('data-label', '31 tegn igjen');
     });
 
-    // Negative case: exceeding the limit flips the counter to "for mye"
-    // (no maxLength is set, so typing past the limit is possible)
+    // The counter warns about excess text without enforcing a maximum length.
     await userEvent.type(textarea, ' hjelper mennesker i nød i hele Norge idag');
     await waitFor(() => {
       expect(counter).toHaveAttribute('data-label', '11 tegn for mye');

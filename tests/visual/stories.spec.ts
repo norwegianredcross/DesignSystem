@@ -1,20 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-/**
- * Visuell regresjon for nøkkelstories. Utvalget dekker de mest synlige
- * flatene (Header/Footer/Donor), skjemakomponenter og tokens-tunge
- * komponenter — det er disse en token-bump eller Digdir-oppgradering
- * typisk endrer.
- *
- * Merk: Footer-baselinen inneholder årstallet i copyright-linjen og må
- * regenereres ved årsskiftet (én kjøring av «Update visual baselines»).
- *
- * Hver story kjøres i BEGGE fargeskjemaer. Mørk modus hadde ingen visuell
- * dekning i det hele tatt, og alle feilene i 1.3.2 var mørk-modus-feil som
- * var usynlige på hvit bakgrunn: logopanelet som malte seg hvitt på mobil,
- * ordmerket på 1,07:1 i compact. axe fanger kontrast på tekst, ikke layout
- * eller grafikk — det gjør bare et bilde.
- */
+// Screenshots catch layout and graphic changes that axe contrast checks miss.
+// Refresh the Footer baseline when the copyright year changes.
 const STORIES = [
   'components-button--primary',
   'components-alert--info',
@@ -41,10 +28,7 @@ const STORIES = [
   'components-details--tinted-without-frame',
 ];
 
-// Skjemaet settes som Storybook-GLOBAL, ikke som attributt på <html>:
-// themeDecorator skriver preview.ts sine initialGlobals på roten under
-// render, så et attributt satt utenfra blir overskrevet igjen (samme felle
-// som gjorde tema-matrisen i vitest til en no-op).
+// Set the scheme through Storybook globals because the decorator applies them during render.
 const SCHEMES = [
   { mode: 'light', suffix: '' },
   { mode: 'dark', suffix: '--dark' },
@@ -53,31 +37,19 @@ const SCHEMES = [
 for (const id of STORIES) {
   for (const { mode, suffix } of SCHEMES) {
     test(`story ${id} (${mode})`, async ({ page }) => {
-    // iframe.html renders ONE story without Storybook's manager UI — the
-    // same surface the docs and consumers see, nothing else.
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=mode:${mode}`);
     await page.waitForSelector('#storybook-root > *');
-    // A vertical scrollbar appears or not depending on content height, which
-    // changes the viewport width and shifts centered layouts a few pixels
-    // between runs. Forcing the scrollbar makes the width deterministic.
+    // Reserve scrollbar space so changes in content height cannot shift centered layouts.
     await page.addStyleTag({ content: 'html { overflow-y: scroll !important; }' });
-    // Fonts load from Google Fonts; screenshotting before they're in use
-    // diffs on the fallback font's metrics. document.fonts.ready is NOT
-    // enough — it resolves as soon as no loads are pending, which can be
-    // before the CSS has even requested the font. Request every used weight
-    // explicitly and wait until the face is actually available.
+    // Request each weight because document.fonts.ready can resolve before CSS requests the font.
     await page.evaluate(() =>
       Promise.all(
         ['400', '500', '600', '700'].map((w) => document.fonts.load(`${w} 16px "Source Sans 3"`)),
       ),
     );
     await page.waitForFunction(() => document.fonts.check('400 16px "Source Sans 3"'));
-    // Element screenshot (not full page): crops to the story's own box, so
-    // page-level layout noise around it can't produce false diffs.
-    // Vent til dekoratøren faktisk har stemplet skjemaet, ellers rekker
-    // skjermbildet å bli tatt mens siden fortsatt står i lys modus.
-    // themeDecorator stempler #storybook-root når det finnes og faller
-    // tilbake til <html>; sjekk begge, ellers venter denne for alltid.
+    // The decorator applies the scheme after rendering on #storybook-root or its fallback, <html>.
+    // Wait for it so dark screenshots cannot capture the initial light theme.
     await page.waitForFunction(
       (expected) =>
         [document.getElementById('storybook-root'), document.documentElement].some(

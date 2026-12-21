@@ -351,7 +351,7 @@ export const GraphicElement = forwardRef<SVGSVGElement, GraphicElementProps>(
     const viewBoxW = iso ? iso.w : geometry.viewBoxW;
     const viewBoxH = iso ? iso.h : geometry.viewBoxH;
 
-    // Rotated inside the SVG: a CSS transform would keep the unrotated layout box.
+    // A CSS transform would leave the layout box at its original size.
     const swapAxes = rotation === 90 || rotation === 270;
     const boxW = swapAxes ? viewBoxH : viewBoxW;
     const boxH = swapAxes ? viewBoxW : viewBoxH;

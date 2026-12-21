@@ -78,12 +78,11 @@ export default meta;
 
 type Story = StoryObj<SearchStoryProps>;
 
-// --- Default Example ---
 export const Default: Story = {
   render: (args) => (
     <Search data-size={args['data-size']} data-color={args['data-color']}>
       <Search.Input aria-label="Søk" placeholder={args.placeholder} />
-      {/* Use boolean flags for conditional rendering */}
+      {/* Keep these Storybook controls out of the props passed to Search. */}
       {args.showClearButton && <Search.Clear />}
       {args.showSearchButton && <Search.Button variant={args.buttonVariant} />}
     </Search>
@@ -98,7 +97,6 @@ export const Default: Story = {
   },
 };
 
-// --- Without Search Button (Icon in Input) ---
 export const WithoutButton: Story = {
   render: (args) => (
     <Search data-size={args['data-size']} data-color={args['data-color']}>
@@ -116,7 +114,6 @@ export const WithoutButton: Story = {
   name: 'Without Button',
 };
 
-// --- With External Label ---
 export const WithLabel: Story = {
   render: (args) => (
     <Field data-size={args['data-size']} data-color={args['data-color']}>
@@ -145,7 +142,6 @@ export const WithLabel: Story = {
 };
 
 
-// --- Controlled Example ---
 export const Controlled: Story = {
   render: (args) => {
     const [searchValue, setSearchValue] = useState('Jeg vil ha Pizza');
@@ -177,7 +173,6 @@ export const Controlled: Story = {
   },
 };
 
-// --- Example within a Form ---
 export const WithinForm: Story = {
  render: (args) => {
     const [submittedValue, setSubmittedValue] = useState('');
@@ -218,7 +213,6 @@ export const WithinForm: Story = {
   name: 'Within Form',
 };
 
-// --- Variants (Primary / Secondary / Tertiary) ---
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: 320 }}>
@@ -245,7 +239,6 @@ export const Variants: Story = {
   },
 };
 
-// --- INTERACTION TESTS ---
 
 export const TestInteraction: Story = {
   name: 'Test: Interaction',
@@ -267,14 +260,12 @@ export const TestInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Type in search input
     const input = canvas.getByRole('searchbox', { name: /søk/i });
     expect(input).toBeInTheDocument();
 
     await userEvent.type(input, 'test query');
     expect(input).toHaveValue('test query');
 
-    // Clear button should reset value
     const clearButton = canvas.getByRole('button', { name: 'Fjern søketekst' });
     await userEvent.click(clearButton);
 
